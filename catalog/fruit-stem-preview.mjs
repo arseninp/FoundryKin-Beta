@@ -6,10 +6,11 @@ function validPreview(plan) {
  return dictionary(plan)&&dictionary(plan.object)&&plan.object.kind==='block'&&plan.mode==='volume'&&typeof plan.build==='function'&&Number.isFinite(plan.scale)&&plan.scale>0;
 }
 function disposeGeometry(group) {
- const geometries=new Set();
+ const geometries=new Set(),errors=[];
  function collect(node){if(node.geometry)geometries.add(node.geometry);for(const child of node.children??[])collect(child);}
- collect(group);
- for(const geometry of geometries)if(typeof geometry.dispose==='function')geometry.dispose();
+ try{collect(group);}catch(error){errors.push(error);}
+ for(const geometry of geometries)try{if(typeof geometry.dispose==='function')geometry.dispose();}catch(error){errors.push(error);}
+ if(errors.length)throw new AggregateError(errors,'Fruit preview cleanup failed');
 }
 export function createFruitStemPreview(Three,fruit,stem=null) {
  if(!Three||typeof Three.Group!=='function')throw new Error('Fruit composition requires Three.Group');
@@ -31,7 +32,10 @@ export function createFruitStemPreview(Three,fruit,stem=null) {
    try {
     buildFruit({...environment,group:fruitGroup});
     if(buildStem)buildStem({...environment,group:stemGroup});
-   } catch(error) {disposeGeometry(root);throw error;}
+   } catch(error) {
+    try{disposeGeometry(root);}catch(cleanupError){throw new AggregateError([error,cleanupError],'Fruit preview build and cleanup failed');}
+    throw error;
+   }
    environment.group.add(root);
   }
  });

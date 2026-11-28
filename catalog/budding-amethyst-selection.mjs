@@ -4,9 +4,11 @@ const STAGES=Object.freeze({small:'small_amethyst_bud',medium:'medium_amethyst_b
 const PLACEMENTS=Object.freeze({up:[0,1,0,0,0],down:[0,-1,0,0,Math.PI],east:[1,0,0,0,-Math.PI/2],west:[-1,0,0,0,Math.PI/2],north:[0,0,-1,-Math.PI/2,0],south:[0,0,1,Math.PI/2,0]});
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 function release(group) {
- const geometries=new Set();
+ const geometries=new Set(),errors=[];
  function visit(node){if(node.geometry)geometries.add(node.geometry);for(const child of node.children??[])visit(child);}
- visit(group);for(const geometry of geometries)if(typeof geometry.dispose==='function')geometry.dispose();
+ try{visit(group);}catch(error){errors.push(error);}
+ for(const geometry of geometries)try{if(typeof geometry.dispose==='function')geometry.dispose();}catch(error){errors.push(error);}
+ if(errors.length)throw new AggregateError(errors,'Budding amethyst cleanup failed');
 }
 export function withBuddingAmethystSelection(catalog,resolve,Three) {
  return function(request) {
@@ -29,7 +31,10 @@ export function withBuddingAmethystSelection(catalog,resolve,Three) {
     if(!dictionary(environment)||!environment.group||typeof environment.group.add!=='function')throw new Error('Missing budding amethyst environment');
     const root=new Three.Group(),blockGroup=new Three.Group(),crystalGroup=new Three.Group();root.add(blockGroup);root.add(crystalGroup);
     crystalGroup.position.set(x,y,z);crystalGroup.rotation.set(rx,0,rz);
-    try{block.build({...environment,group:blockGroup});crystal.build({...environment,group:crystalGroup});}catch(error){release(root);throw error;}
+    try{block.build({...environment,group:blockGroup});crystal.build({...environment,group:crystalGroup});}catch(error){
+     try{release(root);}catch(cleanupError){throw new AggregateError([error,cleanupError],'Budding amethyst build and cleanup failed');}
+     throw error;
+    }
     environment.group.add(root);
    }
   };
