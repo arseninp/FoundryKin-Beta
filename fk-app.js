@@ -181,7 +181,7 @@ $('#impF').onchange=function(){
   packImport.importFile(file);
 };
 syncImport();
-import('./fk-pack-import.mjs?v=0.9.31-d02-import').then(function(module){
+import('./fk-pack-import.mjs?v=0.9.39-import-validate').then(function(module){
   packImport=module.createPackImport({getData:function(){return data},getZip:function(){return typeof JSZip==='undefined'?null:JSZip},uuid:uuid,commitData:commitData,say:say,
     current:function(){return top()==='create'},changed:syncImport,saved:function(){renderPacks()}});
   syncImport();
@@ -388,5 +388,6 @@ Promise.all([import('./fk-pack-writer.mjs?v=0.9.34-d02-writer'),import('./fk-pac
     data=packCommitter.initial;
   }catch(error){unreadable[KEY]=true;data={active:null,packs:[]}}
   packsReady=true;render();document.body.inert=false;
+  try{var st=navigator.storage;if(st&&st.persist)st.persisted().then(function(p){return p||st.persist()}).catch(function(){})}catch(ignored){}
 }).catch(function(){unreadable[KEY]=true;render();document.body.inert=false;});
 })();
