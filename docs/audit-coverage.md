@@ -32,10 +32,16 @@ Candidate manifest SHA-256: d8925253fd51fb57d2f99facb58272c0a4d0ab6d0be381af54dd
 
 Разнобой проверки PNG и нестроковый author прослежены чтением; сквозной импорт реального архива не запускался. Учитывать внутри I02/D07/D08 без новых дублирующих задач.
 
+## Дочитано 2026-11-29
+
+Прочитаны целиком: app.html, index.html, preview.html, fk-app.js, fk-menu.js, fk-palettes.mjs, tools/validate.mjs, tools/curation.test.mjs, catalog/editor-resource-usage.mjs, fruit-stem-preview.mjs, budding-amethyst-selection.mjs, prepared-preview.mjs, rules/shared.mjs. Сверены с деревом main все ссылки трёх HTML-страниц и их import map (в app.html 13, в index.html 17 плюс 16 путей карты, в preview.html 7 плюс 10), 11 динамических import() в fk-app.js, 9 в fk-core.js и ключ ./fk-editor-palettes.mjs?v=0.9.21 в fk-tools.js: отсутствующих файлов нет. Статические импорты models/, catalog/, catalog/rules/ сверены по поиску кода (100 из 115 совпадений), остальное закрывает зелёный Validate. Это чтение и сверка, не запуск в браузере.
+
+В Node 20 на копиях файлов исполнялись: модель истории браузера для fk-menu.js (пять сценариев), fruit-stem-preview и budding-amethyst-selection при двойном сбое, fk-palettes.mjs с заглушкой DOM. Всё превращено в постоянные тесты; результат CI зелёный по сообщению владельца.
+
 ## Незакрытая приёмка
 
-1. Полный граф импортов/экспортов/HTML и все сгенерированные артефакты.
-2. Полный tools/validate.mjs и весь комплект тестов без подгонки геометрии под старые ожидания.
+1. Экспорты, транзитивный граф и сгенерированные артефакты: прямые ссылки HTML, import map, импорты в браузерных модулях и версионированные ключи теперь проверяет tools/import-graph.test.mjs.
+2. Полный tools/validate.mjs: зелёный на 6ea496c по сообщению владельца; в записях 2026-11-28/29 геометрия под старые ожидания не менялась.
 3. Реальные browser/Android/WebGL/Pages, import-save-reopen-export, quota, restore и конкуренция.
 
 Не писать, что все проверки прошли, все дефекты исправлены или исследован каждый аспект приложения. Перенос и переименование пока только предложены в TODO, а не выполнены.
