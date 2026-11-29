@@ -1,5 +1,10 @@
-/* D02 import preparation; shell wiring follows separately.
+/* Pack import: validates archive entries, then commits through the shared writer.
    commitData must publish live state only after a successful write. */
+function texturePath(name,prefix){
+ const path=name.slice((prefix+'textures/').length).replace(/\.png$/i,'');
+ if(!path||path.split('/').some(part=>!part||part==='.'||part==='..')||/[\\\u0000-\u001f]/.test(path))throw new Error('Unsafe texture path: '+name);
+ return path;
+}
 export function createPackImport(options){
  let pending=null;
  function current(operation){return pending===operation&&!operation.controller.signal.aborted&&options.current();}
@@ -23,11 +28,15 @@ export function createPackImport(options){
    try{document=JSON.parse(text.replace(/^\uFEFF/,''));}catch(error){options.say('msg.bad_manifest');return false;}
    const header=document.header||{},modules=document.modules||[];
    const names=Object.keys(archive.files).filter(name=>name.indexOf(prefix+'textures/')===0&&/\.png$/i.test(name)&&!archive.files[name].dir);
-   const textures=[];let total=0;
+   const textures=[],seen=new Set();let total=0;
    for(const name of names){
+    const path=texturePath(name,prefix),key=path.toLowerCase();
+    if(seen.has(key))throw new Error('Duplicate texture path: '+name);
+    seen.add(key);
     const encoded=await archive.file(name).async('base64');if(!current(operation))return false;
+    if(!encoded.startsWith('iVBORw0KGgo'))throw new Error('Not a PNG file: '+name);
     total+=encoded.length;if(total>4000000){options.say('msg.too_big');return false;}
-    textures.push({path:name.slice((prefix+'textures/').length).replace(/\.png$/i,''),data:'data:image/png;base64,'+encoded});
+    textures.push({path,data:'data:image/png;base64,'+encoded});
    }
    const iconFile=archive.file(prefix+'pack_icon.png');
    const icon=iconFile?await iconFile.async('base64'):'';if(!current(operation))return false;
