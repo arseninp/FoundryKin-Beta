@@ -3,7 +3,7 @@
 var FK=window.FK,A=window.FKAPI;
 function T(k,p){return FK.t(k,p)}
 function $(s){return document.querySelector(s)}
-var PAGE=60,box=$('#fkGrid'),more=$('#fkMore'),qi=$('#q'),catLoad=$('#catLoad');
+var PAGE=60,box=$('#fkGrid'),more=$('#fkMore'),qi=$('#q');
 var pv={},generation=0,lastPack=null,lastCat=null,lastSig='',prevMode='search',savedY=0,clicked=false;
 var ids=[],shown=0,migrated=null,tmr=null,category='all',M=window.FKM;
 var migration=null;
@@ -78,6 +78,6 @@ qi.addEventListener('input',function(){invalidatePreviews();clearTimeout(tmr);tm
 document.addEventListener('visibilitychange',function(){if(document.hidden){cancelMigration();invalidatePreviews()}else if(A.state.mode==='search'){var changed=applyPack();if(changed||A.grid().catalog!==lastCat)render();else refresh();mobs.unobserve(more);mobs.observe(more)}});
 box.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.fkc'):null;if(!b)return;savedY=window.scrollY;clicked=true;A.grid().select(b.getAttribute('data-id'));A.setMode('edit')});
 $('#fkBack').addEventListener('click',function(){try{var b=parent.document.getElementById('back');if(b)b.click()}catch(e){}});
-A.subscribe(function(s){if(s.mode!=='search')cancelMigration();var force=false,y=0;if(s.mode!==prevMode){if(s.mode==='edit'){if(M.cur===filterMenu)M.close();invalidatePreviews();if(!clicked)savedY=0;clicked=false}else if(prevMode==='edit'){discardEdits();force=true;y=savedY}prevMode=s.mode}catLoad.hidden=!(s.status==='failed'||s.status==='empty');if(s.mode!=='search')return;var c=A.grid(),changed=applyPack();if(!c.catalog){note(statusNote(s));return}if(force||changed||c.catalog!==lastCat)render();else if(sig(c)!==lastSig){lastSig=sig(c);refresh()}if(y)restoreScroll(y)});
+A.subscribe(function(s){if(s.mode!=='search')cancelMigration();var force=false,y=0;if(s.mode!==prevMode){if(s.mode==='edit'){if(M.cur===filterMenu)M.close();invalidatePreviews();if(!clicked)savedY=0;clicked=false}else if(prevMode==='edit'){discardEdits();force=true;y=savedY}prevMode=s.mode}if(s.mode!=='search')return;var c=A.grid(),changed=applyPack();if(!c.catalog){note(statusNote(s));return}if(force||changed||c.catalog!==lastCat)render();else if(sig(c)!==lastSig){lastSig=sig(c);refresh()}if(y)restoreScroll(y)});
 applyPack();render();
 })();
