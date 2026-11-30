@@ -41,6 +41,7 @@ export function createPackImport(options){
    const iconFile=archive.file(prefix+'pack_icon.png');
    const icon=iconFile?await iconFile.async('base64'):'';if(!current(operation))return false;
    if(options.getData()!==root||JSON.stringify(root)!==before)throw new Error('Packs changed during import; retry the import');
+   total+=icon.length;if(total>4000000){options.say('msg.too_big');return false;}
    if(before.length+total*1.4>5000000){options.say('msg.no_space',{mb:Math.round(total/1e5)/10});return false;}
    const name=String(header.name||file.name.replace(/\.[^.]+$/,'')).replace(/[^A-Za-z0-9_\- ]/g,'').trim()||'imported_pack';
    const keep=typeof header.uuid==='string'&&/^[0-9a-f-]{36}$/i.test(header.uuid)&&!root.packs.some(pack=>pack.id===header.uuid);
