@@ -8,7 +8,7 @@ import {createPackCommitter} from '../fk-pack-commits.mjs';
 const KEY='fk070_packs',SKEY='fk070_settings';
 const original=readFileSync(new URL('../fk-app.js',import.meta.url),'utf8');
 const at=original.lastIndexOf('})();');
-const source=(original.slice(0,at)+'window.__shell={commitData,save,go,migrate,getData:()=>data,ready:()=>packsReady,unreadable:()=>unreadable,busy:()=>!!packCommitter&&packCommitter.busy()};'+original.slice(at)).replace(/\bimport\(/g,'__load(');
+const source=(original.slice(0,at)+'window.__shell={commitData,save,go,getData:()=>data,ready:()=>packsReady,unreadable:()=>unreadable,busy:()=>!!packCommitter&&packCommitter.busy()};'+original.slice(at)).replace(/\bimport\(/g,'__load(');
 const clone=x=>JSON.parse(JSON.stringify(x));
 async function flush(){for(let i=0;i<30;i++)await Promise.resolve()}
 function shared(){const map=new Map([[KEY,JSON.stringify({active:'p',packs:[{id:'p',name:'P',textures:[]},{id:'q',name:'Q',textures:[]}]})]]);const s={map,writes:0,fail:false,hold:false,queue:[]};s.storage={getItem:k=>map.has(k)?map.get(k):null,setItem(k,v){if(k===KEY&&s.fail)throw Object.assign(Error('quota'),{name:'QuotaExceededError'});map.set(k,v);if(k===KEY)s.writes++}};s.locks={request(name,options,action){assert.equal(name,KEY+':write');if(!s.hold)return Promise.resolve().then(action);return new Promise((ok,no)=>s.queue.push(()=>{try{ok(action())}catch(e){no(e)}}))}};s.release=()=>{s.hold=false;for(const action of s.queue.splice(0))action()};return s}
@@ -26,8 +26,7 @@ async function fixture(s=shared(),config={}){
   './fk-pack-clear.mjs':{createPackClear(o){captured.clear=o;return control()}},
   './fk-editor-save.mjs':{createEditorSave(o){captured.editor=o;return control()}},
   './fk-backup-host.mjs':{createPackBackupHost(o){captured.backup=o;return {ui:control()}}},
-  './fk-pack-writer.mjs':{createPackWriter},'./fk-pack-commits.mjs':{createPackCommitter},
-  './fk-pack-migration.mjs':{preparePackMigration:root=>({...root,packs:root.packs.map(p=>({...p,name:'M'}))})}
+  './fk-pack-writer.mjs':{createPackWriter},'./fk-pack-commits.mjs':{createPackCommitter}
  };
  const FK={t:key=>key,lang:()=> 'en',apply(){},setting:()=> 'auto',refresh(){}};
  const context={document,FK,FKE,navigator:{locks:config.noLocks?undefined:s.locks},localStorage:s.storage,AbortController,URL,Blob,matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){},confirm:()=>true,__load(name){if(config.failModule&&name.includes('fk-pack-writer'))return Promise.reject(Error('module unavailable'));return Promise.resolve(modules[name.split('?')[0]]||{})}};
@@ -52,4 +51,3 @@ test('texture callback accepts async commit and refreshes header after completio
 test('import, editor, backup and clear receive the central asynchronous callback',async()=>{for(const name of ['import','editor','backup','clear']){const f=await fixture(),next=name==='clear'?{active:null,packs:[]}:{...f.api.getData(),backupEntries:{p:name}};f.s.hold=true;const p=f.captured[name].commitData(next,{signal:new AbortController().signal});assert.equal(f.s.writes,0);f.s.release();assert.equal(await p,true);assert.equal(f.s.writes,1)}});
 test('beforeunload includes pending central writes',async()=>{const f=await fixture();f.s.hold=true;const p=f.api.commitData(rename(f,'pending'));let prevented=false;f.events.beforeunload({preventDefault(){prevented=true}});assert.equal(prevented,true);f.s.release();await p;prevented=false;f.events.beforeunload({preventDefault(){prevented=true}});assert.equal(prevented,false)});
 test('startup module failure unlocks UI but never enables pack writes',async()=>{const f=await fixture(shared(),{failModule:true});assert.equal(f.api.ready(),false);assert.equal(f.api.unreadable()[KEY],true);assert.throws(()=>f.api.commitData({packs:[]}));assert.equal(f.s.writes,0)});
-test('actual shell navigation cancels migration before queued write',async()=>{const f=await fixture();f.api.go('add');f.s.hold=true;const p=f.api.migrate({catalog:{ids:['x'],b:{}}},{signal:new AbortController().signal});await flush();assert.equal(f.s.queue.length,1);f.api.go('home');f.s.release();assert.equal(await p,false);assert.equal(f.s.writes,0)});

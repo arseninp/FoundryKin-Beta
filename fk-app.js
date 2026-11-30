@@ -15,7 +15,7 @@ function save(k,v){try{if(k!==SKEY)throw new Error('Pack writes must use commitD
 var data={active:null,packs:[]};
 var settings=load(SKEY,{theme:'auto',url:DEF_URL});
 if(!settings.url)settings.url=DEF_URL;if(!settings.theme)settings.theme='auto';
-var backupHost=null,backups=null,packList=null,packTextures=null,editorSave=null,packImport=null,packClear=null,packMigration=null,packCommitter=null,packRecovery=null;
+var backupHost=null,backups=null,packList=null,packTextures=null,editorSave=null,packImport=null,packClear=null,packCommitter=null,packRecovery=null;
 var stack=['home'],mt=null,editDirty=false,editNew=false,lastTitle='';
 function say(key,p){showMessage(key?T(key,p):'')}
 function showMessage(t){var m=$('#msg');m.textContent=t;m.style.display=t?'block':'none';clearTimeout(mt);if(t)mt=setTimeout(function(){m.style.display='none'},t.length>90?7000:3500)}
@@ -73,7 +73,6 @@ function render(){
   if(packList&&name!=='create')packList.leave();
   if(packImport&&name!=='create')packImport.leave();
   if(packClear&&name!=='settings')packClear.leave();
-  if(name!=='add')cancelPackMigration();
   if(packTextures&&name!=='pack')packTextures.leave();
   if(editorSave&&name!=='add')editorSave.leave();
   if(name!=='add'&&hasFke()&&FKE.cancelPendingEdit)FKE.cancelPendingEdit();
@@ -111,7 +110,7 @@ $('#back').onclick=function(){
   if(stack.length>1){stack.pop();render()}
 };
 window.addEventListener('beforeunload',function(e){
-  if((hasFke()&&FKE.dirtyNow())||editDirty||(packForm&&packForm.busy())||(backups&&backups.dirty())||(packList&&packList.busy())||(packTextures&&packTextures.busy())||(editorSave&&editorSave.busy())||(packImport&&packImport.busy())||(packClear&&packClear.busy())||packMigration||(packCommitter&&packCommitter.busy())){e.preventDefault();e.returnValue=''}
+  if((hasFke()&&FKE.dirtyNow())||editDirty||(packForm&&packForm.busy())||(backups&&backups.dirty())||(packList&&packList.busy())||(packTextures&&packTextures.busy())||(editorSave&&editorSave.busy())||(packImport&&packImport.busy())||(packClear&&packClear.busy())||(packCommitter&&packCommitter.busy())){e.preventDefault();e.returnValue=''}
 });
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
 $('#addBtn').onclick=function(){if(!active()){say('msg.pick_pack_first');return}go('add')};
@@ -206,7 +205,6 @@ import('./fk-pack-form.mjs?v=0.9.32-i01-form').then(function(module){
 /* editor screen */
 function onMode(m){
   if(packRecovery)packRecovery.close();
-  if(m!=='search')cancelPackMigration();
   if(m!=='edit'&&editorSave)editorSave.leave();
   syncFind();
   if(top()!=='add')return;
@@ -217,7 +215,6 @@ function onMode(m){
   else setTitle(screenTitle('add'));
 }
 function loadEditor(){
-  cancelPackMigration();
   var err=$('#addErr');
   err.style.display='none';
   if(!hasFke()){err.innerHTML='<b>'+esc(T('editor.no_fke'))+'</b><br>'+esc(T('editor.no_fke_hint'));err.style.display='block';return}
@@ -232,35 +229,6 @@ function loadEditor(){
   });
 }
 $('#ok').onclick=function(){if(!editorSave){say('msg.editor_not_ready');return}editorSave.save()};
-function cancelPackMigration(){var request=packMigration;packMigration=null;if(request)request.controller.abort()}
-async function migrate(c,writeOptions){
-  if(!c||!c.catalog||c.catalog.schema===1)return true;
-  if(packMigration)return false;
-  var catalog=c.catalog,request={controller:new AbortController()},signal=writeOptions&&writeOptions.signal;
-  packMigration=request;
-  function abort(){request.controller.abort()}
-  function current(){return packMigration===request&&!request.controller.signal.aborted&&top()==='add'&&hasFke()&&FKE.getMode()==='search'&&!document.hidden&&c.catalog===catalog}
-  try{
-    if(signal){signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort()}
-    if(!current())return false;
-    var module=await import('./fk-pack-migration.mjs?v=0.9.33-d02-migration');
-    if(!current())return false;
-    var next=module.preparePackMigration(data,catalog);
-    if(!next)return true;
-    if(!current())return false;
-    var result=await commitData(next,{signal:request.controller.signal});
-    if(result===false)throw new Error('Pack migration was not saved');
-    return current();
-  }catch(error){
-    if(current())say('msg.save_failed',{detail:error&&error.message||String(error)});
-    return false;
-  }finally{
-    if(signal)signal.removeEventListener('abort',abort);
-    if(packMigration===request)packMigration=null;
-  }
-}
-window.FKAPP={migrate:migrate};
-window.addEventListener('pagehide',cancelPackMigration);
 
 /* settings and diagnostics */
 function fillSettings(){$('#sUrl').value=settings.url;$('#sTheme').value=settings.theme;$('#sLang').value=settings.lang||'auto'}
@@ -360,7 +328,7 @@ function commitData(next,writeOptions){
 }
 import('./fk-pack-recovery-host.mjs?v=0.9.35-d02-host').then(function(module){
   packRecovery=module.createPackRecoveryHost({document:document,lang:function(){return FK.lang()},getData:function(){return data},getCommitter:function(){return packCommitter},notice:showMessage,
-    getState:function(){return {screen:top(),isNew:editNew,editor:hasFke()?FKE:null,migration:!!packMigration,controllers:[packForm,packList,packTextures,packImport,packClear,backups]}},
+    getState:function(){return {screen:top(),isNew:editNew,editor:hasFke()?FKE:null,controllers:[packForm,packList,packTextures,packImport,packClear,backups]}},
     refresh:function(){if(top()==='create')renderPacks();else if(top()==='pack')renderTex();else if(top()==='backup'&&backups)backups.renderScreen()}});
 }).catch(function(error){packRecovery=null;say('msg.save_failed',{detail:error&&error.message||String(error)})});
 import('./fk-editor-save.mjs?v=0.9.17-d02-editor-save').then(function(module){
