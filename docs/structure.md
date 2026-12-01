@@ -1,127 +1,135 @@
-# Целевая структура репозитория — проект, 2026-12-01
+# Целевая структура репозитория — проект 2, 2026-12-01
 
-Статус: проект для согласования, ничего не применено. Состав сгруппирован по именам и размерам файлов; содержимое каждого проверяется в начале своего пакета (знак «?» — состав неочевиден).
+Статус: проект для согласования, ничего не применено. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
 
 ## Принципы
 
-1. Папка — подсистема целиком. Внутри одна тема — один файл. Цель до 22000 байт, жёсткий предел 25000 (строго меньше).
+1. Папка — подсистема целиком; внутри 2–10 больших файлов, каждый — одна тема. Цель до 22000 байт, жёсткий предел 25000 (строго меньше). Мелких файлов не оставлять: маленький модуль уходит в файл той подсистемы, которая его использует.
 2. Без префикса fk-: имя папки уже называет подсистему.
-3. Тип файла сохраняется. Классические скрипты (.js, window.FK*) не склеивать с ES-модулями (.mjs); объединять внутри типа.
-4. Файл у границы лимита не растёт: fk-core.js, fk-app.js, fk-tools.js, preview-text.mjs остаются отдельными.
+3. Тип файла сохраняется. Классические скрипты (.js, window.FK*) не склеивать с ES-модулями (.mjs).
+4. Рост. Файл до 23000 байт делится по теме до следующей правки в нём; делить по логике, не по байтам. Автоматическая проверка порога в validate — только после отдельного согласования.
 5. Один builder, каталог — данные, поиск, адресация. Хранилище и пиксельная логика не в UI.
-6. Тесты: tests/<папка>/<имя файла кода>.test.mjs, утверждения не ослаблять.
-7. Перенос без смены логики; старый путь удаляется в том же пакете; import-graph.test зелёный.
+6. Тесты: tests/<папка>/<имя файла кода>.test.mjs, утверждения не ослаблять, имена экспортов сохранять (меняются только пути).
+7. Перенос без смены логики; разрезание и перестановка кусков — отдельным коммитом; старый путь удаляется в том же пакете; import-graph.test зелёный.
+8. В шапке каждого большого файла одна строка: название и ссылка на docs/index.md. Оглавления внутри файлов не нужны: навигация живёт в docs/index.md и в README папки (1–2 КБ).
 
-Было: 149 файлов кода (49 в корне, 28 в catalog/, 23 в catalog/rules/, 49 в models/) и 139 файлов в tools/. Станет: 53 файла кода (включая 2 HTML), около 38 тестовых файлов, 5 скриптов.
+Было (по листингу 2026-12-01): корень 49 (39 код, 8 CSS, 2 HTML), catalog/ 25, catalog/rules/ 21, models/ 49; tools/ — 139 по прежней записи, не пересчитывалось. Станет: около 45 файлов кода + 2 HTML, около 38 тестовых файлов, 5 скриптов.
 
 ## Дерево
 
 ```
-/  index.html  app.html  README.md  (документы позже в docs/)
-app/      оболочка: паки, бэкапы, восстановление, мост к редактору, справка
-editor/   редактор: ядро, инструменты, холст, карточки, 3D-вид, сессия, палитры
-shared/   общее для оболочки и редактора: тексты, меню, палитры, стили, версия
-preview/  что и как показывается для выбранного блока и состояния
+/  index.html  app.html  README.md
+app/      оболочка: паки, бэкапы, восстановление, настройки, мост к редактору
+ed itor/   редактор: ядро, 3D, холст, рисование, панели, карточки, сессия, палитры
+shared/   общее: тексты, меню, палитры, журнал и справка, стили, версия
+preview/  что и как показывать для выбранного блока и состояния
 builder/  построитель моделей: вся геометрия
 catalog/  данные каталога: сборка, поиск, правила
 data/     готовые данные каталога (как есть)
 scripts/  сборка и аудит каталога, validate
-tests/    тесты по папкам кода
-docs/     документация
+tests/    тесты по папкам кода + tests/review (тестовый срез превью для CI)
+docs/     навигатор index.md, документация, archive/
 ```
 
-## builder/ ← models/ (49 → 12)
+## builder/ ← models/ (49 → 8 файлов, 4 темы)
 
-| Файл | Источники | Байт |
-|---|---|---|
-| core-shapes.mjs | shapes, primitives, planar | 11943 |
-| core-materials.mjs | materials, textures | 7608 |
-| registry.mjs | registry, library ? | 10288 |
-| flora-crops.mjs | plants, growth, stems, pitcher, flowerbeds, bamboo, propagule | 20005 |
-| flora-vines.mjs | cave-vines, dripleaf, strands, moss, azalea, potted-azalea | 12978 |
-| nature.mjs | aquatic, liquids, fire, gels, amethyst, sculk | 10820 |
-| furniture.mjs | barrel, chests, shulker-boxes, beds, doors, signs, banners | 16435 |
-| heads.mjs | skulls, dragon-head, piglin-head, copper-golem-statue | 12287 |
-| mechanics.mjs | redstone, mechanisms, tracks, wires, lights | 14163 |
-| workshop.mjs | workshop, fixtures, fittings, metals ? | 14953 |
-| special.mjs | specials ?, structures, dried-ghast | 14125 |
+Весь код построителя 145605 байт; при пределе 25000 нужно минимум 6 файлов, поэтому 2–4 файла на построитель невозможно. Суммы проверены по реальным размерам файлов.
 
-Питчер остаётся в flora-crops.mjs; состояние pod/stage — в preview/controls-flora.mjs.
+| Тема | Файл | Источники | Байт |
+|---|---|---|---|
+| Основа | core.mjs | shapes, primitives, planar, materials, textures | 19551 |
+| Основа | registry.mjs | registry, library | 10288 |
+| Природа | plants.mjs | plants, growth, stems, pitcher, flowerbeds, bamboo, propagule | 20005 |
+| Природа | wild.mjs | cave-vines, dripleaf, strands, moss, azalea, potted-azalea, aquatic, liquids, fire, gels | 19927 |
+| Предметы | furniture.mjs | barrel, chests, shulker-boxes, beds, doors, signs, banners | 16435 |
+| Предметы | creatures.mjs | skulls, dragon-head, piglin-head, copper-golem-statue, dried-ghast, amethyst, sculk | 18278 |
+| Предметы | machines.mjs | redstone, mechanisms, tracks, wires, lights, specials | 22178 |
+| Предметы | workshop.mjs | workshop, fixtures, fittings, metals, structures | 18943 |
 
-## catalog/ (51 → 8)
+Связи: все семейства → core (shapes); amethyst (creatures) → planar (core); specials (machines) → fire (wild); skulls → piglin-head, dragon-head внутри creatures; registry → все фабрики и catalog/build, policy, rules-identity. machines.mjs уже выше цели 22000: первый кандидат на деление (механика отдельно, спецблоки отдельно). Питчер остаётся в plants.mjs; состояние pod/stage — в preview/controls-families.mjs. Регистр требует проверки перед переносом: library совмещает регистрацию моделей и границу компилятора.
+
+## catalog/ (46 → 6 + загрузчик)
 
 | Файл | Источники | Байт |
 |---|---|---|
 | build.mjs | compile, identity, items, load | 14885 |
 | lookup.mjs | access, resources, states | 16942 |
-| policy.mjs | model-policy | 7455 |
+| policy.mjs | model-policy, rules/models, rules/material-families | 17413 |
 | rules-sources.mjs | rules: banner, bed, bell, chest, conduit, copper-golem, decorated-pot, shulker, sign, skull -sources | 17371 |
-| rules-parts.mjs | rules: parts, aquatic-parts, pitcher-parts, utility-parts | 17308 |
-| rules-identity.mjs | rules: forms, icons, duplicates, dependencies, shared | 12777 |
-| rules-materials.mjs | rules: material-families, models | 9958 |
+| rules-parts.mjs | rules: parts, aquatic-parts, pitcher-parts, utility-parts, shared | 17919 |
+| rules-identity.mjs | rules: forms, icons, duplicates, dependencies | 12166 |
 | loader.js | fk-catalog-data.js (классический) | 2443 |
 
-audit.mjs и catalog-audit.json уходят в scripts/ и data/. Каталог не содержит логики геометрии.
+shared.mjs (только константы) входит в rules-parts, а не в rules-identity: иначе получается цикл rules-identity → lookup → rules-parts → rules-identity. loader.js жёстко задаёт пути к build/load, registry, lookup и resolver — менять в пакетах 1–3 одновременно. audit.mjs уходит в scripts/, catalog-audit.json — в data/. Каталог не содержит логики геометрии. Цепочка attach*Source в compile — кандидат на таблицу регистрации отдельным коммитом после переноса.
 
-## preview/ (23 файла → 12)
+## preview/ (продукт → 8 файлов)
 
 | Файл | Источники | Байт |
 |---|---|---|
-| index.mjs | preview.mjs | 14663 |
 | resolver.mjs | catalog/preview | 20053 |
-| instances.mjs | catalog/prepared-preview | 5780 |
-| images.mjs | preview-images, catalog/vanilla-images | 7656 |
-| config.mjs | preview-config | 13524 |
-| labels.mjs | preview-text | 22006 |
-| block-groups.mjs | preview-leaf-data, preview-stone-data, preview-wood-data ? | 14774 |
-| controls-core.mjs | каркас preview-controls: схема, подписи, выбор | ≈6000 |
-| controls-flora.mjs | питчер, какао, лозы, азалия, мох, снег, пашня, грибы, хорус, стадии; fruit-stem-*, budding-amethyst-selection | ≈16000 |
-| controls-blocks.mjs | кубы с индексом, улей, свеча, листва, таблички, котёл, горшок | ≈14000 |
-| controls-banner.mjs | banner-controls, banner-preview | 13257 |
-| controls-mechanics.mjs | поршень, повторитель, компаратор, рельсы, громоотвод, воронка | ≈5000 |
+| variants.mjs | leaf-preview, sign-preview, fruit-stem-preview, fruit-stem-selection, budding-amethyst-selection | 12954 |
+| runtime.mjs | prepared-preview, preview-images, vanilla-images | 13436 |
+| banner.mjs | banner-controls, banner-preview | 13257 |
+| controls-core.mjs | три функции preview-controls (previewFields, previewControlSpec, previewControlSelection) + cauldron-controls, pitcher-controls | ≈13000 |
+| controls-families.mjs | константы и проверки по семействам: кубы с индексом, хорус, грибы, снег, пахота, какао, лозы, мох, механизмы, рельсы, горшок | ≈14000 |
+| labels-a.mjs, labels-b.mjs | списки цветов, шерсти, дерева, декора из preview-config (без REVIEW_IDS) + preview-text; делится по семействам, не по языкам (оба языка в одном файле) | ≈31000 всего |
 
-Первый шаг — перенос as is (preview-controls.mjs делится по блокам). Таблица регистрации «семейство → поля, состояние, подписи» вместо цепочек if — отдельным коммитом после.
+Редактор берёт из preview-config только TEXT; REVIEW_IDS и три preview-*-data вместе с корневым preview.mjs (14663) — только тестовый срез для CI. Они уходят в tests/review/ (≈ 3 файла) и не считаются продуктом. Для этого списки в preview-config нужно экспортировать (сейчас они const). Первый шаг — перенос без смены логики: константы и проверки семейств уходят в controls-families, три оркестратора остаются в controls-core. Таблица регистрации «семейство → поля, состояние, подписи» вместо цепочек if — отдельным коммитом после.
 
-## shared/ (14 → 5)
+## shared/ (→ 6 файлов)
 
 | Файл | Источники | Байт |
 |---|---|---|
 | i18n.js | fk-i18n | 21268 |
 | menu.js | fk-menu, fk-model-state, fk-settings-picker | 17064 |
+| support.js | fk-log, fk-help | 6321 |
 | palettes.mjs | fk-palettes | 13185 |
 | styles.css | fk-base, fk-style, fk-menu, fk-model-state (css) | 14274 |
 | version.js | единый источник версии, новый | малый |
 
-## editor/ (13 → 8)
+Риск для проверки в пакете 4: fk-log грузится в обоих документах, fk-help только в редакторе; fk-model-state только в редакторе, fk-settings-picker только в оболочке. При слиянии каждый документ получит ненужный код (≈ 4–14 КБ). Если замер покажет заметную цену, разделить по документам.
+
+## editor/ (→ 8 файлов кода + CSS)
 
 | Файл | Источники | Байт |
 |---|---|---|
-| core.js | fk-core | 24963 |
-| tools.js | fk-tools | 23329 |
-| canvas.js | fk-pixel-grid, fk-png-viewport | 11542 |
+| core.js | fk-core: состояние, выбор блока, загрузка каталога, слоты, API | ≈16000 |
+| view.js | fk-view + сцена, вращение, воспроизведение кадров из fk-core | ≈11300 |
+| canvas.js | fk-pixel-grid, fk-png-viewport + история правок, размер холста из fk-core | ≈14500 |
+| draw.js | fk-tools: кисть, линия, заливка, замена цвета, повороты, математика цвета | ≈8000 |
+| tools.js | fk-tools: панели, кнопки, иконки, настройки, палитра | ≈15300 |
 | cards.js | fk-grid ? | 9056 |
-| view.js | fk-view | 5765 |
 | session.mjs | catalog/editor-selection, editor-resource-usage, editor-comparison, editor-comparison-controls | 21370 |
 | palettes.mjs | fk-editor-palettes | 8399 |
 | editor.css | fk-png-viewport.css, fk-editor-palettes.css | 3872 |
 
-## app/ (22 → 8)
+fk-core.js сейчас 24963 байт — запас 37. Сначала перенос как есть, потом отдельным коммитом разрезание по швам (сцена и воспроизведение, история и размер, выбор и каталог) с общим объектом состояния вместо замыкания. fk-tools.js 23329 делится на draw/tools по тому же принципу. Тест view-alpha читает fk-view.js по пути — менять вручную.
+
+## app/ (→ 7 файлов кода + CSS)
 
 | Файл | Источники | Байт |
 |---|---|---|
-| shell.js | fk-app | 22974 |
+| shell.js | fk-app: навигация, экраны, экспорт/импорт паков | ≈16000 |
+| settings.js | fk-app: настройки, тема, язык, диагностика (отчёт) | ≈7000 |
 | editor-bridge.js | fk-editor | 7248 |
 | packs-storage.mjs | pack-data, pack-commits, pack-writer, pack-clear, pack-import, editor-save | 13400 |
 | packs-screens.mjs | pack-list, pack-form, pack-textures | 14894 |
 | packs-recovery.mjs | pack-recovery, pack-recovery-host | 8261 |
 | backups.mjs | backup-store, backup-host, backups | 18129 |
-| support.js | fk-help, fk-log | 6321 |
 | app.css | pack-actions, pack-recovery (css) | 1062 |
+
+Комментарий «not yet connected» в fk-pack-writer.mjs устарел (модуль подключён); удалить при переносе. Версии ?v= вписаны в строки импортов (docs/import-map.md, раздел 1) — править вместе с переносом.
 
 ## scripts/ и tests/
 
-scripts/: validate.mjs; catalog-build.mjs (build-catalog-candidate, prepare-catalog-inputs, 12299); catalog-audit.mjs (audit, audit-catalog-source, catalog-audit, 12545); model-coverage.mjs; ci-banner.mjs. data/catalog-audit.json. tests/helpers.mjs (three-mock, compiled-model-fixture). Тестовые файлы по папкам кода: ≈139 → ≈38 (всего 748 КБ).
+scripts/: validate.mjs; catalog-build.mjs (build-catalog-candidate, prepare-catalog-inputs, 12299); catalog-audit.mjs (audit, audit-catalog-source, catalog-audit, 12545); model-coverage.mjs; ci-banner.mjs. data/catalog-audit.json. tests/helpers.mjs (three-mock, compiled-model-fixture). Тестовые файлы по папкам кода: ≈139 → ≈38 (всего 748 КБ). tests/review/ — тестовый срез превью.
+
+validate.mjs берёт тесты по условию tools/*.test.mjs: условие меняется в том же коммите, что и первый перенос тестов, число запущенных тестов сверяется до и после.
+
+## Документация
+
+Последним пакетом вся документация переносится в docs/ и переписывается с новыми названиями файлов. docs/index.md — один навигатор (4–6 КБ): таблица «что ищешь → файл → раздел». В каждой папке кода — README на 1–2 КБ. audit-*, d02-handoff, fix-progress, handoff-unified-cards, continuation — в docs/archive/ без правки содержимого. ARCHITECTURE переносится после рефакторинга, старый файл не удалять до этого (как в CONTEXT).
 
 ## Порядок и проверки
 
-Порядок пакетов — в TODO. Перед каждым пакетом: прочитать его файлы целиком, сверить состав, проверить, где какой файл загружается (HTML, import map, ?v=), записать новые имена в import-graph.test. После пакета: Validate зелёный, saved diff, размеры меньше 25000. Документы переносятся в docs/ последним пакетом; audit-*, d02-handoff, fix-progress, handoff-unified-cards, continuation — в docs/archive/ без правки содержимого.
+Порядок пакетов — в TODO. Перед каждым пакетом: прочитать его файлы целиком, сверить состав, проверить, где какой файл загружается (HTML, import map, ?v=, loader.js, validate.yml), записать новые имена в import-graph.test. После пакета: Validate зелёный, saved diff, размеры меньше 25000.
