@@ -3,6 +3,7 @@ import {leafControlState,leafPreviewField,leafPreviewLabel} from './catalog/leaf
 import {signControlState,signPreviewField,signPreviewLabel} from './catalog/sign-preview.mjs';
 import {cauldronField,cauldronFormLabels,cauldronFormState} from './catalog/cauldron-controls.mjs';
 import {bannerControlSpec,bannerControlState} from './catalog/banner-controls.mjs';
+import {pitcherControlState,pitcherFields} from './catalog/pitcher-controls.mjs';
 const own=(object,key)=>Object.hasOwn(object,key);
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export function createPreviewControls(TEXT) {
@@ -82,14 +83,6 @@ function cocoaControlStage(state) {
  if(!Number.isInteger(stage)||stage<0||stage>2)throw new Error('Invalid cocoa control stage');
  return stage;
 }
-function pitcherControlState(plan,state) {
- const id=plan.object.id;
- if(!['pitcher_crop','pitcher_plant'].includes(id)||!dictionary(state))throw new Error('Invalid pitcher control state');
- const stage=state.variant==='grown'&&plan.state.variant==='crop'?4:state.stage===undefined?(id==='pitcher_plant'?4:0):state.stage,pod_only=state.pod_only===undefined?false:state.pod_only;
- if(!Number.isInteger(stage)||stage<0||stage>4||(id==='pitcher_plant'&&stage!==4))throw new Error('Invalid pitcher control stage');
- if(typeof pod_only!=='boolean')throw new Error('Invalid pitcher pod control');
- return {stage,pod_only};
-}
 function caveVineControlState(plan,state) {
  if(!dictionary(state))throw new Error('Invalid cave vine control state');
  const berries=state.berries===undefined?plan.model==='cave_vines_part':state.berries;
@@ -158,18 +151,14 @@ function previewFields(catalog,plan) {
  const signField=signPreviewField(plan);if(signField)fields.push(signField);
  if(isMushroomPlan(plan))fields.push(['variant',numbers(16),MUSHROOM_DEFAULTS[plan.object.id]]);
  if(isHivePlan(plan))fields.push(['honey',bool,false]);
- if(plan.model==='pitcher') {
-  pitcherControlState(plan,plan.state);
-  const plant=plan.object.id==='pitcher_plant';
-  fields.push(['stage',plant?[['4',4]]:numbers(5),plant?4:0],['pod_only',bool,false]);
- }
+ if(plan.model==='pitcher')fields.push(...pitcherFields(plan));
  if(plan.model==='stage_cross'||plan.model==='crop') {
   if(!Number.isInteger(plan.stages)||plan.stages<1)throw new Error('Invalid '+plan.model+' control stages');
   const stage=plan.state?.stage??0;
   if(!Number.isInteger(stage)||stage<0||stage>=plan.stages)throw new Error('Invalid '+plan.model+' control stage');
   fields.push(['stage',numbers(plan.stages),0]);
  }
- if(!group)return fields.map(([key,options,fallback])=>[key,options.map(option=>[...option]),fallback]);
+ if(!group||plan.model==='pitcher')return fields.map(([key,options,fallback])=>[key,options.map(option=>[...option]),fallback]);
  return [[group.parameter,Object.keys(group.variants).map(value=>[value,value]),group.default],...fields.filter(([key])=>key!==group.parameter).map(([key,options,fallback])=>[key,options.map(option=>[...option]),fallback])];
 }
 const POT_FACES=Object.freeze(['north','south','east','west']);
