@@ -47,7 +47,7 @@ function sig(c){return Object.keys(c.dirty||{}).length+'|'+(A.edits||0)}
 function render(){
   invalidatePreviews();obs.disconnect();var c=A.grid();mobs.unobserve(more);shown=0;
   if(!c.catalog){note(statusNote(A.state));return}
-  var qv=qi.value.trim().toLowerCase().replace(/\s+/g,'_'),cards=c.catalog.schema===1?c.catalog.cards:c.catalog.ids;
+  var qv=qi.value.trim().toLowerCase().replace(/\s+/g,'_'),cards=c.catalog.cards;
   var found=typeof c.search==='function'?c.search(qv):cards.filter(function(id){return !qv||id.indexOf(qv)>=0});
   ids=found.filter(function(id){return category==='all'||categoryOf(c.catalog,id)===category});
   lastCat=c.catalog;lastSig=sig(c);box.innerHTML='';
