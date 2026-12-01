@@ -29,13 +29,16 @@ test('all five growth stages keep the accepted pod and crossed lower/upper secti
   assert.equal(meshesOf(E.group).length,stage===0?6:stage<3?8:10);
  }
  const grown=s.env();s.resolve({id:'pitcher_plant'}).build(grown);assert.equal(meshesOf(grown.group).length,10);
- const pod=s.env();s.resolve({id:'pitcher_plant',state:{pod_only:true}}).build(pod);assert.equal(meshesOf(pod.group).length,6);
+ const withPod=s.env();s.resolve({id:'pitcher_plant',state:{pod:true}}).build(withPod);assert.equal(meshesOf(withPod.group).length,10);
+ const bare=s.env();s.resolve({id:'pitcher_plant',state:{pod:false}}).build(bare);assert.equal(meshesOf(bare.group).length,4);
+ const noPodMaterial=s.env();delete noPodMaterial.mats['textures/blocks/pitcher_crop_side'];s.resolve({id:'pitcher_plant',state:{pod:false}}).build(noPodMaterial);assert.equal(meshesOf(noPodMaterial.group).length,4);
  assert.equal(JSON.stringify(s.catalog),before);
 });
 test('invalid stages, invalid pod flag and missing shared materials fail without attaching partial geometry',()=>{
  const s=setup();
  for(const stage of [-1,5,'2',1.5])assert.throws(()=>s.resolve({id:'pitcher_crop',state:{stage}}).build(s.env()),/Invalid pitcher stage/);
  assert.throws(()=>s.resolve({id:'pitcher_plant',state:{stage:2}}).build(s.env()),/Invalid pitcher stage/);
- assert.throws(()=>s.resolve({id:'pitcher_plant',state:{pod_only:'yes'}}).build(s.env()),/Invalid pitcher pod view/);
+ assert.throws(()=>s.resolve({id:'pitcher_plant',state:{pod:'yes'}}).build(s.env()),/Invalid pitcher pod view/);
+ for(const stage of [0,1,2,3])assert.throws(()=>s.resolve({id:'pitcher_crop',state:{stage,pod:false}}).build(s.env()),/Invalid pitcher pod view/);
  const E=s.env();delete E.mats['textures/blocks/pitcher_crop_side'];assert.throws(()=>s.resolve({id:'pitcher_plant'}).build(E),/Missing model material/);assert.equal(E.group.children.length,0);
 });

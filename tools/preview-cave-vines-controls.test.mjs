@@ -33,7 +33,7 @@ test('texture-only defaults, isolated fields and previous controls are preserved
  for(const [model,id,berries] of plans)assert.deepEqual(c.previewControlSelection(plan(model,id),{texture:'x.png'}).state,{berries});
  const p=plan('cave_vines','cave_vines'),fields=c.previewFields({},p);fields[0][1][0][1]='changed';
  assert.equal(c.previewFields({},p)[0][1][0][1],false);
- assert.deepEqual(c.previewControlSpec({},plan('pitcher','pitcher_plant')).state,{stage:4,pod_only:false});
+ assert.deepEqual(c.previewControlSpec({},plan('pitcher','pitcher_plant')).state,{pod:true,stage:4});
  assert.equal(c.previewFields({},plan('pale_moss_carpet','pale_moss_carpet')).length,5);
  for(const model of ['azalea','potted_azalea'])assert.equal(c.previewFields({},plan(model,'azalea'))[0][0],'potted');
  for(const model of ['crop','stage_cross'])assert.equal(c.previewFields({},{...plan(model,'test'),stages:4})[0][1].length,4);

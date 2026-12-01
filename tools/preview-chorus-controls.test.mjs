@@ -29,5 +29,5 @@ test('defaults and field isolation preserve berries, pitcher, moss and earlier c
  const p=plan('chorus_plant'),fields=c.previewFields({},p);fields[0][1][0][1]='changed';assert.equal(c.previewFields({},p)[0][1][0][1],false);
  assert.deepEqual(c.previewControlSelection(plan('chorus_flower'),{texture:'a.png'}).state,{dead:false});
  assert.deepEqual(c.previewControlSpec({},plan('cave_vines')).state,{berries:false});assert.deepEqual(c.previewControlSpec({},plan('cave_vines_part')).state,{berries:true});
- assert.deepEqual(c.previewControlSpec({},{...plan('pitcher',{stage:4}),object:{id:'pitcher_plant',card:'pitcher_plant',form:'native'}}).state,{stage:4,pod_only:false});
+ assert.deepEqual(c.previewControlSpec({},{...plan('pitcher',{stage:4}),object:{id:'pitcher_plant',card:'pitcher_plant',form:'native'}}).state,{pod:true,stage:4});
 });

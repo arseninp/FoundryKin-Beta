@@ -36,6 +36,6 @@ test('earlier stage, chorus, pot, berry, pitcher and moss controls remain availa
  assert.deepEqual(c.previewControlSpec({},plan('chorus_flower',{dead:true})).state,{dead:true});
  for(const model of ['azalea','potted_azalea'])assert.deepEqual(c.previewControlSpec({},plan(model,{potted:true})).state,{potted:true});
  assert.deepEqual(c.previewControlSpec({},plan('cave_vines')).state,{berries:false});assert.deepEqual(c.previewControlSpec({},plan('cave_vines_part')).state,{berries:true});
- assert.deepEqual(c.previewControlSpec({},plan('pitcher',{stage:4},{object:{id:'pitcher_plant',card:'pitcher_plant',form:'native'}})).state,{stage:4,pod_only:false});
+ assert.deepEqual(c.previewControlSpec({},plan('pitcher',{stage:4},{object:{id:'pitcher_plant',card:'pitcher_plant',form:'native'}})).state,{pod:true,stage:4});
  assert.deepEqual(c.previewControlSpec({},plan('pale_moss_carpet')).state,{upper_block_bit:false,pale_moss_carpet_side_north:'none',pale_moss_carpet_side_south:'none',pale_moss_carpet_side_east:'none',pale_moss_carpet_side_west:'none'});
 });
