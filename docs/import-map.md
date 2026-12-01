@@ -1,6 +1,6 @@
-# Карта зависимостей — 2026-12-01 (пакет 0, черновик 2)
+# Карта зависимостей — 2026-12-01 (пакет 0, черновик 3)
 
-Код: main b833a02 (код как на d1169f7). Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
+Код: main 7a91c8f (код как на d1169f7). Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
 
 ## 1. Что грузит app.html
 
@@ -42,11 +42,12 @@ fk-catalog-data.js (классический загрузчик) динамич�
 ## 3. Цепочки модулей (проверено поиском кода и чтением)
 
 - preview-controls → catalog/leaf-preview, sign-preview, cauldron-controls, banner-controls, pitcher-controls. banner-controls → rules/banner-sources и banner-preview; banner-preview → rules/banner-sources.
-- preview.mjs (корень, тестовый срез) → models/library, preview-controls, preview-config, preview-stone-data, preview-wood-data, preview-leaf-data.
-- models/library → все 42 фабрики models/* и catalog/compile, catalog/model-policy, catalog/rules/dependencies, catalog/rules/material-families. Есть связь builder → catalog.
-- models → shapes (composeShape, requireRoles) импортирует большинство семейств (найдено у тридцати файлов: gels, wires, stems, skulls, tracks, azalea, barrel, metals, liquids, aquatic, pitcher, moss, dripleaf, flowerbeds, cave-vines, banners, chests, dried-ghast, piglin-head, shulker-boxes, strands, propagule, growth, sculk, dragon-head, bamboo, fittings, mechanisms, specials, structures, redstone, fixtures, workshop, plants, copper-golem-statue). Между семействами есть только такие связи: skulls → piglin-head, dragon-head; amethyst → planar; specials → fire.
-- У primitives, planar, materials, textures, registry, lights, doors, beds, signs, potted-azalea, fire, shapes внутренние импорты поиском не найдены, файлы целиком не читались (?).
-- catalog/compile → все десять rules/*-sources: bed, sign, chest, shulker, banner, copper-golem, skull, decorated-pot, conduit, bell; нужный attach* выбирается цепочкой тернарных условий по assignment.model (кандидат на таблицу регистрации после переноса). Не входят в этот список bed-sources → rules/icons.
+- preview-config → preview-text (createPreviewText). Экспортирует только REVIEW_IDS и TEXT; списки цветов, шерсти, дерева, декора внутри — const без export. TEXT строится из этих списков (продукт), REVIEW_IDS — из них же (тестовое представление).
+- preview.mjs (корень, тестовый срез) → models/library, preview-controls, preview-config, preview-stone-data, preview-wood-data, preview-leaf-data. Редактор его не импортирует.
+- models/library → все 42 фабрики models/* и catalog/compile, catalog/model-policy, catalog/rules/dependencies, catalog/rules/material-families. Есть связь builder → catalog. models/registry.mjs сам ничего не импортирует (createModelRegistry); его берут library и три теста (model-registry, gel-models, piglin-depth-policy).
+- models → shapes (composeShape, requireRoles) импортируют 35 из 49 файлов: gels, wires, stems, skulls, tracks, azalea, barrel, metals, liquids, aquatic, pitcher, moss, dripleaf, flowerbeds, cave-vines, banners, chests, dried-ghast, piglin-head, shulker-boxes, strands, propagule, growth, sculk, dragon-head, bamboo, fittings, mechanisms, specials, structures, redstone, fixtures, workshop, plants, copper-golem-statue. Между семействами есть только такие связи: skulls → piglin-head, dragon-head; amethyst → planar; specials → fire.
+- Другие 14 файлов shapes не импортируют: primitives, planar, materials, textures, registry, lights, doors, beds, signs, potted-azalea, fire, shapes, amethyst (только planar), library. Тела этих файлов (кроме registry, library, amethyst) целиком не читались, внутренних импортов поиском у них не найдено (?).
+- catalog/compile → все десять rules/*-sources: bed, sign, chest, shulker, banner, copper-golem, skull, decorated-pot, conduit, bell; нужный attach* выбирается цепочкой тернарных условий по assignment.model (кандидат на таблицу регистрации после переноса). bed-sources умеет также импорт из rules/icons (BED_COLORS) — единственная связь внутри *-sources.
 - catalog/preview → access, leaf-preview, prepared-preview, fruit-stem-selection, budding-amethyst-selection. fruit-stem-selection → access, fruit-stem-preview. prepared-preview → models/materials, models/textures, banner-preview (связь catalog → builder).
 - catalog/resources → rules/parts → pitcher-parts, utility-parts, aquatic-parts. pitcher-parts, utility-parts, rules/dependencies → rules/shared (только константы). dependencies → ../resources. identity, items → resources. budding-amethyst-selection → rules/shared. model-policy → rules/models → rules/duplicates. audit → resources, rules/dependencies.
 - Статических относительных импортов (поиск from './) не найдено в catalog/: access, load, states, vanilla-images, editor-selection, editor-resource-usage, editor-comparison(-controls), leaf-preview, sign-preview, cauldron-controls, pitcher-controls, fruit-stem-preview, а также rules/forms, icons, duplicates, material-families, всех *-sources кроме bed. Динамические import() в catalog/ не искались отдельно.
@@ -57,14 +58,14 @@ fk-catalog-data.js (классический загрузчик) динамич�
 1. Цикл при слиянии rules: dependencies → resources → rules/parts → shared. Если shared попадёт в тот же файл, что dependencies, получится rules-identity → lookup → rules-parts → rules-identity. Решение: shared входит в rules-parts.
 2. tools/validate.mjs берёт тесты только по условию tools/*.test.mjs. После переноса тестов условие меняется в том же коммите, число запущенных тестов сверяется до и после.
 3. Размер <25000 проверяется для .js .mjs .css .html .md .json .yml, включая data/ и docs/.
-4. Около 60 тестов импортируют models/* по отдельности, плюс tools/compiled-model-fixture и model-coverage; при слиянии меняются только пути, имена экспортов сохраняются.
+4. Около 60 тестов импортируют models/* по отдельности, плюс tools/compiled-model-fixture и model-coverage; при слиянии меняются только пути, имена экспортов сохраняются. Тесты, которые берут только createModelRegistry (model-registry, gel-models, piglin-depth-policy), после слияния registry+library будут загружать все фабрики; если это нежелательно, createModelRegistry (3144 байта) можно оставить в core.mjs.
 5. view-alpha.test читает ../fk-view.js через readFileSync/vm: import-graph.test такую ссылку не видит, путь менять вручную.
 6. validate.yml жёстко держит пути: tools/validate.mjs, tools/model-coverage.mjs, ./preview.mjs, ./catalog/preview.mjs, tools/ci-banner.mjs, data/catalog-candidate. Менять вместе с пакетами 2, 3, 7.
 7. import-graph.test не сканирует tools/ и docs/. После переноса решить, какие папки сканировать. Динамические import() с версиями тест разбирает только в форме import('...').
-8. preview-config.mjs содержит и TEXT (его берёт редактор), и REVIEW_IDS (тестовое). Перед переносом разделить.
+8. preview-config.mjs содержит и TEXT (его берёт редактор), и REVIEW_IDS (тестовое). Перед переносом разделить; списки, из которых строятся оба, сейчас не экспортируются.
 9. Версии ?v= вписаны в строки импортов в fk-app.js, fk-tools.js, fk-core.js, fk-pack-*, fk-backup-host, fk-editor-palettes. При слиянии править вручную до появления единого источника версии.
 10. fk-catalog-data.js жёстко задаёт пути catalog/load, models/library, catalog/access, catalog/preview (см. раздел 2). Именно он собирает каталог для редактора, поэтому ошибка в этих путях сломает загрузку каталога без падения import-graph.test.
 
 ## 5. Не прочитано
 
-fk-editor.js, fk-grid.js, fk-view.js, fk-model-state.js, fk-menu.js, fk-help.js, fk-log.js, fk-i18n.js, fk-settings-picker.js; fk-pack-list/textures/import/form/clear/commits/data/recovery, fk-backups, fk-backup-store, fk-editor-save (целиком); preview-config, preview-text, preview-images, preview-*-data; тела большинства models/*, catalog/* и rules/* (читались только импорты); tools/*.test.mjs, кроме перечисленных. Каждый пакет начинается с чтения своих файлов целиком, как записано в docs/structure.md.
+fk-editor.js, fk-grid.js, fk-view.js, fk-model-state.js, fk-menu.js, fk-help.js, fk-log.js, fk-i18n.js, fk-settings-picker.js; fk-pack-list/textures/import/form/clear/commits/data/recovery, fk-backups, fk-backup-store, fk-editor-save (целиком); preview-text, preview-images, preview-*-data; тела большинства models/*, catalog/* и rules/* (читались только импорты); tools/*.test.mjs, кроме перечисленных. Файлы, относящиеся к пакетам 4–6, читаются целиком в начале своего пакета, как записано в docs/structure.md.
