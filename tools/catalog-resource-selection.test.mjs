@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeBlock, resolveTexture, resourceSignature} from '../catalog/resources.mjs';
-import {compileCatalog} from '../catalog/compile.mjs';
-import {createCatalogAccess} from '../catalog/access.mjs';
+import {normalizeBlock, resolveTexture, resourceSignature} from '../catalog/lookup.mjs';
+import {compileCatalog} from '../catalog/build.mjs';
+import {createCatalogAccess} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 import {compiledSelection, compiledFamilyPaths, compiledReopen} from '../catalog/editor-selection.mjs';
 const doors = {wooden_door: 'wood', spruce_door: 'spruce', birch_door: 'birch', jungle_door: 'jungle', acacia_door: 'acacia', dark_oak_door: 'dark_oak', iron_door: 'iron'};

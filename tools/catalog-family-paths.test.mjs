@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import vm from 'node:vm';
-import {compileFamilies} from '../catalog/rules/material-families.mjs';
+import {compileFamilies} from '../catalog/policy.mjs';
 import {compiledResourceGroups,compiledFamilyPaths} from '../catalog/editor-selection.mjs';
-import {iconLabelsForSet} from '../catalog/rules/icons.mjs';
+import {iconLabelsForSet} from '../catalog/rules-identity.mjs';
 test('distinct atlas keys pointing to one PNG identify the same material',()=>{
  const b={oak_planks:{textures:'oak'},oak_stairs:{textures:'legacy_oak'}};
  const t={texture_data:{oak:{textures:'textures/blocks/planks_oak'},legacy_oak:{textures:{path:'textures/blocks/planks_oak'}}}};

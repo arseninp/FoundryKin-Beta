@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createStrandModels} from '../builder/wild.mjs';
-import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
-import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
+import {utilityBindings} from '../catalog/rules-parts.mjs';
+import {SPECIAL_MODELS} from '../catalog/policy.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const P='textures/blocks/pointed_dripstone_';
 function setup(state={},slot) {

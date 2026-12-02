@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compileCatalog} from '../catalog/compile.mjs';
-import {duplicateRules} from '../catalog/rules/duplicates.mjs';
-import {createCatalogAccess} from '../catalog/access.mjs';
+import {compileCatalog} from '../catalog/build.mjs';
+import {duplicateRules} from '../catalog/rules-identity.mjs';
+import {createCatalogAccess} from '../catalog/lookup.mjs';
 const P = 'textures/blocks/', I = 'textures/items/';
 function fixture() {
   const blocks = {copper_block: {textures: 'copper'}, waxed_copper: {textures: 'copper'}, cut_copper: {textures: 'cut'}, waxed_cut_copper: {textures: 'cut'}, cut_copper_slab: {textures: 'cut'}, waxed_cut_copper_slab: {textures: 'cut'}, stone: {textures: 'stone'}, infested_stone: {textures: 'infested'}};

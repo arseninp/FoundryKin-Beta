@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPlantModels} from '../builder/plants.mjs';
-import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
-import {normalizeBlock} from '../catalog/resources.mjs';
-import {declaredDependencies,attachDependencies} from '../catalog/rules/dependencies.mjs';
+import {utilityBindings} from '../catalog/rules-parts.mjs';
+import {normalizeBlock} from '../catalog/lookup.mjs';
+import {declaredDependencies,attachDependencies} from '../catalog/rules-identity.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const DIRS=['north','south','east','west','up','down'];
 function setup(id,state={},slot) {

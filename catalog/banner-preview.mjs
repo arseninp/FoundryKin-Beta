@@ -1,7 +1,7 @@
 /* Banner preview composition reference: acacia-rs/acacia@750f657, banner.rs and entity/mod.rs.
    Native Bedrock pattern names are used. Source canvases and alpha are never overwritten.
    Ominous mode uses the declared pre-rendered illager sheet without dye or extra layers. */
-import {BANNER_PATTERNS} from './rules/banner-sources.mjs';
+import {BANNER_PATTERNS} from './rules-sources.mjs';
 const own=(object,key)=>Object.hasOwn(object,key);
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export const BANNER_COLORS=Object.freeze({white:0xF9FFFE,orange:0xF9801D,magenta:0xC74EBD,light_blue:0x3AB3DA,yellow:0xFED83D,lime:0x80C71F,pink:0xF38BAA,gray:0x474F52,light_gray:0x9D9D97,cyan:0x169C9C,purple:0x8932B8,blue:0x3C44AA,brown:0x835432,green:0x5E7C16,red:0xB02E26,black:0x1D1D21});

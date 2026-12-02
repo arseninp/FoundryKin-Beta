@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeBlock, resourcePaths, resourceSignature} from '../catalog/resources.mjs';
-import {compileAliases} from '../catalog/identity.mjs';
+import {normalizeBlock, resourcePaths, resourceSignature} from '../catalog/lookup.mjs';
+import {compileAliases} from '../catalog/build.mjs';
 const atlas = {stone: {textures: 'textures/blocks/stone'}, alternate: {textures: {path: 'textures/blocks/stone'}}, stages: {textures: ['textures/blocks/a', {path: 'textures/blocks/b'}]}};
 const make = (id, options = {}) => normalizeBlock(id, {textures: 'stone'}, atlas, {model: 'cube', ...options});
 test('string, array and path-object resources retain all alternatives', () => {

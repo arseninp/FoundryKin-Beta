@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDoorModels} from '../builder/furniture.mjs';
-import {normalizeBlock} from '../catalog/resources.mjs';
+import {normalizeBlock} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 function three(){
  class BoxGeometry{constructor(w,h,d){this.size=[w,h,d];this.rows=[];this.coords=[];this.groups=[];for(const [index,axis,sign] of [[0,0,1],[1,0,-1],[2,1,1],[3,1,-1],[4,2,1],[5,2,-1]]){this.groups.push({start:index*6,count:6,materialIndex:index});for(const a of [-1,1])for(const b of [-1,1]){const p=[0,0,0],n=[0,0,0],other=[0,1,2].filter(i=>i!==axis),size=[w,h,d];p[axis]=sign*size[axis]/2;p[other[0]]=a*size[other[0]]/2;p[other[1]]=b*size[other[1]]/2;n[axis]=sign;this.rows.push({p,n});}}const attr=k=>({count:this.rows.length,getX:i=>this.rows[i][k][0],getY:i=>this.rows[i][k][1],getZ:i=>this.rows[i][k][2]});this.attributes={position:attr('p'),normal:attr('n'),uv:{setXY:(i,u,v)=>{this.coords[i]=[u,v];}}};}dispose(){this.disposed=true;}}

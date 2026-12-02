@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCatalogAccess} from '../catalog/access.mjs';
+import {createCatalogAccess} from '../catalog/lookup.mjs';
 const common = 'textures/blocks/common', slab = 'textures/blocks/slab', icon = 'textures/items/stone';
 function fixture() {
   return {schema: 1, records: {stone: {paths: [common, icon]}, waxed_stone: {paths: [common, icon]}, stone_slab: {paths: [slab]}, unrelated: {paths: [common]}}, items: {stone_icon: {paths: [icon]}}, aliases: {waxed_stone: 'stone'}, families: {stone: {native: 'stone', slab: 'stone_slab'}}, resources: {[common]: [{kind: 'block', id: 'stone'}, {kind: 'block', id: 'waxed_stone'}, {kind: 'block', id: 'unrelated'}], [slab]: [{kind: 'block', id: 'stone_slab'}], [icon]: [{kind: 'block', id: 'stone'}, {kind: 'item', id: 'stone_icon'}]}};

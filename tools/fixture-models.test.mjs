@@ -1,5 +1,5 @@
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFixtureModels} from '../builder/workshop.mjs';

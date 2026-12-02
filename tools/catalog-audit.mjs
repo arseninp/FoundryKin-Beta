@@ -2,7 +2,7 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
-import {assembleChunks, fromRawFiles, parseLooseJson} from '../catalog/load.mjs';
+import {assembleChunks, fromRawFiles, parseLooseJson} from '../catalog/build.mjs';
 import {auditCatalog} from '../catalog/audit.mjs';
 const args = process.argv.slice(2), option = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 let input;

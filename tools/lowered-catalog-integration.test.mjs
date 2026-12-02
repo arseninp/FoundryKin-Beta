@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
-import {normalizeBlock} from '../catalog/resources.mjs';
-import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
+import {normalizeBlock} from '../catalog/lookup.mjs';
+import {utilityBindings} from '../catalog/rules-parts.mjs';
 const P='textures/blocks/',read=name=>JSON.parse(readFileSync(new URL('../data/catalog-candidate/'+name,import.meta.url),'utf8'));
 const blocks={...read('blocks-001.json'),...read('blocks-002.json'),...read('blocks-004.json')},terrain={...read('terrain-001.json'),...read('terrain-004.json')};
 function record(id){const plan=planModelAssignments({[id]:blocks[id]});assert.deepEqual(plan.unresolved,[]);return normalizeBlock(id,blocks[id],terrain,plan.assignments[id]);}

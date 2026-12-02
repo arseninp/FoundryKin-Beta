@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compileCatalog} from '../catalog/compile.mjs';
-import {normalizeBlock} from '../catalog/resources.mjs';
-import {BANNER_PATTERNS,attachBannerSource} from '../catalog/rules/banner-sources.mjs';
-import {createCatalogAccess} from '../catalog/access.mjs';
+import {compileCatalog} from '../catalog/build.mjs';
+import {normalizeBlock} from '../catalog/lookup.mjs';
+import {BANNER_PATTERNS,attachBannerSource} from '../catalog/rules-sources.mjs';
+import {createCatalogAccess} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 import {compiledSelection,compiledSearchIds,compiledReopen} from '../catalog/editor-selection.mjs';
 function fixture() {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
+import {SPECIAL_MODELS} from '../catalog/policy.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 const sides=['up','down','north','south','east','west'];
 function fixture(){

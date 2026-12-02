@@ -1,5 +1,5 @@
 /* Additional budding-amethyst view; source cards and owned edit slots stay unchanged. */
-import {buddingAmethystResources} from './rules/shared.mjs';
+import {buddingAmethystResources} from './rules-parts.mjs';
 const STAGES=Object.freeze({small:'small_amethyst_bud',medium:'medium_amethyst_bud',large:'large_amethyst_bud',cluster:'amethyst_cluster'});
 const PLACEMENTS=Object.freeze({up:[0,1,0,0,0],down:[0,-1,0,0,Math.PI],east:[1,0,0,0,-Math.PI/2],west:[-1,0,0,0,Math.PI/2],north:[0,0,-1,-Math.PI/2,0],south:[0,0,1,Math.PI/2,0]});
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);

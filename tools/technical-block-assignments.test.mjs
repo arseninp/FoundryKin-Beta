@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
 import {createPrimitiveModels} from '../builder/core.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const IDS=['allow','deny','border_block','barrier','structure_void'];

@@ -19,7 +19,7 @@ function manifest(m){
 }
 function assemble(m,parts){
  if(m.counts.blocks<1)throw new Error('Catalog counts do not match manifest');
- return import('./catalog/load.mjs').then(function(helpers){return helpers.assembleChunks(m,parts)});
+ return import('./catalog/build.mjs').then(function(helpers){return helpers.assembleChunks(m,parts)});
 }
 function load(){
  if(!pending)pending=read(BASE+'manifest.json').then(function(t){return manifest(JSON.parse(t))}).then(function(m){
@@ -28,7 +28,7 @@ function load(){
  return pending;
 }
 function loadCompiled(Three){
- return Promise.all([load(),import('./builder/registry.mjs'),import('./catalog/access.mjs'),import('./catalog/preview.mjs')]).then(function(parts){
+ return Promise.all([load(),import('./builder/registry.mjs'),import('./catalog/lookup.mjs'),import('./catalog/preview.mjs')]).then(function(parts){
   var compiled=parts[1].compileModelCatalog(parts[0],Three);
   return Object.freeze({catalog:compiled.catalog,registry:compiled.registry,coverage:compiled.coverage,access:parts[2].createCatalogAccess(compiled.catalog),resolve:parts[3].createPreviewResolver(compiled.catalog,compiled.registry,Three),source:parts[0].source});
  });

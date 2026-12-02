@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {powerRules,compileStateGroups} from '../catalog/states.mjs';
+import {powerRules,compileStateGroups} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 import {createAmethystModels} from '../builder/creatures.mjs';
 const stages={small:'small_amethyst_bud',medium:'medium_amethyst_bud',large:'large_amethyst_bud',cluster:'amethyst_cluster'};

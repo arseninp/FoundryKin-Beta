@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { admitBlocks, parseJsonc } from './prepare-catalog-inputs.mjs';
-import {blockIconLinks} from '../catalog/rules/icons.mjs';
+import {blockIconLinks} from '../catalog/rules-identity.mjs';
 const COMMIT = '46ba6ea985fb5a92d79a9419198f10dda14c199d';
 const LIMIT = 22000;
 const POLICY = { exclude: { camera: 'outside-current-editor-scope' } };

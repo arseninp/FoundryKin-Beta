@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {normalizeBlock, resourcePaths} from '../catalog/resources.mjs';
+import {normalizeBlock, resourcePaths} from '../catalog/lookup.mjs';
 const base = new URL('../data/catalog-candidate/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', base), 'utf8'));
 assert.equal(manifest.source.commit, '46ba6ea985fb5a92d79a9419198f10dda14c199d');

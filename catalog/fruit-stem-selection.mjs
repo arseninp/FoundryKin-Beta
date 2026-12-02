@@ -1,5 +1,5 @@
 /* Family navigation and edited slots remain separate from the composed model view. */
-import {createCatalogAccess} from './access.mjs';
+import {createCatalogAccess} from './lookup.mjs';
 import {createFruitStemPreview} from './fruit-stem-preview.mjs';
 const PAIRS=Object.freeze({pumpkin:'pumpkin_stem',melon_block:'melon_stem'});
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);

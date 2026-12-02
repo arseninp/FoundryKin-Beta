@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {duplicateRules} from '../catalog/rules/duplicates.mjs';
+import {duplicateRules} from '../catalog/rules-identity.mjs';
 const pairs=['','dead_'].flatMap(prefix=>['tube','brain','bubble','fire','horn'].map(kind=>[prefix+kind+'_coral_wall_fan',prefix+kind+'_coral_fan']));
 const objects=ids=>Object.fromEntries(ids.map(id=>[id,{}]));
 test('all ten approved wall fans route to ordinary fans without altering input',()=>{

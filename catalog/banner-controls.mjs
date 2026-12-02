@@ -1,5 +1,5 @@
 /* Banner layers are preview state in the existing picker, never edited PNG selection. */
-import {BANNER_PATTERNS} from './rules/banner-sources.mjs';
+import {BANNER_PATTERNS} from './rules-sources.mjs';
 import {BANNER_COLORS} from './banner-preview.mjs';
 const own=(object,key)=>Object.hasOwn(object,key);
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);

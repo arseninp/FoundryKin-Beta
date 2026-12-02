@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createModelLibrary} from '../builder/registry.mjs';
-import {normalizeBlock,resolveTexture} from '../catalog/resources.mjs';
+import {normalizeBlock,resolveTexture} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 test('bamboo fixtures use their own catalog material and bounded atlas UVs',async()=>{

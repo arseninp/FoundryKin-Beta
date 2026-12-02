@@ -1,5 +1,5 @@
 /* Selection and model resources are independent of the edited PNG. */
-import {createCatalogAccess} from './access.mjs';
+import {createCatalogAccess} from './lookup.mjs';
 import {leafPreviewSelection} from './leaf-preview.mjs';
 import {withPreparedPreview} from './prepared-preview.mjs';
 import {withFruitStemSelection} from './fruit-stem-selection.mjs';

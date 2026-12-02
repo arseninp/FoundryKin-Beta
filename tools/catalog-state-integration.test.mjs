@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compileCatalog} from '../catalog/compile.mjs';
-import {createCatalogAccess} from '../catalog/access.mjs';
+import {compileCatalog} from '../catalog/build.mjs';
+import {createCatalogAccess} from '../catalog/lookup.mjs';
 const P = 'textures/blocks/';
 function fixture() {
  const ids = ['furnace', 'lit_furnace', 'stone', 'infested_stone', 'stone_slab'];

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPlantModels} from '../builder/plants.mjs';
-import {modelPartBindings} from '../catalog/rules/parts.mjs';
+import {modelPartBindings} from '../catalog/rules-parts.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(prefix='double_plant_') {
  const paths=Object.fromEntries(['top','bottom','front','back'].map(part=>[part,'textures/blocks/'+prefix+'sunflower_'+part]));

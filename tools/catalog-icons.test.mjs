@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {indexItems, resolveIcons} from '../catalog/items.mjs';
-import {blockIconLinks} from '../catalog/rules/icons.mjs';
+import {indexItems, resolveIcons} from '../catalog/build.mjs';
+import {blockIconLinks} from '../catalog/rules-identity.mjs';
 import {compiledSelection} from '../catalog/editor-selection.mjs';
 const P = 'textures/items/';
 function index(atlas) {

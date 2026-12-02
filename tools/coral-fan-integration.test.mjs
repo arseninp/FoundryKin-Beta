@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {normalizeBlock} from '../catalog/resources.mjs';
-import {compileAliases} from '../catalog/identity.mjs';
-import {duplicateRules} from '../catalog/rules/duplicates.mjs';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
+import {normalizeBlock} from '../catalog/lookup.mjs';
+import {compileAliases} from '../catalog/build.mjs';
+import {duplicateRules} from '../catalog/rules-identity.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
 import {createPlanarModels} from '../builder/core.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const read=name=>JSON.parse(readFileSync(new URL('../data/catalog-candidate/'+name,import.meta.url),'utf8'));

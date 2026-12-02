@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDripleafModels} from '../builder/wild.mjs';
-import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
+import {SPECIAL_MODELS} from '../catalog/policy.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(id,slot) {
  const Three=createThreeMock(),descriptor=createDripleafModels(Three).find(m=>m.id===id);

@@ -70,7 +70,7 @@ test('review entry point preserves the expanded base and reviewed group order an
 });
 test('copper extension has pinned single-path resources, explicit assignments and ordinary waxed counterparts',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
- const {planModelAssignments}=await import('../catalog/model-policy.mjs'),{duplicateRules}=await import('../catalog/rules/duplicates.mjs');
+ const {planModelAssignments}=await import('../catalog/policy.mjs'),{duplicateRules}=await import('../catalog/rules-identity.mjs');
  const {createPrimitiveModels}=await import('../builder/core.mjs'),{createThreeMock,meshesOf}=await import('./three-mock.mjs');
  const {REVIEW_IDS}=await import('../preview.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input);
@@ -93,7 +93,7 @@ test('copper extension has pinned single-path resources, explicit assignments an
 });
 test('41 cube sources normalize real pinned faces without ambiguous variants and build with existing geometry',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
- const {planModelAssignments}=await import('../catalog/model-policy.mjs'),{normalizeBlock}=await import('../catalog/resources.mjs');
+ const {planModelAssignments}=await import('../catalog/policy.mjs'),{normalizeBlock}=await import('../catalog/lookup.mjs');
  const {createPrimitiveModels}=await import('../builder/core.mjs'),{createThreeMock,meshesOf}=await import('./three-mock.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input);
  const blocks=Object.fromEntries(CUBE_IDS.map(id=>{assert.ok(Object.hasOwn(input.blocks,id),id);return [id,input.blocks[id]];})),plan=planModelAssignments(blocks);
@@ -112,7 +112,7 @@ test('41 cube sources normalize real pinned faces without ambiguous variants and
 });
 test('ten indexed review sources retain all pinned state indices and existing resources',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
- const {planModelAssignments}=await import('../catalog/model-policy.mjs'),{normalizeBlock}=await import('../catalog/resources.mjs');
+ const {planModelAssignments}=await import('../catalog/policy.mjs'),{normalizeBlock}=await import('../catalog/lookup.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input);
  const blocks=Object.fromEntries(INDEXED_IDS.map(id=>{assert.ok(Object.hasOwn(input.blocks,id),id);return [id,input.blocks[id]];})),plan=planModelAssignments(blocks);
  assert.deepEqual(plan.unresolved,[]);
@@ -128,7 +128,7 @@ test('ten indexed review sources retain all pinned state indices and existing re
 });
 test('39 fixture sources use registered builders and equivalent alias resources without losing records',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
- const {planModelAssignments}=await import('../catalog/model-policy.mjs'),{normalizeBlock,resourceSignature}=await import('../catalog/resources.mjs');
+ const {planModelAssignments}=await import('../catalog/policy.mjs'),{normalizeBlock,resourceSignature}=await import('../catalog/lookup.mjs');
  const {createModelLibrary,inspectModelCoverage}=await import('../builder/registry.mjs'),{createThreeMock}=await import('./three-mock.mjs'),{REVIEW_IDS}=await import('../preview.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input);
  const blocks=Object.fromEntries(FIXTURE_IDS.map(id=>{assert.ok(Object.hasOwn(input.blocks,id),id);return [id,input.blocks[id]];})),plan=planModelAssignments(blocks);
@@ -149,7 +149,7 @@ test('39 fixture sources use registered builders and equivalent alias resources 
 });
 test('39 sign sources preserve terrain resources and attach the exact owned entity sheet',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
- const {planModelAssignments}=await import('../catalog/model-policy.mjs'),{normalizeBlock}=await import('../catalog/resources.mjs'),{attachSignSource}=await import('../catalog/rules/sign-sources.mjs');
+ const {planModelAssignments}=await import('../catalog/policy.mjs'),{normalizeBlock}=await import('../catalog/lookup.mjs'),{attachSignSource}=await import('../catalog/rules-sources.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input);
  const blocks=Object.fromEntries(SIGN_IDS.map(id=>{assert.ok(Object.hasOwn(input.blocks,id),id);return [id,input.blocks[id]];})),plan=planModelAssignments(blocks);
  assert.deepEqual(plan.unresolved,[]);

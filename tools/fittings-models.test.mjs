@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
 import {createFittingModels} from '../builder/workshop.mjs';
 import {createPlantModels} from '../builder/plants.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';

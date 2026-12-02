@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeBlock,resourceVariants} from '../catalog/resources.mjs';
-import {powerRules,compileStateGroups} from '../catalog/states.mjs';
+import {normalizeBlock,resourceVariants} from '../catalog/lookup.mjs';
+import {powerRules,compileStateGroups} from '../catalog/lookup.mjs';
 const P='textures/blocks/',BASES=['furnace','blast_furnace','smoker'],FACES=['up','down','north','south','east','west'];
 // Selected definitions from blocks-000/002/004 and terrain-000/001/003 at PIN 46ba6ea.
 function inputs() {

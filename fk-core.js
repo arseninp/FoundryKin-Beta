@@ -213,7 +213,7 @@ function setPack(map){
 async function loadCatalog(){
  const begin=Date.now();diagnostic('info','catalog','Catalog loading',{stage:'imports'});
  try{
-  const [selected,runtime,controls,labels,images,resources,icons,compare,buttons,vanilla]=await Promise.all([import('./catalog/editor-selection.mjs'),FKCatalogData.loadCompiled(THREE),import('./preview-controls.mjs'),import('./preview-config.mjs'),import('./preview-images.mjs'),import('./catalog/editor-resource-usage.mjs'),import('./catalog/rules/icons.mjs'),import('./catalog/editor-comparison.mjs?v=0.9.14'),import('./catalog/editor-comparison-controls.mjs?v=0.9.14'),import('./catalog/vanilla-images.mjs?v=0.9.26')]);
+  const [selected,runtime,controls,labels,images,resources,icons,compare,buttons,vanilla]=await Promise.all([import('./catalog/editor-selection.mjs'),FKCatalogData.loadCompiled(THREE),import('./preview-controls.mjs'),import('./preview-config.mjs'),import('./preview-images.mjs'),import('./catalog/editor-resource-usage.mjs'),import('./catalog/rules-identity.mjs'),import('./catalog/editor-comparison.mjs?v=0.9.14'),import('./catalog/editor-comparison-controls.mjs?v=0.9.14'),import('./catalog/vanilla-images.mjs?v=0.9.26')]);
   comparison=compare.createComparison(makeCanvas);
   compareControls=buttons.createComparisonControls(stage,framePlay,comparison,function(){
    if(API.busy||!choice)return;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {attachSkullSource} from '../catalog/rules/skull-sources.mjs';
+import {attachSkullSource} from '../catalog/rules-sources.mjs';
 const SHEETS={skeleton_skull:'textures/entity/skeleton/skeleton',wither_skeleton_skull:'textures/entity/skeleton/wither_skeleton',creeper_head:'textures/entity/creeper/creeper',zombie_head:'textures/entity/zombie/zombie',piglin_head:'textures/entity/piglin/piglin',dragon_head:'textures/entity/dragon/dragon',player_head:'textures/entity/steve'};
 const FALLBACK='textures/blocks/soul_sand',FACES=['up','down','north','south','east','west'];
 function input(id,icons=[]){

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resourceVariants, resourcePaths, normalizeBlock, resourceSignature} from '../catalog/resources.mjs';
-import {indexItems, resolveIcons} from '../catalog/items.mjs';
-import {aquaticBindings} from '../catalog/rules/aquatic-parts.mjs';
-import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
+import {resourceVariants, resourcePaths, normalizeBlock, resourceSignature} from '../catalog/lookup.mjs';
+import {indexItems, resolveIcons} from '../catalog/build.mjs';
+import {aquaticBindings} from '../catalog/rules-parts.mjs';
+import {utilityBindings} from '../catalog/rules-parts.mjs';
 const a='textures/blocks/a', b='textures/blocks/b';
 test('repeated alternatives keep every original index while file paths remain unique',()=>{
  const value=[a,a,{path:b}];

@@ -1,6 +1,6 @@
 /* Read-only audit of catalog inputs: where texture alternatives, states and files are lost before compilation. */
-import {normalizeBlock} from './resources.mjs';
-import {attachDependencies, declaredDependencies} from './rules/dependencies.mjs';
+import {normalizeBlock} from './lookup.mjs';
+import {attachDependencies, declaredDependencies} from './rules-identity.mjs';
 const FACES = ['up', 'down', 'north', 'south', 'east', 'west'];
 const own = (object, key) => Object.hasOwn(object, key);
 const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);

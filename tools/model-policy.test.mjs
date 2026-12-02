@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
 test('known primitive forms have deterministic assignments without a generic fallback',()=>{
  const result=planModelAssignments({oak_planks:{},oak_stairs:{},oak_fence_gate:{},stone_pressure_plate:{},mystery:{}});
  assert.equal(result.assignments.oak_planks.model,'cube');assert.equal(result.assignments.oak_stairs.model,'stairs');assert.equal(result.assignments.oak_fence_gate.model,'gate');assert.equal(result.assignments.stone_pressure_plate.model,'plate');

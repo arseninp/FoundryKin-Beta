@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
 test('canonical fence_gate explicitly reuses gate without mutating its block definition',()=>{
  const blocks={fence_gate:{sound:'wood',textures:'wood_oak'}},before=JSON.stringify(blocks);
  const plan=planModelAssignments(blocks);

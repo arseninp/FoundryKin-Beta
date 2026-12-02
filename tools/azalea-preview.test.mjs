@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeBlock} from '../catalog/resources.mjs';
+import {normalizeBlock} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 import {createAzaleaModels} from '../builder/wild.mjs';
 import {createThreeMock} from './three-mock.mjs';

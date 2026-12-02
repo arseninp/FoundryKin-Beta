@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {familyRules} from '../catalog/rules/forms.mjs';
+import {familyRules} from '../catalog/rules-identity.mjs';
 // Minimal record fixtures exercise the pure policy, not full compilation or rendering.
 function records() {
  return {

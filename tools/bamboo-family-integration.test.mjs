@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compileCatalog} from '../catalog/compile.mjs';
-import {createCatalogAccess} from '../catalog/access.mjs';
-import {familyRules} from '../catalog/rules/forms.mjs';
+import {compileCatalog} from '../catalog/build.mjs';
+import {createCatalogAccess} from '../catalog/lookup.mjs';
+import {familyRules} from '../catalog/rules-identity.mjs';
 const P='textures/blocks/',ICON='textures/items/bamboo';
 // Selected bamboo definitions and scalar atlas entries from blocks-000/terrain-000 at PIN 46ba6ea.
 function fixture() {

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createModelLibrary} from '../builder/registry.mjs';
-import {normalizeBlock} from '../catalog/resources.mjs';
+import {normalizeBlock} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const PARTS=['base','middle','frustum','tip','tip_merge'],P='textures/blocks/';

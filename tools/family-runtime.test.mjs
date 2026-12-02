@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resourcePaths} from '../catalog/resources.mjs';
+import {resourcePaths} from '../catalog/lookup.mjs';
 import {createCompiledModelFixture} from './compiled-model-fixture.mjs';
 test('runtime families preserve variant resources and specialized models',()=>{
  const r=createCompiledModelFixture(),{catalog,access,input}=r;

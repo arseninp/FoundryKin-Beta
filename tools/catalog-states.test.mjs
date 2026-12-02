@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {powerRules, compileStateGroups} from '../catalog/states.mjs';
+import {powerRules, compileStateGroups} from '../catalog/lookup.mjs';
 const make = (model, ...paths) => ({model, paths});
 const data = () => ({furnace: make('cube', 'side', 'off'), lit_furnace: make('cube', 'side', 'on'), stone: make('cube', 'stone')});
 test('power states become one card without deleting records or unique paths', () => {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createFireModels} from '../builder/wild.mjs';
 import {createModelMaterials} from '../builder/core.mjs';
 import {createSpecialModels} from '../builder/machines.mjs';
-import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
+import {SPECIAL_MODELS} from '../catalog/policy.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(id='fire',state={},slot) {
  const Three=createThreeMock(),descriptor=createFireModels(Three)[0],bindings={up:'textures/blocks/'+id+'_0',down:'textures/blocks/'+id+'_1'};

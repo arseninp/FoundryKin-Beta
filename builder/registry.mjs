@@ -6,10 +6,10 @@ import {createFixtureModels, createFittingModels, createMetalModels, createWorks
 import {createDoorModels, createBedModels, createSignModels, createChestModels, createShulkerBoxModels, createBannerModels, createBarrelModels} from './furniture.mjs';
 import {createCopperGolemStatueModels, createSkullModels, createAmethystModels, createSculkModels, createDriedGhastModels} from './creatures.mjs';
 import {createBambooModels, createPlantModels, createGrowthModels, createFlowerbedModels, createPitcherModels, createStemModels, createPropaguleModels} from './plants.mjs';
-import {compileCatalog} from '../catalog/compile.mjs';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
-import {declaredDependencies} from '../catalog/rules/dependencies.mjs';
-import {materialFamilyRules} from '../catalog/rules/material-families.mjs';
+import {compileCatalog} from '../catalog/build.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
+import {declaredDependencies} from '../catalog/rules-identity.mjs';
+import {materialFamilyRules} from '../catalog/policy.mjs';
 
 /* ── registry (was models/registry.mjs) ── */
 const {createModelRegistry} = (() => {

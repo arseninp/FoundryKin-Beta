@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createModelLibrary} from '../builder/registry.mjs';
 import {paleMossState} from '../builder/wild.mjs';
-import {normalizeBlock} from '../catalog/resources.mjs';
+import {normalizeBlock} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const DIRS=['north','south','east','west'],LEVELS=['none','short','tall'];

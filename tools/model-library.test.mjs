@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createModelLibrary, inspectModelCoverage, bindCatalogModels} from '../builder/registry.mjs';
-import {planModelAssignments} from '../catalog/model-policy.mjs';
+import {planModelAssignments} from '../catalog/policy.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 import {createShulkerBoxModels} from '../builder/furniture.mjs';
-import {attachShulkerSource} from '../catalog/rules/shulker-sources.mjs';
+import {attachShulkerSource} from '../catalog/rules-sources.mjs';
 function three() {
  return {DoubleSide:2, BoxGeometry:class {constructor(){this.attributes={position:{count:0},normal:{},uv:{}};}},PlaneGeometry:class{},Mesh:class {constructor(){this.position={set:(x,y,z)=>Object.assign(this.position,{x,y,z})};this.rotation={};}}};
 }

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSpecialModels} from '../builder/machines.mjs';
-import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
-import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
+import {utilityBindings} from '../catalog/rules-parts.mjs';
+import {SPECIAL_MODELS} from '../catalog/policy.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const P='textures/blocks/';
 function setup(id,slot) {
