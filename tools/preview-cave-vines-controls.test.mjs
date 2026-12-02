@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const c=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}});
 const plans=[['cave_vines','cave_vines',false],['cave_vines_part','cave_vines_body_with_berries',true],['cave_vines_part','cave_vines_head_with_berries',true]];
 const plan=(model,id,state={})=>({model,object:{id,card:id,form:'native'},state});

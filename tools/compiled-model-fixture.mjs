@@ -4,8 +4,8 @@ import {readCandidate} from './model-coverage.mjs';
 import {compileModelCatalog} from '../builder/registry.mjs';
 import {createCatalogAccess} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../preview/resolver.mjs';
-import {createPreviewControls} from '../preview-controls.mjs';
-import {TEXT} from '../preview-config.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
+import {TEXT} from '../preview/labels-ui.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 export function createCompiledModelFixture(ids){
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),Three=createThreeMock();

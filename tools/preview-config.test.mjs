@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import * as config from '../preview-config.mjs';
-import {createPreviewText} from '../preview-text.mjs';
+import * as config from '../preview/review-ids.mjs';
+import {createPreviewText} from '../preview/labels-ui.mjs';
 import {STONE_REVIEW_BLOCKS} from '../preview-stone-data.mjs';
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const BED_LABELS=[['white','White','Белая'],['orange','Orange','Оранжевая'],['magenta','Magenta','Пурпурная'],['light_blue','Light blue','Голубая'],['yellow','Yellow','Жёлтая'],['lime','Lime','Лаймовая'],['pink','Pink','Розовая'],['gray','Gray','Серая'],['light_gray','Light gray','Светло-серая'],['cyan','Cyan','Бирюзовая'],['purple','Purple','Фиолетовая'],['blue','Blue','Синяя'],['brown','Brown','Коричневая'],['green','Green','Зелёная'],['red','Red','Красная'],['black','Black','Чёрная']];

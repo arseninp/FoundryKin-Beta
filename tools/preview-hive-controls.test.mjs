@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const c=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}});
 const plan=(id='bee_nest',state={},model='cube')=>({model,object:{id,card:id,form:'native'},state});
 test('both hives expose typed honey defaults and EN/RU',()=>{

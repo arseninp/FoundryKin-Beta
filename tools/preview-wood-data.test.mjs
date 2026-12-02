@@ -53,7 +53,7 @@ test('wood review records cannot be mutated through exported arrays',()=>{
  assert.equal(JSON.stringify(rows),before);
 });
 test('review entry point preserves the expanded base and reviewed group order and validates every listed source',async()=>{
- const [{REVIEW_IDS},base,{STONE_REVIEW_BLOCKS},{LEAF_REVIEW_BLOCKS}]=await Promise.all([import('../preview.mjs'),import('../preview-config.mjs'),import('../preview-stone-data.mjs'),import('../preview-leaf-data.mjs')]);
+ const [{REVIEW_IDS},base,{STONE_REVIEW_BLOCKS},{LEAF_REVIEW_BLOCKS}]=await Promise.all([import('../preview.mjs'),import('../preview/review-ids.mjs'),import('../preview-stone-data.mjs'),import('../preview-leaf-data.mjs')]);
  const previous=[...base.REVIEW_IDS,...STONE_REVIEW_BLOCKS.map(([id])=>id),...rows.map(([id])=>id),...LEAF_REVIEW_BLOCKS.map(([id])=>id)];
  assert.equal(base.REVIEW_IDS.length,638);assert.equal(previous.length,975);
  assert.deepEqual(REVIEW_IDS.slice(0,previous.length),previous);

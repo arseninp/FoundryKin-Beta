@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPreviewResolver} from '../preview/resolver.mjs';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const body='textures/entity/sample_body',head='textures/entity/sample_head',alt='textures/entity/sample_head_alt';
 function fixture(kind='block'){
  const record={id:'sample',model:'assembled',paths:[body,head,alt],icons:[],bindings:{body:[body],head:[head,alt]}};

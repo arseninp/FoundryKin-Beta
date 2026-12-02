@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LEAF_REVIEW_BLOCKS} from '../preview-leaf-data.mjs';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const TEXT={en:{texture:'Texture'},ru:{texture:'Текстура'}},controls=createPreviewControls(TEXT),catalog={};
 const IDS=LEAF_REVIEW_BLOCKS.map(([id])=>id);
 function plan(id,state={}){const paths=['textures/blocks/cutout_fixture','textures/blocks/opaque_fixture','textures/blocks/carried_fixture'];return {model:'cube',object:{id,card:id},state,paths,slot:paths[0],forms:null};}

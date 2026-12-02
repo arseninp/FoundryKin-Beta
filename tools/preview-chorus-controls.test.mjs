@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const c=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}}),dirs=['north','south','east','west','up','down'];
 const plan=(model,state={})=>({model,object:{id:model,card:model,form:'native'},state});
 test('chorus schemas expose typed defaults and bilingual labels',()=>{

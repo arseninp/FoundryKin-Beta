@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const controls=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}});
 const plan=(id='azalea',potted=false)=>({object:{id,card:id},model:potted?'potted_azalea':'azalea',state:{potted},paths:['plant','pot','soil'],slot:'plant'});
 test('both azaleas retain a boolean pot toggle in both model states',()=>{

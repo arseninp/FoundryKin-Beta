@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const controls=createPreviewControls({en:{stage:'Stem stage',texture:'Texture'},ru:{stage:'Стадия стебля',texture:'Текстура'}});
 const plan=(id='wheat',stages=4,state={})=>({object:{id,card:id},model:'crop',stages,state,paths:['a','b'],slot:'a'});
 test('crop stages come from each plan rather than a fixed crop count',()=>{

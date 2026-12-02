@@ -9,7 +9,6 @@ on:
       - 'catalog/**'
       - 'builder/**'
       - 'preview/**'
-      - 'preview-controls.mjs'
 permissions:
   contents: write
 concurrency:

@@ -56,7 +56,7 @@ function resolverFixture() {
  return {schema:1,records,items:{},aliases:{},families:{},resources:{}};
 }
 async function resolverIntegration(catalog=resolverFixture()) {
- const [{createPreviewResolver},{createPreviewControls}]=await Promise.all([import('../preview/resolver.mjs'),import('../preview-controls.mjs')]);
+ const [{createPreviewResolver},{createPreviewControls}]=await Promise.all([import('../preview/resolver.mjs'),import('../preview/controls-core.mjs')]);
  const registry={
   get(id){assert.ok(['cube','sprite'].includes(id));return {scale:1,mode:id==='sprite'?'sprite':'volume'};},
   build(model,environment){return {model,environment};}

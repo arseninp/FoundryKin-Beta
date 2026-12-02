@@ -66,8 +66,8 @@ test('missing selected materials and allocation failures dispose geometry withou
  }
 });
 test('composter and scaffolding review controls preserve every state independently of PNG selection',async()=>{
- const {REVIEW_IDS,TEXT}=await import('../preview-config.mjs');
- const {createPreviewControls}=await import('../preview-controls.mjs');
+ const {REVIEW_IDS,TEXT}=await import('../preview/review-ids.mjs');
+ const {createPreviewControls}=await import('../preview/controls-core.mjs');
  const controls=createPreviewControls(TEXT);
  for(const [id,key,values,fallback,label] of [['composter','level',[0,1,2,3,4,5,6,7,8],0,['Fill level','Уровень заполнения']],['scaffolding','bottom',[false,true],false,['Bottom platform','Нижняя площадка']]]) {
   assert.equal(REVIEW_IDS.filter(value=>value===id).length,1);

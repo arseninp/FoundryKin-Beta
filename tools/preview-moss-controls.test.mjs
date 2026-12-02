@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const controls=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}});
 const sides=['north','south','east','west'],levels=['none','short','tall'];
 const key=side=>'pale_moss_carpet_side_'+side;

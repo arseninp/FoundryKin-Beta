@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const c=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}});
 const plan=(model='cocoa',state={},extra={})=>({model,object:{id:model,card:model,form:'native'},state,...extra});
 test('cocoa exposes numeric stages 0..2, mature default and EN/RU',()=>{

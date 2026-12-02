@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const controls=createPreviewControls({en:{stage:'Stem stage',texture:'Texture'},ru:{stage:'Стадия стебля',texture:'Текстура'}});
 const plan=(stages=3,state={})=>({object:{id:'nether_wart',card:'nether_wart'},model:'stage_cross',stages,state,paths:['a','b'],slot:'a'});
 test('staged cross options use the resolver stage count and numeric values',()=>{

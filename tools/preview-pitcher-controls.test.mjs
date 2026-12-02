@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const controls=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}});
 const plan=(id='pitcher_crop',state={})=>({model:'pitcher',object:{id,card:id,form:'native'},state,paths:['pod.png','leaf.png'],slot:'pod.png'});
 const group={stateRoutes:{pitcher_crop:{card:'pitcher_plant'},pitcher_plant:{card:'pitcher_plant'}},stateGroups:{pitcher_plant:{parameter:'variant',variants:{crop:{},grown:{}},default:'grown'}}};

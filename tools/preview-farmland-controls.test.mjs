@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const c=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}});
 const plan=(model='farmland',state={})=>({model,object:{id:model,card:model,form:'native'},state});
 test('farmland has wet default and bilingual typed choices',()=>{

@@ -1,7 +1,7 @@
 /* Read-only compiled preview. */
 import {compileModelCatalog} from './builder/registry.mjs';
-import {createPreviewControls} from './preview-controls.mjs';
-import {REVIEW_IDS as BASE_REVIEW_IDS,TEXT as BASE_TEXT} from './preview-config.mjs';
+import {createPreviewControls} from './preview/controls-core.mjs';
+import {REVIEW_IDS as BASE_REVIEW_IDS,TEXT as BASE_TEXT} from './preview/review-ids.mjs';
 import {STONE_REVIEW_BLOCKS} from './preview-stone-data.mjs';
 import {WOOD_REVIEW_BLOCKS} from './preview-wood-data.mjs';
 import {LEAF_REVIEW_BLOCKS} from './preview-leaf-data.mjs';

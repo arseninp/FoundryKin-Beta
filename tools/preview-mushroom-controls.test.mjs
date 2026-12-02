@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const c=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}}),defaults={brown_mushroom_block:14,red_mushroom_block:14,mushroom_stem:10};
 const plan=(id,state={},model='cube')=>({model,object:{id,card:id,form:'native'},state});
 test('mushroom schemas expose numeric variants 0..15 and source defaults',()=>{

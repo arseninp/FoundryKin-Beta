@@ -55,8 +55,8 @@ test('catalyst bloom changes top and sides together while keeping the bottom',()
  }
 });
 test('cactus retains full-width caps and four inset sides instead of a generic cube',async()=>{
- const {REVIEW_IDS,TEXT}=await import('../preview-config.mjs');
- const {createPreviewControls}=await import('../preview-controls.mjs');
+ const {REVIEW_IDS,TEXT}=await import('../preview/review-ids.mjs');
+ const {createPreviewControls}=await import('../preview/controls-core.mjs');
  assert.equal(REVIEW_IDS.filter(id=>id==='cactus').length,1);
  assert.equal(TEXT.en.card_cactus,'Cactus');assert.equal(TEXT.ru.card_cactus,'Кактус');
  const controls=createPreviewControls(TEXT);
@@ -93,8 +93,8 @@ test('invalid states, missing owned alternatives and late material failure rejec
  const c=setup('calibrated_sculk_sensor');delete c.E.mats[c.E.bindings.amethyst];assert.throws(c.build,/Missing model material/);assert.equal(c.E.group.children.length,0);assert.ok(c.Three.created.every(g=>g.disposed));
 });
 test('four sculk review entries use one shared boolean picker each and preserve independent PNG selection',async()=>{
- const {REVIEW_IDS,TEXT}=await import('../preview-config.mjs');
- const {createPreviewControls}=await import('../preview-controls.mjs');
+ const {REVIEW_IDS,TEXT}=await import('../preview/review-ids.mjs');
+ const {createPreviewControls}=await import('../preview/controls-core.mjs');
  const controls=createPreviewControls(TEXT);
  for(const [id,key,label] of [['sculk_sensor','active',['Activity','Активность']],['calibrated_sculk_sensor','active',['Activity','Активность']],['sculk_shrieker','can_summon',['Summoning capability','Возможность призыва']],['sculk_catalyst','bloom',['Bloom','Цветение']]]) {
   assert.equal(REVIEW_IDS.filter(value=>value===id).length,1);

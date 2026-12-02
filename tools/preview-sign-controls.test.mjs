@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewControls} from '../preview-controls.mjs';
+import {createPreviewControls} from '../preview/controls-core.mjs';
 const c=createPreviewControls({en:{texture:'Texture'},ru:{texture:'Текстура'}});
 const plan=(id='acacia_hanging_sign',state={},model='sign')=>({model,object:{id,card:id,form:'native'},state});
 test('hanging signs expose the existing mountings with EN/RU and a ceiling default',()=>{
