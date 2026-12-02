@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createPreviewControls} from '../preview-controls.mjs';
 const body='textures/entity/sample_body',head='textures/entity/sample_head',alt='textures/entity/sample_head_alt';
 function fixture(kind='block'){

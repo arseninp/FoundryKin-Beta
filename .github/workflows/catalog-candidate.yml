@@ -8,6 +8,7 @@ on:
       - 'tools/**'
       - 'catalog/**'
       - 'builder/**'
+      - 'preview/**'
       - 'preview-controls.mjs'
 permissions:
   contents: write
@@ -46,7 +47,7 @@ jobs:
           import assert from 'node:assert/strict';
           import {readFileSync, mkdirSync, writeFileSync, appendFileSync} from 'node:fs';
           import {createHash} from 'node:crypto';
-          import {decodeTga} from './catalog/vanilla-images.mjs';
+          import {decodeTga} from './preview/runtime.mjs';
           const pin='46ba6ea985fb5a92d79a9419198f10dda14c199d';
           const path='resource_pack/textures/blocks/polished_cinnabar_mers.tga';
           const bytes=readFileSync('.catalog-source/'+path);

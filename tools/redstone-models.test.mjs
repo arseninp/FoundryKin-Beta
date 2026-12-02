@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/lookup.mjs';
 import {attachDependencies, declaredDependencies} from '../catalog/rules-identity.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createRedstoneModels} from '../builder/machines.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';
 const P = 'textures/blocks/', ROLES = {head: 'head', inner: 'inner', bottom: 'bottom', side: 'side', head_back: 'back'};

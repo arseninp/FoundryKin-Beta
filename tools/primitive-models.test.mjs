@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createPrimitiveModels} from '../builder/core.mjs';
 import {powerRules,compileStateGroups} from '../catalog/lookup.mjs';
 import {planModelAssignments} from '../catalog/policy.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 function three(){return {BoxGeometry:class{constructor(w,h,d){this.size=[w,h,d];this.coords=[];this.rows=[];for(const [axis,sign] of [[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]])for(const a of [-1,1])for(const b of [-1,1]){const point=[0,0,0],normal=[0,0,0],other=[0,1,2].filter(i=>i!==axis),size=[w,h,d];point[axis]=sign*size[axis]/2;point[other[0]]=a*size[other[0]]/2;point[other[1]]=b*size[other[1]]/2;normal[axis]=sign;this.rows.push({point,normal});}const attr=k=>({count:this.rows.length,getX:i=>this.rows[i][k][0],getY:i=>this.rows[i][k][1],getZ:i=>this.rows[i][k][2]});this.attributes={position:attr('point'),normal:attr('normal'),uv:{setXY:(i,u,v)=>{this.coords[i]=[u,v];}}};}},Mesh:class{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set:(x,y,z)=>Object.assign(this.position,{x,y,z})};}}};}
 const baseIds=['cube','slab','stairs','wall','fence','gate','button','plate','cake','trapdoor','carpet'];
 function setup(id,cur='stone'){const model=createPrimitiveModels(three()).find(m=>m.id===id),faceMap=Object.fromEntries(['up','down','north','south','east','west'].map(f=>[f,f]));return {model,env:{cur,faceMap,mats:Object.fromEntries(Object.values(faceMap).map(key=>[key,{key}])),group:{children:[],add(m){this.children.push(m);}}}};}

@@ -1,4 +1,4 @@
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {planModelAssignments} from '../catalog/policy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';

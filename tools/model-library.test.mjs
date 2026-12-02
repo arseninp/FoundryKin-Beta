@@ -88,7 +88,7 @@ test('shulker source fixtures preserve resources and move only the lid',()=>{
 test('pinned review connects shulker colors and player head with independent PNG selection',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
  const {compileReview,REVIEW_IDS,previewControlSpec,previewControlSelection,previewTextureField}=await import('../preview.mjs');
- const {createPreviewResolver}=await import('../catalog/preview.mjs');
+ const {createPreviewResolver}=await import('../preview/resolver.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),inputBefore=JSON.stringify(input),Three=createThreeMock();
  const {catalog,registry,coverage}=compileReview(input,Three),before=JSON.stringify(catalog),resolve=createPreviewResolver(catalog,registry,Three);
  assert.equal(coverage.ready,true);assert.ok(REVIEW_IDS.length>0);assert.equal(new Set(REVIEW_IDS).size,REVIEW_IDS.length);
@@ -132,7 +132,7 @@ test('pinned review connects shulker colors and player head with independent PNG
 test('pinned bell preview preserves five legacy parts and independent PNG selection',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
  const {compileReview,previewControlSpec,previewTextureField,resourcePaths}=await import('../preview.mjs');
- const {TEXT}=await import('../preview-config.mjs'),{createPreviewResolver}=await import('../catalog/preview.mjs');
+ const {TEXT}=await import('../preview-config.mjs'),{createPreviewResolver}=await import('../preview/resolver.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),inputBefore=JSON.stringify(input),Three=createThreeMock();
  const {catalog,registry}=compileReview(input,Three),before=JSON.stringify(catalog),resolve=createPreviewResolver(catalog,registry,Three);
  const record=catalog.records.bell,sheet='textures/entity/bell/bell',plain=resolve({id:'bell'});
@@ -156,7 +156,7 @@ test('pinned bell preview preserves five legacy parts and independent PNG select
 test('pinned fire and campfire previews preserve independent PNG and model state',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
  const {compileReview,previewControlSpec,previewControlSelection,previewTextureField}=await import('../preview.mjs');
- const {TEXT}=await import('../preview-config.mjs'),{createPreviewResolver}=await import('../catalog/preview.mjs'),{createModelMaterials}=await import('../builder/core.mjs');
+ const {TEXT}=await import('../preview-config.mjs'),{createPreviewResolver}=await import('../preview/resolver.mjs'),{createModelMaterials}=await import('../builder/core.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),inputBefore=JSON.stringify(input),Three=createThreeMock();
  Three.MeshBasicMaterial=class {constructor(options){Object.assign(this,options);this.isMeshBasicMaterial=true;}dispose(){}};
  Three.MeshLambertMaterial=class {constructor(options){Object.assign(this,options);this.isMeshLambertMaterial=true;}dispose(){}};

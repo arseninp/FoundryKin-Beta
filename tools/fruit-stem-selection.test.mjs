@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {familyRules} from '../catalog/rules-identity.mjs';
 import {createCatalogAccess} from '../catalog/lookup.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 // Normalized catalog fixtures and recording registry: real access/resolver/composition, not compile/builders/WebGL.
 const P='textures/blocks/',FACES=['up','down','north','south','east','west'];
 class Group {

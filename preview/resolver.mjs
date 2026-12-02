@@ -1,9 +1,9 @@
 /* Selection and model resources are independent of the edited PNG. */
-import {createCatalogAccess} from './lookup.mjs';
-import {leafPreviewSelection} from './leaf-preview.mjs';
-import {withPreparedPreview} from './prepared-preview.mjs';
-import {withFruitStemSelection} from './fruit-stem-selection.mjs';
-import {withBuddingAmethystSelection} from './budding-amethyst-selection.mjs';
+import {createCatalogAccess} from '../catalog/lookup.mjs';
+import {leafPreviewSelection} from './variants.mjs';
+import {withPreparedPreview} from './runtime.mjs';
+import {withFruitStemSelection} from './variants.mjs';
+import {withBuddingAmethystSelection} from './variants.mjs';
 const own = (value, key) => Object.hasOwn(value, key);
 const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 function azaleaBindings(record) {

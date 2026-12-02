@@ -72,7 +72,7 @@ jobs:
           import {join} from 'node:path';
           import {readCandidate} from './tools/model-coverage.mjs';
           import {compileReview, REVIEW_IDS, resourcePaths, previewControlSpec, previewControlSelection, previewTextureField} from './preview.mjs';
-          import {createPreviewResolver} from './catalog/preview.mjs';
+          import {createPreviewResolver} from './preview/resolver.mjs';
           import {bannerCI} from './tools/ci-banner.mjs';
           const require = createRequire(join(process.env.RUNNER_TEMP, 'fk-preview-three', 'package.json'));
           const Three = require('three');

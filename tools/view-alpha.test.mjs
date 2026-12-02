@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {createModelTextures} from '../builder/core.mjs';
 import {createModelMaterials} from '../builder/core.mjs';
-import {withPreparedPreview} from '../catalog/prepared-preview.mjs';
+import {withPreparedPreview} from '../preview/runtime.mjs';
 const source=readFileSync(new URL('../fk-view.js',import.meta.url),'utf8');
 function canvas(alphas,width=alphas.length){
  const data=Uint8Array.from(alphas.flatMap((a,i)=>[i+10,i+20,i+30,a]));

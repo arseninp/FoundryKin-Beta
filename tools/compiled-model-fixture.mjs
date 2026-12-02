@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {readCandidate} from './model-coverage.mjs';
 import {compileModelCatalog} from '../builder/registry.mjs';
 import {createCatalogAccess} from '../catalog/lookup.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createPreviewControls} from '../preview-controls.mjs';
 import {TEXT} from '../preview-config.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';

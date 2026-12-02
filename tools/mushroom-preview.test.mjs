@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/lookup.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 const P='textures/blocks/',FACES=['up','down','north','south','east','west'];
 // Selected terrain-002 sequences at PIN 46ba6ea: 0=inside, 1=cap, 2=stem. Indices and repeats are unchanged.
 const CAP={up:'0111111111000012',down:'0000000000000012',north:'0111000000200012',south:'0000000111200012',east:'0001001001200012',west:'0100100100200012'};

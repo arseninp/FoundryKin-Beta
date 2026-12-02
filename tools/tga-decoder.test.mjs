@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {decodeTga} from '../catalog/vanilla-images.mjs';
+import {decodeTga} from '../preview/runtime.mjs';
 const LIMIT=16777216;
 function header({type,bpp,width,height,descriptor=0,id=0,colorMap=0}){
  const h=Buffer.alloc(18);h[0]=id;h[1]=colorMap;h[2]=type;h.writeUInt16LE(width,12);h.writeUInt16LE(height,14);h[16]=bpp;h[17]=descriptor;return h;

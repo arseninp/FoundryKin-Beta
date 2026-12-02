@@ -1,8 +1,8 @@
 /* A failed model build must surface its own error and still release every created geometry. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFruitStemPreview} from '../catalog/fruit-stem-preview.mjs';
-import {withBuddingAmethystSelection} from '../catalog/budding-amethyst-selection.mjs';
+import {createFruitStemPreview} from '../preview/variants.mjs';
+import {withBuddingAmethystSelection} from '../preview/variants.mjs';
 import {buddingAmethystResources} from '../catalog/rules-parts.mjs';
 class Vector{set(){}}
 class Group{constructor(){this.children=[];this.position=new Vector();this.rotation=new Vector();}add(child){this.children.push(child);}}

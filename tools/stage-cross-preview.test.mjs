@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 const P='textures/blocks/';
 // Contract fixtures, not a compiled real catalogue or a Three rendering test.
 function fixture(id,sequence) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 const P='textures/blocks/',FACES=['up','down','north','south','east','west'],MODES=['off','lit','powered','lit_powered'];
 const PREFIXES=['','exposed_','weathered_','oxidized_'];
 // Normalized fixtures retain selected terrain-000/001/002/003/004 sequences at PIN 46ba6ea.

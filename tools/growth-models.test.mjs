@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/lookup.mjs';
 import {modelPartBindings} from '../catalog/rules-parts.mjs';
 import {planModelAssignments} from '../catalog/policy.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createGrowthModels} from '../builder/plants.mjs';
 import {createMechanismModels} from '../builder/machines.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';

@@ -28,7 +28,7 @@ function load(){
  return pending;
 }
 function loadCompiled(Three){
- return Promise.all([load(),import('./builder/registry.mjs'),import('./catalog/lookup.mjs'),import('./catalog/preview.mjs')]).then(function(parts){
+ return Promise.all([load(),import('./builder/registry.mjs'),import('./catalog/lookup.mjs'),import('./preview/resolver.mjs')]).then(function(parts){
   var compiled=parts[1].compileModelCatalog(parts[0],Three);
   return Object.freeze({catalog:compiled.catalog,registry:compiled.registry,coverage:compiled.coverage,access:parts[2].createCatalogAccess(compiled.catalog),resolve:parts[3].createPreviewResolver(compiled.catalog,compiled.registry,Three),source:parts[0].source});
  });

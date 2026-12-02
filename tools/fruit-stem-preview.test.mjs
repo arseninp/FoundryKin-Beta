@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFruitStemPreview} from '../catalog/fruit-stem-preview.mjs';
+import {createFruitStemPreview} from '../preview/variants.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 // Recording preview plans test composition only, not the real resolver, builders or WebGL.
 function fixture(id='pumpkin',facing='west') {

@@ -73,7 +73,7 @@ test('pinned preview expands the real bed source into sixteen owned color sheets
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
  const {createThreeMock,meshesOf}=await import('./three-mock.mjs');
  const {compileReview,REVIEW_IDS,previewTextureField,previewControlSelection}=await import('../preview.mjs');
- const {createPreviewResolver}=await import('../catalog/preview.mjs');
+ const {createPreviewResolver}=await import('../preview/resolver.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input),Three=createThreeMock();
  assert.ok(Object.hasOwn(input.blocks,'bed'));assert.equal(REVIEW_IDS.filter(id=>id==='bed').length,1);
  const {catalog,registry,coverage}=compileReview(input,Three),resolve=createPreviewResolver(catalog,registry,Three);
@@ -100,7 +100,7 @@ test('pinned candles use shared lit controls without coupling state to edited PN
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
  const {createThreeMock,meshesOf}=await import('./three-mock.mjs');
  const {compileReview,REVIEW_IDS,previewControlSpec,previewControlSelection,previewTextureField}=await import('../preview.mjs');
- const {createPreviewResolver}=await import('../catalog/preview.mjs');
+ const {createPreviewResolver}=await import('../preview/resolver.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input),Three=createThreeMock();
  const {catalog,registry,coverage}=compileReview(input,Three),resolve=createPreviewResolver(catalog,registry,Three);assert.equal(coverage.ready,true);
  for(const [id] of CANDLES){
@@ -123,7 +123,7 @@ test('pinned cake source aliases retain indexed resources and reopen one whole c
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
  const {createThreeMock,meshesOf}=await import('./three-mock.mjs');
  const {compileReview,REVIEW_IDS,previewTextureField}=await import('../preview.mjs');
- const {createPreviewResolver}=await import('../catalog/preview.mjs');
+ const {createPreviewResolver}=await import('../preview/resolver.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input),Three=createThreeMock();
  const {catalog,registry,coverage}=compileReview(input,Three),resolve=createPreviewResolver(catalog,registry,Three);assert.equal(coverage.ready,true);
  const original=JSON.stringify(catalog),expected={up:'textures/blocks/cake_top',down:'textures/blocks/cake_bottom',north:'textures/blocks/cake_side',south:'textures/blocks/cake_side',east:'textures/blocks/cake_side',west:'textures/blocks/cake_side'};

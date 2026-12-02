@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/lookup.mjs';
 import {attachDependencies, declaredDependencies} from '../catalog/rules-identity.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createAzaleaModels} from '../builder/wild.mjs';
 import {createPottedAzaleaModels} from '../builder/wild.mjs';
 import {createThreeMock} from './three-mock.mjs';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SPECIAL_MODELS} from '../catalog/policy.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 const sides=['up','down','north','south','east','west'];
 function fixture(){
  const make=path=>({model:'cube',paths:[path,'shared','icon'],icons:['icon'],faces:Object.fromEntries(sides.map(face=>[face,[path]]))});

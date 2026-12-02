@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createStrandModels} from '../builder/wild.mjs';
 function setup(id){
  const Three={DoubleSide:2,PlaneGeometry:class{constructor(w,h){this.size=[w,h];}},Mesh:class{constructor(geometry,material){this.geometry=geometry;this.material=material;this.rotation={};this.position={set:(...v)=>{this.xyz=v;}};}}};

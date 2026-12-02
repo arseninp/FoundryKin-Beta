@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {leafPreviewSelection,leafControlState,leafPreviewField,leafPreviewLabel} from '../catalog/leaf-preview.mjs';
+import {leafPreviewSelection,leafControlState,leafPreviewField,leafPreviewLabel} from '../preview/variants.mjs';
 const FACES=['up','down','north','south','east','west'];
 const SOURCES={oak_leaves:'leaves_oak',spruce_leaves:'leaves_spruce',birch_leaves:'leaves_birch',jungle_leaves:'leaves_jungle',acacia_leaves:'leaves_acacia',dark_oak_leaves:'leaves_big_oak',cherry_leaves:'cherry_leaves',pale_oak_leaves:'pale_oak_leaves',mangrove_leaves:'mangrove_leaves',azalea_leaves:'azalea_leaves',azalea_leaves_flowered:'azalea_leaves_flowers',orange_poplar_leaves:'orange_poplar_leaves',red_poplar_leaves:'red_poplar_leaves',yellow_poplar_leaves:'yellow_poplar_leaves'};
 function fixture(id) {
@@ -56,7 +56,7 @@ function resolverFixture() {
  return {schema:1,records,items:{},aliases:{},families:{},resources:{}};
 }
 async function resolverIntegration(catalog=resolverFixture()) {
- const [{createPreviewResolver},{createPreviewControls}]=await Promise.all([import('../catalog/preview.mjs'),import('../preview-controls.mjs')]);
+ const [{createPreviewResolver},{createPreviewControls}]=await Promise.all([import('../preview/resolver.mjs'),import('../preview-controls.mjs')]);
  const registry={
   get(id){assert.ok(['cube','sprite'].includes(id));return {scale:1,mode:id==='sprite'?'sprite':'volume'};},
   build(model,environment){return {model,environment};}

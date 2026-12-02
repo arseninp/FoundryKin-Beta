@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/lookup.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createMossModels, paleMossState} from '../builder/wild.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';
 const DIRS = ['north', 'south', 'east', 'west'], LEVELS = ['none', 'short', 'tall'];

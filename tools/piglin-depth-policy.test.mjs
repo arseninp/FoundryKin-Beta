@@ -16,7 +16,7 @@ const registry=createModelRegistry();
 registry.register([...rigid,'cube','water','lava','fire','slime','honey_block'].map(id=>({id,mode:'volume',build(){}})));
 registry.register([{id:'sprite',mode:'sprite',build(){}}]);registry.seal();
 async function requestFor(plan,catalog={records:{}}){
- const source=await readFile(new URL('../catalog/prepared-preview.mjs',import.meta.url),'utf8'),start=source.indexOf('const dictionary='),end=source.indexOf('\nfunction release(',start);
+ const source=await readFile(new URL('../preview/runtime.mjs',import.meta.url),'utf8'),start=source.indexOf('const dictionary='),end=source.indexOf('\nfunction release(',start);
  assert.ok(start>=0&&end>start,'Prepared material policy boundary changed');
  const context={plan,catalog,registry};
  vm.runInNewContext(source.slice(start,end)+'\nresult=materialRequest(catalog,registry,plan);',context,{timeout:1000});

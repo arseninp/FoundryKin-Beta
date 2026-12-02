@@ -1,8 +1,8 @@
 /* Pure schemas and labels for the existing shared state picker. No DOM, storage or model building. */
-import {leafControlState,leafPreviewField,leafPreviewLabel} from './catalog/leaf-preview.mjs';
-import {signControlState,signPreviewField,signPreviewLabel} from './catalog/sign-preview.mjs';
+import {leafControlState,leafPreviewField,leafPreviewLabel} from './preview/variants.mjs';
+import {signControlState,signPreviewField,signPreviewLabel} from './preview/variants.mjs';
 import {cauldronField,cauldronFormLabels,cauldronFormState} from './catalog/cauldron-controls.mjs';
-import {bannerControlSpec,bannerControlState} from './catalog/banner-controls.mjs';
+import {bannerControlSpec,bannerControlState} from './preview/banner.mjs';
 import {pitcherControlState,pitcherFields} from './catalog/pitcher-controls.mjs';
 const own=(object,key)=>Object.hasOwn(object,key);
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);

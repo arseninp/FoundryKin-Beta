@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/lookup.mjs';
 import {planModelAssignments} from '../catalog/policy.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createMetalModels} from '../builder/workshop.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(model,roles,state) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 function fixture(model) {
  const a='textures/blocks/stage_a', b='textures/blocks/stage_b', c='textures/blocks/stage_c';
  const sequence=[a,b,b,c], paths=[a,b,c];

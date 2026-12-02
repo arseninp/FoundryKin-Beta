@@ -5,7 +5,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createModelLibrary} from '../builder/registry.mjs';
 import {paleMossState} from '../builder/wild.mjs';
 import {normalizeBlock} from '../catalog/lookup.mjs';
-import {createPreviewResolver} from '../catalog/preview.mjs';
+import {createPreviewResolver} from '../preview/resolver.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const DIRS=['north','south','east','west'],LEVELS=['none','short','tall'];
 const ROLES={up:'top',down:'top',north:'top',south:'top',east:'top',west:'top',side_base:'base',side_tip:'tip'};

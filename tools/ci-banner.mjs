@@ -1,6 +1,6 @@
 /* CI-only one-pixel canvas path; no browser or image-decoding acceptance. */
 import assert from 'node:assert/strict';
-import {BANNER_COLORS} from '../catalog/banner-preview.mjs';
+import {BANNER_COLORS} from '../preview/banner.mjs';
 function pixelCanvas(rgba=[255,255,255,255]) {
  const pixels=new Uint8ClampedArray(rgba);
  return {width:1,height:1,getContext(kind) {
