@@ -1,8 +1,8 @@
-# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакетов 1–3b)
+# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакетов 1–4)
 
-Код: main d34cb5b (после пакетов 1–3b: models/ заменён на builder/, превью-файлы собраны в preview/, catalog/ и catalog/rules/ собраны в 6 файлов). Разделы 1–4 описывают состояние до пакета 1; названия models/*, catalog/<файл> и catalog/rules/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
+Код: main 74195e9 (после пакетов 1–4: models/ заменён на builder/, превью-файлы собраны в preview/, catalog/ и catalog/rules/ собраны в 6 файлов). Разделы 1–4 описывают состояние до пакета 1; названия models/*, catalog/<файл> и catalog/rules/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
 
-## 0. Пакеты 1–3b: models/ → builder/, catalog/ → 6 файлов, превью → preview/ (выполнены)
+## 0. Пакеты 1–4: models/ → builder/, catalog/ → 6 файлов, превью → preview/, общее → shared/ (выполнены)
 
 | Новый файл | Старые файлы models/ |
 |---|---|
@@ -53,6 +53,18 @@
 | preview/review-ids.mjs | preview-config (REVIEW_IDS), реэкспорт TEXT |
 
 Что изменилось в загрузке: в import map index.html ./preview-controls.mjs → ./preview/controls-core.mjs (версия -p3c). fk-core.js грузит динамически ./preview/controls-core.mjs и ./preview/labels-ui.mjs (версия fk-core.js -p3b). Корневой preview.mjs берёт REVIEW_IDS и TEXT из preview/review-ids.mjs и вызывает createPreviewControls из controls-core. Тесты, где есть REVIEW_IDS, идут в review-ids; тесты, которым нужен только TEXT, — в labels-ui. В catalog/ осталось 5 файлов: audit, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection.
+
+Пакет 4 (74195e9):
+
+| Новый файл | Старые файлы |
+|---|---|
+| shared/base.js | fk-log, fk-menu, fk-model-state |
+| shared/styles.css | fk-base.css, fk-menu.css, fk-model-state.css |
+| shared/i18n.js | fk-i18n (перенос) |
+| shared/palettes.mjs | fk-palettes (перенос) |
+| app/app.css | fk-style.css (перенос) |
+
+Что изменилось в загрузке: в index.html и app.html первым грузится shared/base.js на месте fk-log (fk-menu и fk-model-state отдельными тегами убраны), вторым shared/i18n.js; стили — shared/styles.css (в app.html перед ним app/app.css). fk-editor-palettes.mjs и динамический import в app.html берут ./shared/palettes.mjs; значение fk-editor-palettes.mjs в import map index.html — версия -p4. Остаются на месте до пакетов 5 и 6: fk-help.js (editor/), fk-settings-picker.js (app/).
 
 ## 1. Что грузит app.html
 
@@ -121,7 +133,8 @@ fk-catalog-data.js (классический загрузчик) динамич�
 12. После пакета 2 у четырёх файлов catalog/ (banner-controls, banner-preview, budding-amethyst-selection, fruit-stem-selection) содержимое изменилось при прежнем адресе, а версии ?v= для них нигде не заданы: старая копия в кэше браузера может жить до срока кэширования Pages (порядка десяти минут). Перед следующими пакетами искать такие файлы и поднимать версию там, где она есть.
 13. Встроенные скрипты workflow (validate.yml, catalog-candidate.yml) запускаются из корня репозитория: пути в них относятся к корню, а не к файлу workflow, поэтому скрипт слияния их только показывает. Правятся вручную и проверяются только в CI (задача preview-slice), локальный validate их не запускает.
 14. preview/review-ids.mjs реэкспортирует TEXT из labels-ui.mjs: импорты, где вместе нужны REVIEW_IDS и TEXT, идут в один файл. При переносе в tests/review/ сохранить реэкспорт или развести импорты тестов.
+15. Классические скрипты можно склеивать только после чтения их побочных эффектов при загрузке: fk-settings-picker.js (кнопки #sTheme, #sLang) и fk-help.js (window.FKAPI) падают в документе без своих элементов, поэтому остаются с их документом (app/ и editor/). Тесты menu-dialog, menu-history, model-state-ui читают shared/base.js по пути; перед переносом fk-help и fk-settings-picker искать такие чтения.
 
 ## 5. Не прочитано
 
-fk-editor.js, fk-grid.js, fk-view.js, fk-model-state.js, fk-menu.js, fk-help.js, fk-log.js, fk-i18n.js, fk-settings-picker.js; fk-pack-list/textures/import/form/clear/commits/data/recovery, fk-backups, fk-backup-store, fk-editor-save (целиком); preview-text, preview-images, preview-*-data; тела большинства models/*, catalog/* и rules/* (читались только импорты); tools/*.test.mjs, кроме перечисленных. Файлы, относящиеся к пакетам 4–6, читаются целиком в начале своего пакета, как записано в docs/structure.md.
+fk-editor.js, fk-grid.js, fk-view.js, fk-i18n.js (прочитаны только загрузка и ссылки); fk-pack-list/textures/import/form/clear/commits/data/recovery, fk-backups, fk-backup-store, fk-editor-save (целиком); preview-text, preview-images, preview-*-data; тела большинства models/*, catalog/* и rules/* (читались только импорты); tools/*.test.mjs, кроме перечисленных. Файлы, относящиеся к пакетам 4–6, читаются целиком в начале своего пакета, как записано в docs/structure.md.

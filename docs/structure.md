@@ -1,6 +1,6 @@
 # Целевая структура репозитория — проект 2, 2026-12-01
 
-Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b) и 3b (preview/, f38b545 и d34cb5b), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
+Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b), 3b (preview/, f38b545 и d34cb5b) и 4 (shared/, 74195e9), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
 
 ## Принципы
 
@@ -87,18 +87,17 @@ shared.mjs (только константы) входит в rules-parts, а н�
 
 Как выполнено (часть 3b, коммиты f38b545 и d34cb5b). preview-controls.mjs разрезан: константы и проверки по семействам ушли в controls-families.mjs, оркестраторы остались в controls-core.mjs. Константы переехали из замыкания createPreviewControls на уровень модуля: раньше они создавались при каждом вызове, теперь один раз при загрузке; после создания таблицы не меняются. preview-text.mjs и preview-config.mjs разрезаны по содержанию: labels-cards (CARDS), labels-ui (CONTROLS, createPreviewText, TEXT), labels-families (списки), review-ids (REVIEW_IDS; реэкспортирует TEXT, чтобы тесты, которым нужны оба имени, импортировали один файл). Вместо labels-a/labels-b получилось три файла: так размеры ровнее. cauldron-controls и pitcher-controls слиты в controls-families отдельным коммитом (d34cb5b) обёртками разделов. Связи: controls-core → controls-families, variants, banner; labels-ui → labels-cards, labels-families; review-ids → labels-families, labels-ui; циклов нет. Пути заменены в 29 файлах (разрезание) и 2 файлах (слияние); импорты preview-config разведены по строке: где есть REVIEW_IDS или import * as — в review-ids, где только TEXT — в labels-ui. Из фильтра catalog-candidate.yml убран пункт preview-controls.mjs (preview/** там уже есть). Версия fk-core.js поднята до -p3b, controls-core в import map — до -p3c. Тестов 850 до и после; для разрезания зелёный Validate и сайт — со слов владельца. В catalog/ осталось 5 файлов: audit, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection. Не сделано: tests/review/ (корневой preview.mjs, preview-*-data и review-ids) и таблица регистрации переключателей.
 
-## shared/ (→ 6 файлов)
+## shared/ (→ 4 файла; сделан в пакете 4)
 
 | Файл | Источники | Байт |
 |---|---|---|
 | i18n.js | fk-i18n | 21268 |
-| menu.js | fk-menu, fk-model-state, fk-settings-picker | 17064 |
-| support.js | fk-log, fk-help | 6321 |
+| base.js | fk-log, fk-menu, fk-model-state (классический скрипт, три раздела) | 16612 |
 | palettes.mjs | fk-palettes | 13185 |
-| styles.css | fk-base, fk-style, fk-menu, fk-model-state (css) | 14274 |
-| version.js | единый источник версии, новый | малый |
+| styles.css | fk-base (первым из-за @import), fk-menu, fk-model-state (css) | 9680 |
+| (отложено) version.js | единый источник версии: новый код, не перенос; решение после пакета 7 | — |
 
-Риск для проверки в пакете 4: fk-log грузится в обоих документах, fk-help только в редакторе; fk-model-state только в редакторе, fk-settings-picker только в оболочке. При слиянии каждый документ получит ненужный код (≈ 4–14 КБ). Если замер покажет заметную цену, разделить по документам.
+Как выполнено (пакет 4, коммит 74195e9). Состав изменён по чтению файлов: fk-settings-picker.js при загрузке берёт кнопки #sTheme и #sLang, которые есть только в app.html, поэтому не склеивается с общим кодом и уходит в app/ (пакет 6); fk-help.js при загрузке обращается к window.FKAPI, который есть только в редакторе, и грузится последним, поэтому уходит в editor/ (пакет 5). fk-style.css — стили оболочки (в редакторе его нет): перенесён в app/app.css, пакет 6 добавит к нему pack-actions и pack-recovery. base.js собран из fk-log, fk-menu, fk-model-state без обёрток (каждый уже самодостаточная функция); он грузится на месте fk-log, первым, в обоих документах. styles.css — fk-base, fk-menu, fk-model-state; fk-base первым из-за @import шрифта. Порядок стилей в оболочке: app/app.css, затем shared/styles.css (base после локальных стилей, как требует комментарий в fk-base.css); в редакторе порядок прежний. Оболочка получила лишние ≈10,6 КБ model-state (при загрузке он ничего не делает). Три теста (menu-dialog, menu-history, model-state-ui) меняют только путь на shared/base.js; model-state-ui загружает base.js дважды в один контекст, это безвредно. Подпись в диагностическом отчёте fk-app.js теперь «app/app.css:». Версии: fk-app.js в app.html -p4, значение fk-editor-palettes.mjs в import map -p4. Тестов 850 до и после; сайт проверен владельцем в браузере. version.js не делался: это новый код.
 
 ## editor/ (→ 8 файлов кода + CSS)
 
@@ -114,20 +113,20 @@ shared.mjs (только константы) входит в rules-parts, а н�
 | palettes.mjs | fk-editor-palettes | 8399 |
 | editor.css | fk-png-viewport.css, fk-editor-palettes.css | 3872 |
 
-fk-core.js сейчас 24966 байт — запас 34 (после пакета 2). Сначала перенос как есть, потом отдельным коммитом разрезание по швам (сцена и воспроизведение, история и размер, выбор и каталог) с общим объектом состояния вместо замыкания. fk-tools.js 23329 делится на draw/tools по тому же принципу. Тест view-alpha читает fk-view.js по пути — менять вручную.
+fk-core.js сейчас 24966 байт — запас 34 (после пакета 2). Сначала перенос как есть, потом отдельным коммитом разрезание по швам (сцена и воспроизведение, история и размер, выбор и каталог) с общим объектом состояния вместо замыкания. fk-tools.js 23329 делится на draw/tools по тому же принципу. Тест view-alpha читает fk-view.js по пути — менять вручную. fk-help.js (3205, справка редактора, грузится последним, требует FKAPI) войдёт в один из файлов editor/ в пакете 5.
 
 ## app/ (→ 7 файлов кода + CSS)
 
 | Файл | Источники | Байт |
 |---|---|---|
 | shell.js | fk-app: навигация, экраны, экспорт/импорт паков | ≈16000 |
-| settings.js | fk-app: настройки, тема, язык, диагностика (отчёт) | ≈7000 |
+| settings.js | fk-app: настройки, тема, язык, диагностика (отчёт) + fk-settings-picker (3830) | ≈10800 |
 | editor-bridge.js | fk-editor | 7248 |
 | packs-storage.mjs | pack-data, pack-commits, pack-writer, pack-clear, pack-import, editor-save | 13400 |
 | packs-screens.mjs | pack-list, pack-form, pack-textures | 14894 |
 | packs-recovery.mjs | pack-recovery, pack-recovery-host | 8261 |
 | backups.mjs | backup-store, backup-host, backups | 18129 |
-| app.css | pack-actions, pack-recovery (css) | 1062 |
+| app.css | fk-style (4781, перенесён в пакете 4), pack-actions, pack-recovery (css) | ≈5800 |
 
 Комментарий «not yet connected» в fk-pack-writer.mjs устарел (модуль подключён); удалить при переносе. Версии ?v= вписаны в строки импортов (docs/import-map.md, раздел 1) — править вместе с переносом.
 
