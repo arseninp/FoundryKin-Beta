@@ -1,6 +1,6 @@
 # Целевая структура репозитория — проект 2, 2026-12-01
 
-Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b), 3b (preview/, f38b545 и d34cb5b) , 4 (shared/, 74195e9) и 5a (editor/, 47d8858), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
+Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b), 3b (preview/, f38b545 и d34cb5b) , 4 (shared/, 74195e9), 5a (editor/, 47d8858) и 6 (app/, e15ad04), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
 
 ## Принципы
 
@@ -60,9 +60,9 @@ docs/     навигатор index.md, документация, archive/
 | rules-sources.mjs | rules: banner, bed, bell, chest, conduit, copper-golem, decorated-pot, shulker, sign, skull -sources | 19487 |
 | rules-parts.mjs | rules: parts, aquatic-parts, pitcher-parts, utility-parts, shared | 18695 |
 | rules-identity.mjs | rules: forms, icons, duplicates, dependencies | 13104 |
-| loader.js | fk-catalog-data.js (классический) | 2446 |
+| loader.js | fk-catalog-data.js (классический; пакет 6, пути внутри стали относительными от catalog/) | 2543 |
 
-shared.mjs (только константы) входит в rules-parts, а не в rules-identity: иначе получается цикл rules-identity → lookup → rules-parts → rules-identity. fk-catalog-data.js (будущий loader.js) жёстко задаёт пути к catalog/build.mjs, builder/registry.mjs, catalog/lookup.mjs и catalog/preview.mjs; пока он остаётся в корне, при его переносе менять пути одновременно. audit.mjs уходит в scripts/, catalog-audit.json — в data/. Каталог не содержит логики геометрии. Цепочка attach*Source в compile — кандидат на таблицу регистрации отдельным коммитом после переноса.
+shared.mjs (только константы) входит в rules-parts, а не в rules-identity: иначе получается цикл rules-identity → lookup → rules-parts → rules-identity. loader.js (бывший fk-catalog-data.js) жёстко задаёт пути ./build.mjs, ../builder/registry.mjs, ./lookup.mjs и ../preview/resolver.mjs: при переносе этих файлов менять пути одновременно. audit.mjs уходит в scripts/, catalog-audit.json — в data/. Каталог не содержит логики геометрии. Цепочка attach*Source в compile — кандидат на таблицу регистрации отдельным коммитом после переноса.
 
 Как выполнено — см. docs/refactor-log.md, раздел «пакет 2, коммит 9bdd647».
 
@@ -117,20 +117,22 @@ fk-core.js после переноса 24965 байт — запас 35. Пер�
 
 Как выполнено — см. docs/refactor-log.md, раздел «пакет 5a, коммит 47d8858».
 
-## app/ (→ 7 файлов кода + CSS)
+## app/ (→ 7 файлов кода + CSS; сделан в пакете 6)
 
 | Файл | Источники | Байт |
 |---|---|---|
-| shell.js | fk-app: навигация, экраны, экспорт/импорт паков | ≈16000 |
-| settings.js | fk-app: настройки, тема, язык, диагностика (отчёт) + fk-settings-picker (3830) | ≈10800 |
-| editor-bridge.js | fk-editor | 7248 |
-| packs-storage.mjs | pack-data, pack-commits, pack-writer, pack-clear, pack-import, editor-save | 13400 |
-| packs-screens.mjs | pack-list, pack-form, pack-textures | 14894 |
-| packs-recovery.mjs | pack-recovery, pack-recovery-host | 8261 |
-| backups.mjs | backup-store, backup-host, backups | 18129 |
-| app.css | fk-style (4781, перенесён в пакете 4), pack-actions, pack-recovery (css) | ≈5800 |
+| shell.js | fk-app (перенос без изменений; разрезание — отдельным решением) | 22965 |
+| settings.js | fk-settings-picker (выбор темы и языка) | 3925 |
+| editor-bridge.js | fk-editor | 7335 |
+| packs-storage.mjs | fk-pack-data, fk-pack-commits, fk-pack-writer, fk-pack-clear, fk-pack-import, fk-editor-save | 14198 |
+| packs-screens.mjs | fk-pack-list, fk-pack-form, fk-pack-textures | 15341 |
+| packs-recovery.mjs | fk-pack-recovery, fk-pack-recovery-host | 8547 |
+| backups.mjs | fk-backup-store, fk-backups, fk-backup-host | 18531 |
+| app.css | fk-style (пакет 4), fk-pack-actions, fk-pack-recovery (css) | 5938 |
 
-Комментарий «not yet connected» в fk-pack-writer.mjs устарел (модуль подключён); удалить при переносе. Версии ?v= вписаны в строки импортов (docs/import-map.md, раздел 1) — править вместе с переносом.
+Раскладка отличается от плана: fk-app целиком стал shell.js (логика не менялась), поэтому в settings.js только fk-settings-picker, а shell.js 22965 — запас 2035; делить по теме до следующей правки в нём. Группы .mjs не импортируют друг друга, циклов нет. Десять динамических импортов shell.js ведут на четыре файла с общей версией ?v=0.9.40-p6. Классические скрипты с элементами своего документа (settings.js, editor-bridge.js) остаются в app/.
+
+Как выполнено — см. docs/refactor-log.md, раздел «пакет 6, коммит e15ad04».
 
 ## scripts/ и tests/
 
