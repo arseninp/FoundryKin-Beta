@@ -1,6 +1,6 @@
 # TODO — очередь, 2026-12-02
 
-Код: main e15ad04. Статус аудита — CONTEXT. Отложенное — docs/backlog.md. Структура — docs/structure.md. Прежняя подробная очередь на [7cfed34](https://github.com/arseninp/FoundryKin-Beta/blob/7cfed3426a0b69f8451aa555bb720989241ac8c9/TODO.md) не отменена сокращением.
+Код: main c533504. Статус аудита — CONTEXT. Отложенное — docs/backlog.md. Структура — docs/structure.md. Прежняя подробная очередь на [7cfed34](https://github.com/arseninp/FoundryKin-Beta/blob/7cfed3426a0b69f8451aa555bb720989241ac8c9/TODO.md) не отменена сокращением.
 
 ## Сейчас
 
@@ -14,7 +14,8 @@
 - [x] Пакет 4: shared/ (коммит 74195e9): base.js, i18n.js, palettes.mjs, styles.css; fk-style.css → app/app.css. fk-help ушёл в план editor/, fk-settings-picker — в app/ (читаны файлы: при загрузке требуют элементов своего документа). Тесты 850 из 850, сайт проверен владельцем.
 - [x] Пакет 5a: editor/ (коммит 47d8858): core, view, canvas, tools, panels, session, palettes, editor.css из 17 файлов; core.js и tools.js только перенесены. Девять тестов меняют пути. Тесты 850 из 850, сайт проверен владельцем.
 - [x] Пакет 6: app/ (коммит e15ad04): 20 файлов → shell.js, editor-bridge.js, settings.js, четыре группы .mjs, app.css; fk-catalog-data.js → catalog/loader.js. shell.js — перенос fk-app как есть. Шесть тестов меняют пути, в pack-shell-writer заглушки модулей переписаны под четыре файла. Тесты 850 из 850, сайт проверен владельцем.
-- [ ] Решить: перенести тесты в tests/ отдельным пакетом (с правкой фильтра в validate.mjs) или вместе со всеми тестами в пакете 7.
+- [x] Пакет 7a-1: tests/ (коммит c533504): 129 тестов и 2 помощника tools/ → tests/<папка>/ один к одному; validate.mjs, import-graph.test и три workflow обновлены. Тесты 850 из 850, Validate зелёный.
+- [ ] Решить: склеивать ли 129 тестов в ≈38 файлов (шаг 7a-2) и когда переносить tests/review/.
 
 ## Пакеты рефакторинга, по порядку
 
@@ -26,7 +27,7 @@
 4. Сделано (74195e9): shared/ — base.js, i18n.js, palettes.mjs, styles.css; app/app.css. Единый источник версии (version.js) — отдельное решение после пакета 7.
 5. Часть 5a сделана (47d8858): editor/ — перенос. Часть 5b: разрезание core.js и tools.js (общий объект состояния, переписать editor-playback и catalog-family-paths) — только по отдельному решению владельца.
 6. Сделано (e15ad04): app/ — shell.js, editor-bridge.js, settings.js, packs-storage, packs-screens, packs-recovery, backups, app.css; catalog/loader.js. Разрезание shell.js — отдельным решением.
-7. Корень: HTML, import map, workflow, удаление tools/, перенос документов в docs/.
+7. Корень. Сделано 7a-1 (c533504): тесты → tests/. Дальше: 7a-2 склейка тестов (по решению); 7b tools/ → scripts/ и data/, встроенный скрипт preview-slice из validate.yml вынести в файл (он у предела 25000); 7c документы в docs/, docs/index.md, README папок.
 8. UI-основа: роли тонов, полосы прокрутки, автовозврат после сохранения, единый красный стиль ошибок.
 
 ## После пакетов 1–2, отдельными коммитами

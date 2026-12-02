@@ -1,6 +1,6 @@
 # Целевая структура репозитория — проект 2, 2026-12-01
 
-Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b), 3b (preview/, f38b545 и d34cb5b) , 4 (shared/, 74195e9), 5a (editor/, 47d8858) и 6 (app/, e15ad04), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
+Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b), 3b (preview/, f38b545 и d34cb5b) , 4 (shared/, 74195e9), 5a (editor/, 47d8858), 6 (app/, e15ad04) и 7a-1 (tests/, c533504), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
 
 ## Принципы
 
@@ -134,11 +134,15 @@ fk-core.js после переноса 24965 байт — запас 35. Пер�
 
 Как выполнено — см. docs/refactor-log.md, раздел «пакет 6, коммит e15ad04».
 
-## scripts/ и tests/
+## scripts/ и tests/ (tests/ — шаг 7a-1 сделан)
 
-scripts/: validate.mjs; catalog-build.mjs (build-catalog-candidate, prepare-catalog-inputs, 12299); catalog-audit.mjs (audit, audit-catalog-source, catalog-audit, 12545); model-coverage.mjs; ci-banner.mjs. data/catalog-audit.json. tests/helpers.mjs (three-mock, compiled-model-fixture). Тестовые файлы по папкам кода: ≈139 → ≈38 (всего 748 КБ). tests/review/ — тестовый срез превью.
+scripts/ (шаг 7b, не сделан; сейчас лежат в tools/): validate.mjs; catalog-build.mjs (build-catalog-candidate, prepare-catalog-inputs, 12299); catalog-audit.mjs (audit, audit-catalog-source, catalog-audit, 12545); model-coverage.mjs; ci-banner.mjs. data/catalog-audit.json.
 
-validate.mjs берёт тесты по условию tools/*.test.mjs: условие меняется в том же коммите, что и первый перенос тестов, число запущенных тестов сверяется до и после.
+tests/ (7a-1, c533504): 129 тестов и 2 помощника перенесены из tools/ один к одному, без смены логики. Папка выбрана по подсистеме, на которую тест ссылается чаще всего: builder 36, catalog 50, preview 26, app 5, shared 4, editor 1, repo 7 (без ссылок на подсистемы: import-graph, curation и др.), helpers 2 (compiled-model-fixture, three-mock). validate.mjs берёт tests/*.test.mjs; import-graph.test не сканирует tests/. Раскладка временная: часть тестов лежит не в «своей» папке по смыслу (view-alpha в builder, model-library в preview); склейка ≈139 → ≈38 по подсистемам — шаг 7a-2, отдельным решением. tests/review/ (тестовый срез превью: preview.mjs в корне, preview-*-data) переносится в 7a-2 или 7b.
+
+validate.yml: 24976 байт при пределе 25000. Прежде чем править его, встроенный скрипт preview-slice выносится в отдельный файл (шаг 7b).
+
+Как выполнено — см. docs/refactor-log.md, раздел «пакет 7a-1, коммит c533504».
 
 ## Документация
 

@@ -52,12 +52,12 @@ fk-catalog-data.js (классический загрузчик) динамич�
 ## 4. Риски переноса
 
 1. Цикл при слиянии rules: dependencies → resources → rules/parts → shared. Если shared попадёт в тот же файл, что dependencies, получится rules-identity → lookup → rules-parts → rules-identity. Решение: shared входит в rules-parts.
-2. tools/validate.mjs берёт тесты только по условию tools/*.test.mjs. После переноса тестов условие меняется в том же коммите, число запущенных тестов сверяется до и после.
+2. Сделано в 7a-1: validate.mjs берёт тесты по условию tests/*.test.mjs; число запущенных тестов 850 до и после.
 3. Размер <25000 проверяется для .js .mjs .css .html .md .json .yml, включая data/ и docs/.
 4. Около 60 тестов импортируют models/* по отдельности, плюс tools/compiled-model-fixture и model-coverage; при слиянии меняются только пути, имена экспортов сохраняются. Тесты, которые берут только createModelRegistry (model-registry, gel-models, piglin-depth-policy), после слияния registry+library будут загружать все фабрики; если это нежелательно, createModelRegistry (3144 байта) можно оставить в core.mjs.
 5. view-alpha.test читает ../fk-view.js через readFileSync/vm: import-graph.test такую ссылку не видит, путь менять вручную.
 6. validate.yml жёстко держит пути: tools/validate.mjs, tools/model-coverage.mjs, ./preview.mjs, ./catalog/preview.mjs, tools/ci-banner.mjs, data/catalog-candidate. Менять вместе с пакетами 2, 3, 7.
-7. import-graph.test не сканирует tools/ и docs/. После переноса решить, какие папки сканировать. Динамические import() с версиями тест разбирает только в форме import('...').
+7. import-graph.test не сканирует tools/, tests/ и docs/ (tests/ добавлен в 7a-1). Динамические import() с версиями тест разбирает только в форме import('...').
 8. Решено в пакете 3b: TEXT лежит в preview/labels-ui.mjs, REVIEW_IDS — в preview/review-ids.mjs (реэкспортирует TEXT), списки — в preview/labels-families.mjs и экспортируются.
 9. Версии ?v= вписаны в строки импортов в fk-app.js, fk-tools.js, fk-core.js, fk-pack-*, fk-backup-host, fk-editor-palettes. При слиянии править вручную до появления единого источника версии.
 10. fk-catalog-data.js жёстко задаёт пути catalog/load, models/library, catalog/access, catalog/preview (см. раздел 2). Именно он собирает каталог для редактора, поэтому ошибка в этих путях сломает загрузку каталога без падения import-graph.test.
@@ -68,6 +68,7 @@ fk-catalog-data.js (классический загрузчик) динамич�
 15. Классические скрипты можно склеивать только после чтения их побочных эффектов при загрузке: fk-settings-picker.js (кнопки #sTheme, #sLang) и fk-help.js (window.FKAPI) падают в документе без своих элементов, поэтому остаются с их документом (app/ и editor/). Тесты menu-dialog, menu-history, model-state-ui читают shared/base.js по пути; перед переносом fk-help и fk-settings-picker искать такие чтения.
 16. import-graph.test требует, чтобы ключ import map с ?v= встречался буквально в тексте какого-нибудь источника. При переносе файла, который импортирует версионированный ключ, писать спецификатор в форме, содержащей ключ как подстроку (например ../editor/palettes.mjs?v=0.9.21, а не ./palettes.mjs?v=0.9.21): относительный спецификатор из подпапки разрешается от адреса скрипта, ключ import map — от документа, адрес получается один.
 17. Пакет 6: pack-shell-writer.test подменяет модули по имени файла из import() shell.js; таблица заглушек привязана к четырём групповым файлам, а условие failModule — к packs-storage (отказ затрагивает все пять его экспортов, утверждения теста те же). catalog-data.test и pack-shell-writer.test читают loader.js и shell.js по пути. В тексте i18n (editor.no_fke) осталось имя fk-editor.js: это сообщение пользователю, не ссылка.
+18. Пакет 7a-1: validate.yml 24976 байт при пределе 25000, любая правка требует сначала вынести встроенный скрипт preview-slice (7b). Глоб node --test tests/*/*.test.mjs в catalog-audit.yml и catalog-candidate.yml, путь tests/helpers/three-mock.mjs в catalog-candidate.yml проверятся только при запуске этих workflow (Validate их не запускает).
 
 ## 5. Не прочитано
 
