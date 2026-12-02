@@ -1,6 +1,6 @@
 # Целевая структура репозитория — проект 2, 2026-12-01
 
-Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b), 3b (preview/, f38b545 и d34cb5b) и 4 (shared/, 74195e9), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
+Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b), 3b (preview/, f38b545 и d34cb5b) , 4 (shared/, 74195e9) и 5a (editor/, 47d8858), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
 
 ## Принципы
 
@@ -48,7 +48,7 @@ docs/     навигатор index.md, документация, archive/
 
 Связи: все семейства → core (shapes); amethyst (creatures) → planar (core); specials (machines) → fire (wild); skulls → piglin-head, dragon-head внутри creatures; registry → все фабрики и catalog/build, policy, rules-identity. machines.mjs (22969) выше цели 22000: первый кандидат на деление (механика отдельно, спецблоки отдельно). Питчер остаётся в plants.mjs; состояние pod/stage — в preview/controls-families.mjs. registry.mjs совмещает createModelRegistry и library (границу компилятора): тесты, которым нужен только реестр, теперь загружают все фабрики. Вынести createModelRegistry (3144 байта) в core.mjs — решение отдельным коммитом.
 
-Как выполнено (пакет 1, коммит 0f09480). Каждый старый файл стал разделом внутри группы: комментарий с исходным именем и блок const {экспорты} = (() => { ... })(); одинаковые имена (Q, FACES, FULL) не конфликтуют, код и комментарии не менялись, имена экспортов прежние. Порядок разделов — по зависимостям внутри группы; связи между группами идут через ./core.mjs, ./wild.mjs и т. д. Пути заменены в 67 файлах (тесты, fk-catalog-data.js, index.html, preview.mjs, catalog/prepared-preview.mjs, tools/model-coverage.mjs, tools/compiled-model-fixture.mjs, фильтр путей в catalog-candidate.yml). Import map в index.html — 13 записей; версии fk-catalog-data.js и catalog/prepared-preview.mjs подняты до 0.9.17-b1. Тестов 850 до и после, все прошли; сайт проверен владельцем в браузере. Тесты остались в tools/. Следом отдельными коммитами: вынести общие константы из разделов и снять обёртки; делить machines.mjs.
+Как выполнено — см. docs/refactor-log.md, раздел «пакет 1, коммит 0f09480».
 
 ## catalog/ (29 из 46 файлов → 6; сделано в пакете 2)
 
@@ -64,7 +64,7 @@ docs/     навигатор index.md, документация, archive/
 
 shared.mjs (только константы) входит в rules-parts, а не в rules-identity: иначе получается цикл rules-identity → lookup → rules-parts → rules-identity. fk-catalog-data.js (будущий loader.js) жёстко задаёт пути к catalog/build.mjs, builder/registry.mjs, catalog/lookup.mjs и catalog/preview.mjs; пока он остаётся в корне, при его переносе менять пути одновременно. audit.mjs уходит в scripts/, catalog-audit.json — в data/. Каталог не содержит логики геометрии. Цепочка attach*Source в compile — кандидат на таблицу регистрации отдельным коммитом после переноса.
 
-Как выполнено (пакет 2, коммит 9bdd647). 29 файлов catalog/ и catalog/rules/ собраны в 6 файлов той же схемой разделов, что в builder/. На месте остались 17 файлов, которые принадлежат пакетам 3 и 5 и scripts/: audit, banner-controls, banner-preview, budding-amethyst-selection, cauldron-controls, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection, fruit-stem-preview, fruit-stem-selection, leaf-preview, pitcher-controls, prepared-preview, preview, sign-preview, vanilla-images; папки rules/ больше нет. Связи между группами: build → lookup, rules-sources, rules-identity; lookup → rules-parts; rules-identity → lookup, rules-parts; rules-sources и policy → rules-identity; циклов нет. Пути заменены в 85 файлах (builder/registry.mjs, fk-catalog-data.js, fk-core.js, index.html, тесты, tools/). Тестов 850 до и после; сайт проверен владельцем в браузере.
+Как выполнено — см. docs/refactor-log.md, раздел «пакет 2, коммит 9bdd647».
 
 ## preview/ (продукт → 10 файлов; сделаны части 3a и 3b)
 
@@ -83,9 +83,9 @@ shared.mjs (только константы) входит в rules-parts, а н�
 
 Редактор берёт из preview-config только TEXT; REVIEW_IDS и три preview-*-data вместе с корневым preview.mjs (14663) — только тестовый срез для CI. Они уходят в tests/review/ (≈ 3 файла) и не считаются продуктом. REVIEW_IDS пока лежит в preview/review-ids.mjs (временно, до пакета с тестами); списки теперь экспортируются из labels-families.mjs. Таблица регистрации «семейство → поля, состояние, подписи» вместо цепочек if — отдельным коммитом после.
 
-Как выполнено (часть 3a, коммит a0c509b). resolver.mjs — перенос catalog/preview.mjs без обёртки (20019); variants.mjs, runtime.mjs (с preview-images из корня) и banner.mjs собраны схемой разделов, как в builder/ и catalog/ (14227, 14124, 13791). Связи: resolver → variants, runtime; runtime → banner; циклов нет. После 3a в catalog/ остались 7 файлов: audit, cauldron-controls, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection, pitcher-controls. Пути заменены в 43 файлах; в workflow пути правятся вручную (validate.yml, catalog-candidate.yml), фильтр catalog-candidate дополнен preview/**. Тестов 850 до и после; зелёный Validate в CI и сайт — со слов владельца. Часть 3b — ниже.
+Как выполнено — см. docs/refactor-log.md, раздел «часть 3a, коммит a0c509b».
 
-Как выполнено (часть 3b, коммиты f38b545 и d34cb5b). preview-controls.mjs разрезан: константы и проверки по семействам ушли в controls-families.mjs, оркестраторы остались в controls-core.mjs. Константы переехали из замыкания createPreviewControls на уровень модуля: раньше они создавались при каждом вызове, теперь один раз при загрузке; после создания таблицы не меняются. preview-text.mjs и preview-config.mjs разрезаны по содержанию: labels-cards (CARDS), labels-ui (CONTROLS, createPreviewText, TEXT), labels-families (списки), review-ids (REVIEW_IDS; реэкспортирует TEXT, чтобы тесты, которым нужны оба имени, импортировали один файл). Вместо labels-a/labels-b получилось три файла: так размеры ровнее. cauldron-controls и pitcher-controls слиты в controls-families отдельным коммитом (d34cb5b) обёртками разделов. Связи: controls-core → controls-families, variants, banner; labels-ui → labels-cards, labels-families; review-ids → labels-families, labels-ui; циклов нет. Пути заменены в 29 файлах (разрезание) и 2 файлах (слияние); импорты preview-config разведены по строке: где есть REVIEW_IDS или import * as — в review-ids, где только TEXT — в labels-ui. Из фильтра catalog-candidate.yml убран пункт preview-controls.mjs (preview/** там уже есть). Версия fk-core.js поднята до -p3b, controls-core в import map — до -p3c. Тестов 850 до и после; для разрезания зелёный Validate и сайт — со слов владельца. В catalog/ осталось 5 файлов: audit, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection. Не сделано: tests/review/ (корневой preview.mjs, preview-*-data и review-ids) и таблица регистрации переключателей.
+Как выполнено — см. docs/refactor-log.md, раздел «часть 3b, коммиты f38b545 и d34cb5b».
 
 ## shared/ (→ 4 файла; сделан в пакете 4)
 
@@ -97,23 +97,25 @@ shared.mjs (только константы) входит в rules-parts, а н�
 | styles.css | fk-base (первым из-за @import), fk-menu, fk-model-state (css) | 9680 |
 | (отложено) version.js | единый источник версии: новый код, не перенос; решение после пакета 7 | — |
 
-Как выполнено (пакет 4, коммит 74195e9). Состав изменён по чтению файлов: fk-settings-picker.js при загрузке берёт кнопки #sTheme и #sLang, которые есть только в app.html, поэтому не склеивается с общим кодом и уходит в app/ (пакет 6); fk-help.js при загрузке обращается к window.FKAPI, который есть только в редакторе, и грузится последним, поэтому уходит в editor/ (пакет 5). fk-style.css — стили оболочки (в редакторе его нет): перенесён в app/app.css, пакет 6 добавит к нему pack-actions и pack-recovery. base.js собран из fk-log, fk-menu, fk-model-state без обёрток (каждый уже самодостаточная функция); он грузится на месте fk-log, первым, в обоих документах. styles.css — fk-base, fk-menu, fk-model-state; fk-base первым из-за @import шрифта. Порядок стилей в оболочке: app/app.css, затем shared/styles.css (base после локальных стилей, как требует комментарий в fk-base.css); в редакторе порядок прежний. Оболочка получила лишние ≈10,6 КБ model-state (при загрузке он ничего не делает). Три теста (menu-dialog, menu-history, model-state-ui) меняют только путь на shared/base.js; model-state-ui загружает base.js дважды в один контекст, это безвредно. Подпись в диагностическом отчёте fk-app.js теперь «app/app.css:». Версии: fk-app.js в app.html -p4, значение fk-editor-palettes.mjs в import map -p4. Тестов 850 до и после; сайт проверен владельцем в браузере. version.js не делался: это новый код.
+Как выполнено — см. docs/refactor-log.md, раздел «пакет 4, коммит 74195e9».
 
-## editor/ (→ 8 файлов кода + CSS)
+## editor/ (→ 7 файлов кода + CSS; сделана часть 5a)
 
 | Файл | Источники | Байт |
 |---|---|---|
-| core.js | fk-core: состояние, выбор блока, загрузка каталога, слоты, API | ≈16000 |
-| view.js | fk-view + сцена, вращение, воспроизведение кадров из fk-core | ≈11300 |
-| canvas.js | fk-pixel-grid, fk-png-viewport + история правок, размер холста из fk-core | ≈14500 |
-| draw.js | fk-tools: кисть, линия, заливка, замена цвета, повороты, математика цвета | ≈8000 |
-| tools.js | fk-tools: панели, кнопки, иконки, настройки, палитра | ≈15300 |
-| cards.js | fk-grid ? | 9056 |
-| session.mjs | catalog/editor-selection, editor-resource-usage, editor-comparison, editor-comparison-controls | 21370 |
-| palettes.mjs | fk-editor-palettes | 8399 |
-| editor.css | fk-png-viewport.css, fk-editor-palettes.css | 3872 |
+| core.js | fk-core (перенос без изменений; разрезание — пакет 5b) | 24965 |
+| view.js | fk-view (перенос; вырастет, когда из ядра выйдут сцена и воспроизведение) | 5854 |
+| canvas.js | fk-pixel-grid, fk-png-viewport (история правок и размер холста из fk-core — пакет 5b) | 11715 |
+| (5b) draw.js | из fk-tools: кисть, линия, заливка, замена цвета, повороты, математика цвета | ≈8000 |
+| tools.js | fk-tools (перенос без изменений; в пакете 5b панели и кнопки останутся здесь, рисование уйдёт в draw.js) | 23414 |
+| panels.js | fk-grid, fk-help (вместо cards.js: сетка карточек и справка) | 12409 |
+| session.mjs | catalog/editor-selection, editor-resource-usage, editor-comparison, editor-comparison-controls | 21720 |
+| palettes.mjs | fk-editor-palettes | 8486 |
+| editor.css | fk-png-viewport.css, fk-editor-palettes.css | 4055 |
 
-fk-core.js сейчас 24966 байт — запас 34 (после пакета 2). Сначала перенос как есть, потом отдельным коммитом разрезание по швам (сцена и воспроизведение, история и размер, выбор и каталог) с общим объектом состояния вместо замыкания. fk-tools.js 23329 делится на draw/tools по тому же принципу. Тест view-alpha читает fk-view.js по пути — менять вручную. fk-help.js (3205, справка редактора, грузится последним, требует FKAPI) войдёт в один из файлов editor/ в пакете 5.
+fk-core.js после переноса 24965 байт — запас 35. Перенос как есть сделан (пакет 5a); дальше отдельным пакетом 5b разрезание по швам (сцена и воспроизведение, история и размер, выбор и каталог) с общим объектом состояния вместо замыкания. fk-tools.js 23329 делится на draw/tools по тому же принципу. Тест view-alpha читает fk-view.js по пути — менять вручную.
+
+Как выполнено — см. docs/refactor-log.md, раздел «пакет 5a, коммит 47d8858».
 
 ## app/ (→ 7 файлов кода + CSS)
 

@@ -1,6 +1,6 @@
 # TODO — очередь, 2026-12-02
 
-Код: main 74195e9. Статус аудита — CONTEXT. Отложенное — docs/backlog.md. Структура — docs/structure.md. Прежняя подробная очередь на [7cfed34](https://github.com/arseninp/FoundryKin-Beta/blob/7cfed3426a0b69f8451aa555bb720989241ac8c9/TODO.md) не отменена сокращением.
+Код: main 47d8858. Статус аудита — CONTEXT. Отложенное — docs/backlog.md. Структура — docs/structure.md. Прежняя подробная очередь на [7cfed34](https://github.com/arseninp/FoundryKin-Beta/blob/7cfed3426a0b69f8451aa555bb720989241ac8c9/TODO.md) не отменена сокращением.
 
 ## Сейчас
 
@@ -12,6 +12,7 @@
 - [x] Пакет 3a: preview/ (коммит a0c509b): resolver, variants, runtime, banner из 11 файлов, пути заменены в 43 файлах, workflow поправлены вручную. Тесты 850 из 850, Validate в CI зелёный.
 - [x] Пакет 3b: preview/ (коммиты f38b545 и d34cb5b): preview-controls, preview-config, preview-text → controls-core, controls-families, labels-families, labels-cards, labels-ui, review-ids; cauldron-controls и pitcher-controls слиты в controls-families. Пути заменены в 29 и 2 файлах. Тесты 850 из 850.
 - [x] Пакет 4: shared/ (коммит 74195e9): base.js, i18n.js, palettes.mjs, styles.css; fk-style.css → app/app.css. fk-help ушёл в план editor/, fk-settings-picker — в app/ (читаны файлы: при загрузке требуют элементов своего документа). Тесты 850 из 850, сайт проверен владельцем.
+- [x] Пакет 5a: editor/ (коммит 47d8858): core, view, canvas, tools, panels, session, palettes, editor.css из 17 файлов; core.js и tools.js только перенесены. Девять тестов меняют пути. Тесты 850 из 850, сайт проверен владельцем.
 - [ ] Решить: перенести тесты в tests/ отдельным пакетом (с правкой фильтра в validate.mjs) или вместе со всеми тестами в пакете 7.
 
 ## Пакеты рефакторинга, по порядку
@@ -22,7 +23,7 @@
 2. Сделано (9bdd647): catalog/, 29 файлов → 6. Осталось из этого пакета: fk-catalog-data.js → catalog/loader.js, audit.mjs → scripts/, catalog-audit.json → data/.
 3. Части 3a (a0c509b) и 3b (f38b545, d34cb5b) сделаны. Осталось в пакете: тестовый срез (review-ids, корневой preview.mjs, preview-*-data) → tests/review/ вместе с пакетом тестов; затем отдельным коммитом таблица регистрации переключателей вместо цепочек if.
 4. Сделано (74195e9): shared/ — base.js, i18n.js, palettes.mjs, styles.css; app/app.css. Единый источник версии (version.js) — отдельное решение после пакета 7.
-5. editor/ (ядро, инструменты, холст, карточки, 3D-вид, сессия, палитры редактора).
+5. Часть 5a сделана (47d8858): editor/ — перенос. Часть 5b: разрезание core.js и tools.js (общий объект состояния, переписать editor-playback и catalog-family-paths) — только по отдельному решению владельца.
 6. app/ (оболочка, паки, бэкапы, восстановление, справка). Бэкапы переносить после согласования ограничения «backup».
 7. Корень: HTML, import map, workflow, удаление tools/, перенос документов в docs/.
 8. UI-основа: роли тонов, полосы прокрутки, автовозврат после сохранения, единый красный стиль ошибок.
@@ -34,7 +35,7 @@
 - Решить, оставлять ли createModelRegistry в registry.mjs или вернуть в core.mjs.
 - Цепочка attach*Source в catalog/build.mjs → таблица регистрации.
 - Повторяющиеся const own/dictionary из разделов builder/*.mjs и catalog/*.mjs вынести в общие константы после снятия обёрток.
-- fk-core.js: 24966 байт, запас 34. Делить в пакете 5 до любой правки в нём.
+- editor/core.js: 24965 байт, запас 35. Делить в пакете 5b до любой правки в нём.
 
 ## Остаток аудита
 
