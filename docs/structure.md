@@ -81,7 +81,7 @@ shared.mjs (только константы) входит в rules-parts, а н�
 | labels-ui.mjs | CONTROLS и createPreviewText из preview-text + сборка TEXT из preview-config | 9821 |
 | review-ids.mjs | REVIEW_IDS из preview-config (временно; уйдёт в tests/review/), реэкспортирует TEXT | 3915 |
 
-Редактор берёт из preview-config только TEXT; REVIEW_IDS и три preview-*-data вместе с корневым preview.mjs (14663) — только тестовый срез для CI. Они уходят в tests/review/ (≈ 3 файла) и не считаются продуктом. REVIEW_IDS пока лежит в preview/review-ids.mjs (временно, до пакета с тестами); списки теперь экспортируются из labels-families.mjs. Таблица регистрации «семейство → поля, состояние, подписи» вместо цепочек if — отдельным коммитом после.
+Редактор берёт из preview-config только TEXT; REVIEW_IDS и три preview-*-data вместе с preview.mjs (14663) — только тестовый срез для CI. Перенесены в tests/review/ (5 файлов, пакет 7a-3, 08859fc) и не считаются продуктом. REVIEW_IDS лежит в tests/review/review-ids.mjs; списки теперь экспортируются из labels-families.mjs. Таблица регистрации «семейство → поля, состояние, подписи» вместо цепочек if — отдельным коммитом после.
 
 Как выполнено — см. docs/refactor-log.md, раздел «часть 3a, коммит a0c509b».
 
@@ -134,7 +134,9 @@ fk-core.js после переноса 24965 байт — запас 35. Пер�
 
 Как выполнено — см. docs/refactor-log.md, раздел «пакет 6, коммит e15ad04».
 
-## scripts/ и tests/ (сделаны шаги 7a-1 и 7b)
+## scripts/ и tests/ (сделаны шаги 7a-1, 7a-3 и 7b)
+
+tests/review/ (7a-3, 08859fc): preview.mjs, preview-leaf-data.mjs, preview-stone-data.mjs, preview-wood-data.mjs и review-ids.mjs — тестовый срез для CI, не продукт. Файлы в корне и в preview/ больше не лежат.
 
 scripts/ (7b, a68e11f и d00dd22): 9 скриптов один к одному, без склейки: validate.mjs, model-coverage.mjs, ci-banner.mjs, ci-preview-slice.mjs (скрипт задания preview-slice, вынесен из validate.yml), audit.mjs (из catalog/), audit-catalog-source.mjs, catalog-audit.mjs, build-catalog-candidate.mjs, prepare-catalog-inputs.mjs. data/catalog-audit.json. Склейка в catalog-build.mjs (build-catalog-candidate + prepare-catalog-inputs, ≈12300) и catalog-audit.mjs (audit + audit-catalog-source + catalog-audit, ≈12500) — шаг 7b-3, по отдельному решению: у скриптов есть main() и проверка точки входа.
 
