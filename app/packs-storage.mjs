@@ -63,7 +63,7 @@ return {createPackCommitter};
 })();
 /* ===== section: fk-pack-writer.mjs ===== */
 const {createPackWriter}=(()=>{
-/* D02 foundation; not yet connected to the shell. All writers must share the lock. */
+/* D02 foundation: loaded by app/shell.js. All writers must share the lock. */
 function failure(code,message){return Object.assign(new Error(message),{code});}
 function freeze(value){
  const pending=[value];
