@@ -1,3 +1,108 @@
+/* shared/base.js — diagnostics log, menu manager and state picker (classic script: window.FKLog, FKM, FKModelState). Map: docs/index.md */
+/* ===== section: fk-log.js ===== */
+/* FKLog: bounded in-memory diagnostics. No PNG parser, storage, network or DOM. */
+(function(){
+'use strict';
+var MAX=400,events=[],counts={info:0,warn:0,error:0},seq=0,start=Date.now();
+var fields=['stage','source','path','id','model','form','slot','status','count','duration','width','height','cached','reason'];
+function text(value,limit){
+ var s='';try{s=value==null?'':String(value)}catch(e){s='[unreadable]'}
+ s=s.replace(/data:[^\s'"<>)]*/gi,'[data omitted]')
+  .replace(/\b(?:https?|file|blob):[^\s'"<>)]*/gi,function(url){return url.split(/[?#]/)[0].replace(/(\/\/)[^/]*@/,'$1[credentials omitted]@')})
+  .replace(/([?&#][^\s=&#?]+)=([^\s&#]*)/g,'$1=[omitted]')
+  .replace(/\b(authorization|bearer|token|password|secret|api[_-]?key)(?:\s*[:=]\s*|\s+)[^\s,;]+/gi,'$1 [omitted]')
+  .replace(/[A-Za-z0-9+/_=-]{120,}/g,'[long value omitted]')
+  .replace(/[\u0000-\u001f\u007f]/g,' ');
+ return s.length>limit?s.slice(0,limit)+'…':s;
+}
+function metadata(data){
+ if(!data||typeof data!=='object')return '';
+ var out={};
+ fields.forEach(function(key){
+  try{var value=data[key];if(typeof value==='string')out[key]=text(value,160);else if(typeof value==='number'&&Number.isFinite(value))out[key]=Math.round(value*100)/100;else if(typeof value==='boolean')out[key]=value}catch(e){}
+ });
+ return text(JSON.stringify(out),600);
+}
+function add(level,area,message,data){
+ if(!Object.prototype.hasOwnProperty.call(counts,level))level='info';
+ counts[level]=Math.min(Number.MAX_SAFE_INTEGER,counts[level]+1);
+ events.push({n:++seq,t:Math.max(0,Date.now()-start),level:level,area:text(area,24),message:text(message,240),data:metadata(data)});
+ if(events.length>MAX)events.shift();
+}
+function fail(area,error,data){
+ var message='Unknown error',stack='';
+ try{message=error&&error.message!==undefined?error.message:error;stack=error&&error.stack?String(error.stack).split('\n').slice(1,4).join(' | '):''}catch(e){}
+ add('error',area,text(message,180)+(stack?' | '+text(stack,180):''),data);
+}
+function timer(area,message){
+ var begin=Date.now();return function(data){
+  var details={};fields.forEach(function(key){try{if(data&&data[key]!==undefined)details[key]=data[key]}catch(e){}});
+  details.duration=Math.max(0,Date.now()-begin);add('info',area,message,details);
+ };
+}
+function dump(limit){
+ limit=Number.isFinite(limit)?Math.max(0,Math.min(80,Math.floor(limit))):60;
+ var shown=limit?events.slice(-limit):[],lines=['events: '+seq+' (errors '+counts.error+', warnings '+counts.warn+'), retained '+events.length+', showing last '+shown.length];
+ shown.forEach(function(e){lines.push('#'+e.n+' +'+(e.t/1000).toFixed(1)+'s '+e.level.toUpperCase()+' '+e.area+': '+e.message+(e.data&&e.data!=='{}'?' | '+e.data:''))});
+ return lines.join('\n');
+}
+window.FKLog={add:add,info:function(area,message,data){add('info',area,message,data)},warn:function(area,message,data){add('warn',area,message,data)},error:fail,timer:timer,dump:dump,text:text,
+ counts:function(){return {info:counts.info,warn:counts.warn,error:counts.error}},
+ clear:function(){events.length=0;counts={info:0,warn:0,error:0};seq=0;start=Date.now()}
+};
+})();
+/* ===== section: fk-menu.js ===== */
+/* One shared menu manager per document; no drawing tools or catalog dependencies. */
+(function(root){
+'use strict';
+var FKM={cur:null,pushed:0,skip:false,opener:null,sheet:null};
+FKM.mark=function(m,on){(m.triggers||[]).forEach(function(t){t.classList.toggle('fkTrigOn',on)});root.document.body.classList.toggle('fkMenuOpen',on)};
+/* Dialog semantics for the visible sheet; roles and labels set by a menu itself are kept. */
+function enter(m){
+  var d=root.document,s=d.querySelector?d.querySelector('.fkBack.on .fkSheet'):null;
+  FKM.sheet=s;if(!s)return;
+  if(!s.getAttribute('role'))s.setAttribute('role','dialog');
+  if(!s.getAttribute('aria-modal'))s.setAttribute('aria-modal','true');
+  if(!s.getAttribute('aria-label')&&!s.getAttribute('aria-labelledby')){
+    var t=s.querySelector&&s.querySelector('.fkTitle'),a=m.triggers&&m.triggers[0],n=(t&&t.textContent)||(a&&a.getAttribute('aria-label'))||'';
+    if(n)s.setAttribute('aria-label',n);
+  }
+  if(!s.contains||!s.contains(d.activeElement)){s.tabIndex=-1;s.style.outline='none';try{s.focus()}catch(e){}}
+}
+function leave(){
+  var o=FKM.opener;FKM.opener=null;FKM.sheet=null;
+  if(o&&o.isConnected&&o.focus)try{o.focus()}catch(e){}
+}
+FKM.open=function(m){
+  if(FKM.cur===m)return;
+  if(!FKM.opener)FKM.opener=root.document.activeElement||null;
+  if(FKM.cur){FKM.cur.hide();FKM.mark(FKM.cur,false)}
+  m.show();FKM.cur=m;FKM.mark(m,true);enter(m);
+  if(!FKM.pushed){try{root.history.pushState({fk:1},'');FKM.pushed=1}catch(e){}}
+};
+FKM.close=function(){
+  var m=FKM.cur;if(!m)return;
+  FKM.cur=null;m.hide();FKM.mark(m,false);leave();
+  if(FKM.pushed){FKM.pushed=0;FKM.skip=true;try{root.history.back()}catch(e){FKM.skip=false}}
+};
+FKM.toggle=function(m){if(FKM.cur===m)FKM.close();else FKM.open(m)};
+root.addEventListener('popstate',function(){
+  if(FKM.skip){FKM.skip=false;return}
+  var m=FKM.cur;if(m){FKM.cur=null;FKM.pushed=0;m.hide();FKM.mark(m,false);leave()}
+});
+root.addEventListener('keydown',function(e){
+  var m=FKM.cur,s=FKM.sheet;if(!m||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();FKM.close();return}
+  if(e.key!=='Tab'||!s||!s.querySelectorAll)return;
+  var f=[].filter.call(s.querySelectorAll('button,input,select,textarea,a[href]'),function(x){return !x.disabled&&x.offsetParent!==null});
+  if(!f.length){e.preventDefault();return}
+  var a=root.document.activeElement,first=f[0],last=f[f.length-1],inside=s.contains&&s.contains(a);
+  if(e.shiftKey&&(a===first||a===s||!inside)){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&(a===last||!inside)){e.preventDefault();first.focus()}
+});
+root.FKM=FKM;
+})(window);
+/* ===== section: fk-model-state.js ===== */
 /* Shared themed state picker. Schemas are caller-owned; preview values never modify PNGs or pack storage. */
 (function(root){
 'use strict';

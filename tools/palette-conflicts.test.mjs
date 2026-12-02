@@ -1,7 +1,7 @@
 /* Palette store and settings UI: conflicts between windows must be explicit and never silent. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPaletteStore,mountPaletteSettings,PALETTE_KEY} from '../fk-palettes.mjs';
+import {createPaletteStore,mountPaletteSettings,PALETTE_KEY} from '../shared/palettes.mjs';
 const memory=()=>{const items=new Map();return {getItem:key=>items.has(key)?items.get(key):null,setItem:(key,value)=>{items.set(key,value);}};};
 class Node {
  constructor(tag,doc){this.tag=tag;this.ownerDocument=doc;this.children=[];this.parent=null;this.dataset={};this.attrs={};this.value='';this.id='';this.className='';this.type='';this.text='';this.selection=[0,0];this.handlers={};}

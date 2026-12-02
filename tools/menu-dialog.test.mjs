@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
-const manager=await readFile(new URL('../fk-menu.js',import.meta.url),'utf8');
+const manager=await readFile(new URL('../shared/base.js',import.meta.url),'utf8');
 class El{
  constructor(name,doc){this.name=name;this.doc=doc;this.attrs={};this.kids=[];this.parent=null;this.style={};this.disabled=false;this.offsetParent={};this.text='';this.connected=true;}
  add(child){child.parent=this;this.kids.push(child);return child;}

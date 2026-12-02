@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../fk-menu.js',import.meta.url),'utf8');
+const source=readFileSync(new URL('../shared/base.js',import.meta.url),'utf8');
 function browser() {
  const listeners={},queue=[],entries=[{state:null}];let index=0,left=false;
  const body={classList:{toggle(){}}};

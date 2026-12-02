@@ -247,7 +247,7 @@ function report(){
   L.push('fk-app.js: '+APP_V);
   var cv='?';
   try{var lk=document.querySelector('link[rel=stylesheet]'),cm=/[?&]v=([\d.]+)/.exec(String(lk&&lk.href||''));if(cm)cv=cm[1]}catch(e){}
-  L.push('fk-style.css: '+cv);
+  L.push('app/app.css: '+cv);
   L.push('language: '+FK.lang()+' (setting: '+FK.setting()+')');
   L.push('logs: memory only; no automatic upload; header rejection is not full PNG validation');
   if(hasFke())try{
