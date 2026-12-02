@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPlantModels} from '../models/plants.mjs';
+import {createPlantModels} from '../builder/plants.mjs';
 import {modelPartBindings} from '../catalog/rules/parts.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(prefix='double_plant_') {

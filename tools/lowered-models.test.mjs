@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSpecialModels} from '../models/specials.mjs';
+import {createSpecialModels} from '../builder/machines.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const FACES=['up','down','north','south','east','west'];
 function setup(id,state={},slot) {

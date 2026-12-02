@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {attachDependencies, declaredDependencies} from '../catalog/rules/dependencies.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createAzaleaModels} from '../models/azalea.mjs';
-import {createPottedAzaleaModels} from '../models/potted-azalea.mjs';
+import {createAzaleaModels} from '../builder/wild.mjs';
+import {createPottedAzaleaModels} from '../builder/wild.mjs';
 import {createThreeMock} from './three-mock.mjs';
 const ids=['azalea','flowering_azalea'],POT='textures/blocks/flower_pot',SOIL='textures/blocks/dirt',P='textures/blocks/';
 function setup(){

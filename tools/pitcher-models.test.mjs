@@ -4,7 +4,7 @@ import {normalizeBlock} from '../catalog/resources.mjs';
 import {attachDependencies,declaredDependencies} from '../catalog/rules/dependencies.mjs';
 import {compileStateGroups,powerRules} from '../catalog/states.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createPitcherModels} from '../models/pitcher.mjs';
+import {createPitcherModels} from '../builder/plants.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup() {
  const P='textures/blocks/',atlas={top:{textures:P+'pitcher_crop_top'},bottom:{textures:P+'pitcher_crop_bottom'},side:{textures:P+'pitcher_crop_side'},lower:{textures:[1,2,3,4].map(n=>P+'pitcher_crop_bottom_stage_'+n)},upper:{textures:[3,4].map(n=>P+'pitcher_crop_top_stage_'+n)},grown_lower:{textures:P+'pitcher_crop_bottom_stage_4'},grown_upper:{textures:P+'pitcher_crop_top_stage_4'}};

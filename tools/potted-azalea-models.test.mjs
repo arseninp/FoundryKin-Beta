@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPottedAzaleaModels} from '../models/potted-azalea.mjs';
+import {createPottedAzaleaModels} from '../builder/wild.mjs';
 function three(){
  class Group{constructor(){this.children=[];this.rotation={set:(...v)=>{this.angles=v;}};this.position={set:(...v)=>{this.xyz=v;}};}add(m){this.children.push(m);}}
  class PlaneGeometry{constructor(w,h){this.size=[w,h];const rows=[[0,1],[1,1],[0,0],[1,0]];this.attributes={uv:{count:4,getX:i=>rows[i][0],getY:i=>rows[i][1],setXY(i,u,v){rows[i]=[u,v];},rows}};}dispose(){this.disposed=true;}}

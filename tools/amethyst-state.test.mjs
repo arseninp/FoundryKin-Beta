@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {powerRules,compileStateGroups} from '../catalog/states.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createAmethystModels} from '../models/amethyst.mjs';
+import {createAmethystModels} from '../builder/creatures.mjs';
 const stages={small:'small_amethyst_bud',medium:'medium_amethyst_bud',large:'large_amethyst_bud',cluster:'amethyst_cluster'};
 function setup(){
  const records=Object.fromEntries(Object.values(stages).map(id=>{const path='textures/blocks/'+id;return [id,{id,model:'amethyst',paths:[path],icons:[],faces:Object.fromEntries(['up','down','north','south','east','west'].map(face=>[face,[path]]))}];}));

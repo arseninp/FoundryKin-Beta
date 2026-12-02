@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {compileFamilies,materialFamilyRules} from '../catalog/rules/material-families.mjs';
 import {compileCatalog} from '../catalog/compile.mjs';
-import {compileModelCatalog} from '../models/library.mjs';
+import {compileModelCatalog} from '../builder/registry.mjs';
 import {createCatalogAccess} from '../catalog/access.mjs';
 import {compiledSearchIds,compiledFamilyPaths,compiledReopen} from '../catalog/editor-selection.mjs';
 import {createThreeMock} from './three-mock.mjs';

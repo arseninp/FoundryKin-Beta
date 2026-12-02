@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createFlowerbedModels} from '../models/flowerbeds.mjs';
+import {createFlowerbedModels} from '../builder/plants.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(id) {
  const flower='textures/blocks/'+id,stem=flower+'_stem',icon='textures/items/'+id;

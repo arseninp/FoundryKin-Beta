@@ -7,7 +7,7 @@ on:
       - '.github/workflows/catalog-candidate.yml'
       - 'tools/**'
       - 'catalog/**'
-      - 'models/**'
+      - 'builder/**'
       - 'preview-controls.mjs'
 permissions:
   contents: write
@@ -120,7 +120,7 @@ jobs:
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import {readCandidate} from './tools/model-coverage.mjs';
-          import {compileModelCatalog} from './models/library.mjs';
+          import {compileModelCatalog} from './builder/registry.mjs';
           import {createThreeMock} from './tools/three-mock.mjs';
           const input = readCandidate('data/catalog-candidate');
           const {catalog} = compileModelCatalog(input, createThreeMock());

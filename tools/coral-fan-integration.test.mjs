@@ -5,7 +5,7 @@ import {normalizeBlock} from '../catalog/resources.mjs';
 import {compileAliases} from '../catalog/identity.mjs';
 import {duplicateRules} from '../catalog/rules/duplicates.mjs';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
-import {createPlanarModels} from '../models/planar.mjs';
+import {createPlanarModels} from '../builder/core.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const read=name=>JSON.parse(readFileSync(new URL('../data/catalog-candidate/'+name,import.meta.url),'utf8'));
 const merge=names=>Object.assign({},...names.map(read));

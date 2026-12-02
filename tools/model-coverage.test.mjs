@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {createModelCoverageReport, readCandidate, main} from './model-coverage.mjs';
-import {compileModelCatalog, inspectModelCoverage} from '../models/library.mjs';
+import {compileModelCatalog, inspectModelCoverage} from '../builder/registry.mjs';
 import {inspectCoverage} from './model-coverage.mjs';
 const PIN='46ba6ea985fb5a92d79a9419198f10dda14c199d';
 function fixture() {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {attachDependencies, declaredDependencies} from '../catalog/rules/dependencies.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createRedstoneModels} from '../models/redstone.mjs';
+import {createRedstoneModels} from '../builder/machines.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';
 const P = 'textures/blocks/', ROLES = {head: 'head', inner: 'inner', bottom: 'bottom', side: 'side', head_back: 'back'};
 const DEVICE = {floor: 'floor', top_off: 'off', top_on: 'on', top_subtract: 'sub', torch_on: 'tOn', torch_off: 'tOff'};

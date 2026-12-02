@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPlantModels} from '../models/plants.mjs';
+import {createPlantModels} from '../builder/plants.mjs';
 import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {declaredDependencies,attachDependencies} from '../catalog/rules/dependencies.mjs';

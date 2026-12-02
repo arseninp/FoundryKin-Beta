@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {modelPartBindings} from '../catalog/rules/parts.mjs';
-import {createPlanarModels} from '../models/planar.mjs';
+import {createPlanarModels} from '../builder/core.mjs';
 import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const P='textures/blocks/';

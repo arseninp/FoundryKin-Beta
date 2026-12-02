@@ -1,5 +1,5 @@
 /* Read-only compiled preview. */
-import {compileModelCatalog} from './models/library.mjs';
+import {compileModelCatalog} from './builder/registry.mjs';
 import {createPreviewControls} from './preview-controls.mjs';
 import {REVIEW_IDS as BASE_REVIEW_IDS,TEXT as BASE_TEXT} from './preview-config.mjs';
 import {STONE_REVIEW_BLOCKS} from './preview-stone-data.mjs';

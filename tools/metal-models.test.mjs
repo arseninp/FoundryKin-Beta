@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createMetalModels} from '../models/metals.mjs';
+import {createMetalModels} from '../builder/workshop.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(model,roles,state) {
  const Three=createThreeMock(),descriptor=createMetalModels(Three).find(m=>m.id===model),E={bindings:roles,faceMap:roles,state,mats:Object.fromEntries(Object.values(roles).map(path=>[path,{path}])),hiddenMat:{},group:new Three.Group()};

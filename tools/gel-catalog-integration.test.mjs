@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
 import {normalizeBlock} from '../catalog/resources.mjs';
-import {createGelModels} from '../models/gels.mjs';
+import {createGelModels} from '../builder/wild.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 import {REVIEW_IDS,TEXT} from '../preview-config.mjs';
 import {createPreviewControls} from '../preview-controls.mjs';

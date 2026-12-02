@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAmethystModels} from '../models/amethyst.mjs';
+import {createAmethystModels} from '../builder/creatures.mjs';
 const ids=['small_amethyst_bud','medium_amethyst_bud','large_amethyst_bud','amethyst_cluster'];
 function three(){return {DoubleSide:2,PlaneGeometry:class{constructor(w,h){this.size=[w,h];this.uv=[[0,1],[1,1],[0,0],[1,0]];}},Mesh:class{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set:(...v)=>{this.xyz=v;}};this.rotation={set:(...v)=>{this.angles=v;}};}}};}
 function setup(id,slot=id){const paths=ids.map(id=>'textures/blocks/'+id),faceMap={up:'textures/blocks/'+id},environment={cur:id,slot:'textures/blocks/'+slot,faceMap,mats:Object.fromEntries(paths.map(path=>[path,{path}])),hiddenMat:{},group:{children:[],add(mesh){this.children.push(mesh);}}};return {environment,build:()=>createAmethystModels(three())[0].build(environment)};}

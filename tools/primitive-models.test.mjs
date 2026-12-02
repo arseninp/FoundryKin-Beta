@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPrimitiveModels} from '../models/primitives.mjs';
+import {createPrimitiveModels} from '../builder/core.mjs';
 import {powerRules,compileStateGroups} from '../catalog/states.mjs';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';

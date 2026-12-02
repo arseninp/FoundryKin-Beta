@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStemModels} from '../models/stems.mjs';
+import {createStemModels} from '../builder/plants.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const TURN={west:0,north:-Math.PI/2,east:Math.PI,south:Math.PI/2};
 function setup(state={},slot='free') {

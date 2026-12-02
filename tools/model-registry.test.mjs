@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createModelRegistry} from '../models/registry.mjs';
+import {createModelRegistry} from '../builder/registry.mjs';
 const entry = (id, extra = {}) => ({id, build: env => env, ...extra});
 test('keys require actual strings, without coercion or inherited ids', () => {
   for (const id of [undefined, null, false, 12, {}, [], new String('cube'), {toString() {return 'cube';}}, Symbol('cube'), '', '../cube']) {

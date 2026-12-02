@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGelModels} from '../models/gels.mjs';
-import {createModelRegistry} from '../models/registry.mjs';
+import {createGelModels} from '../builder/wild.mjs';
+import {createModelRegistry} from '../builder/registry.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(id,slot) {
  const Three=createThreeMock(),f=id==='slime'?{up:'textures/blocks/slime'}:{up:'textures/blocks/honey_top',down:'textures/blocks/honey_bottom',north:'textures/blocks/honey_side'};

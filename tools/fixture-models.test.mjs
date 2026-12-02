@@ -2,7 +2,7 @@ import {createPreviewResolver} from '../catalog/preview.mjs';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFixtureModels} from '../models/fixtures.mjs';
+import {createFixtureModels} from '../builder/workshop.mjs';
 function attr(rows){return {count:rows.length,getX:i=>rows[i][0],getY:i=>rows[i][1],getZ:i=>rows[i][2],setXY(i,x,y){rows[i]=[x,y];},rows};}
 function three(){
  class Group {constructor(){this.children=[];this.rotation={};this.position={set:(...v)=>{this.xyz=v;}};}add(m){this.children.push(m);}}

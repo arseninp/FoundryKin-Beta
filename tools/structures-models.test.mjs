@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStructureModels} from '../models/structures.mjs';
+import {createStructureModels} from '../builder/workshop.mjs';
 import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const P='textures/blocks/';

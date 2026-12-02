@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createTrackModels} from '../models/tracks.mjs';
+import {createTrackModels} from '../builder/machines.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const IDS=['rail','golden_rail','detector_rail','activator_rail'];
 function setup() {

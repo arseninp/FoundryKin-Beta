@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
-import {createFittingModels} from '../models/fittings.mjs';
-import {createPlantModels} from '../models/plants.mjs';
+import {createFittingModels} from '../builder/workshop.mjs';
+import {createPlantModels} from '../builder/plants.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';
 function setup(factory, id, roles) {
  const Three = createThreeMock(), model = factory(Three).find(m => m.id === id);

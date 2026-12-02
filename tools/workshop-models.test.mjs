@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createWorkshopModels} from '../models/workshop.mjs';
+import {createWorkshopModels} from '../builder/workshop.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(id) {
  const atlas={inside:{textures:'textures/blocks/hopper_inside'},outside:{textures:'textures/blocks/hopper_outside'},top:{textures:'textures/blocks/hopper_top'},leg:{textures:'textures/blocks/log_big_oak'},pivot:{textures:'textures/blocks/grindstone_pivot'},round:{textures:'textures/blocks/grindstone_round'},side:{textures:'textures/blocks/grindstone_side'},frame:{textures:'textures/blocks/itemframe_background'},glow:{textures:'textures/blocks/glow_item_frame'}};

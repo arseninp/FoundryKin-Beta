@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFireModels} from '../models/fire.mjs';
-import {createModelMaterials} from '../models/materials.mjs';
-import {createSpecialModels} from '../models/specials.mjs';
+import {createFireModels} from '../builder/wild.mjs';
+import {createModelMaterials} from '../builder/core.mjs';
+import {createSpecialModels} from '../builder/machines.mjs';
 import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(id='fire',state={},slot) {

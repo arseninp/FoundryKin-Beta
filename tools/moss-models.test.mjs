@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createMossModels, paleMossState} from '../models/moss.mjs';
+import {createMossModels, paleMossState} from '../builder/wild.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';
 const DIRS = ['north', 'south', 'east', 'west'], LEVELS = ['none', 'short', 'tall'];
 const ROLES = {up: 'top', down: 'top', north: 'top', south: 'top', east: 'top', west: 'top', side_base: 'base', side_tip: 'tip'};

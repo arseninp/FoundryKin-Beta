@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createModelLibrary, inspectModelCoverage, bindCatalogModels} from '../models/library.mjs';
+import {createModelLibrary, inspectModelCoverage, bindCatalogModels} from '../builder/registry.mjs';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
-import {createShulkerBoxModels} from '../models/shulker-boxes.mjs';
+import {createShulkerBoxModels} from '../builder/furniture.mjs';
 import {attachShulkerSource} from '../catalog/rules/shulker-sources.mjs';
 function three() {
  return {DoubleSide:2, BoxGeometry:class {constructor(){this.attributes={position:{count:0},normal:{},uv:{}};}},PlaneGeometry:class{},Mesh:class {constructor(){this.position={set:(x,y,z)=>Object.assign(this.position,{x,y,z})};this.rotation={};}}};
@@ -156,7 +156,7 @@ test('pinned bell preview preserves five legacy parts and independent PNG select
 test('pinned fire and campfire previews preserve independent PNG and model state',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('./model-coverage.mjs');
  const {compileReview,previewControlSpec,previewControlSelection,previewTextureField}=await import('../preview.mjs');
- const {TEXT}=await import('../preview-config.mjs'),{createPreviewResolver}=await import('../catalog/preview.mjs'),{createModelMaterials}=await import('../models/materials.mjs');
+ const {TEXT}=await import('../preview-config.mjs'),{createPreviewResolver}=await import('../catalog/preview.mjs'),{createModelMaterials}=await import('../builder/core.mjs');
  const input=readCandidate(fileURLToPath(new URL('../data/catalog-candidate/',import.meta.url))),inputBefore=JSON.stringify(input),Three=createThreeMock();
  Three.MeshBasicMaterial=class {constructor(options){Object.assign(this,options);this.isMeshBasicMaterial=true;}dispose(){}};
  Three.MeshLambertMaterial=class {constructor(options){Object.assign(this,options);this.isMeshLambertMaterial=true;}dispose(){}};

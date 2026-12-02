@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWorkshopModels} from '../models/workshop.mjs';
+import {createWorkshopModels} from '../builder/workshop.mjs';
 import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
 import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
 import {compileStateGroups,powerRules} from '../catalog/states.mjs';

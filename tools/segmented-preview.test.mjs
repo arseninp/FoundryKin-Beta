@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createStrandModels} from '../models/strands.mjs';
+import {createStrandModels} from '../builder/wild.mjs';
 function setup(id){
  const Three={DoubleSide:2,PlaneGeometry:class{constructor(w,h){this.size=[w,h];}},Mesh:class{constructor(geometry,material){this.geometry=geometry;this.material=material;this.rotation={};this.position={set:(...v)=>{this.xyz=v;}};}}};
  const paths=(id==='pale_hanging_moss'?['pale_hanging_moss_middle','pale_hanging_moss_tip']:['down','up'].flatMap(d=>['base','middle','frustum','tip','tip_merge'].map(p=>'sulfur_spike_'+d+'_'+p))).map(n=>'textures/blocks/'+n);

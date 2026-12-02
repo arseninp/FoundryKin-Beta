@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildPiglinHead} from '../models/piglin-head.mjs';
+import {buildPiglinHead} from '../builder/creatures.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const sheet='textures/entity/piglin/piglin';
 function build(rotation=0){

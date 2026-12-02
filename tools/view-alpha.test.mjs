@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {createModelTextures} from '../models/textures.mjs';
-import {createModelMaterials} from '../models/materials.mjs';
+import {createModelTextures} from '../builder/core.mjs';
+import {createModelMaterials} from '../builder/core.mjs';
 import {withPreparedPreview} from '../catalog/prepared-preview.mjs';
 const source=readFileSync(new URL('../fk-view.js',import.meta.url),'utf8');
 function canvas(alphas,width=alphas.length){

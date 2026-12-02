@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBambooModels} from '../models/bamboo.mjs';
+import {createBambooModels} from '../builder/plants.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';
 const ROLES = {north: 'stem', south: 'small', east: 'one', up: 'big', west: 'stem', down: 'shoot'};
 function setup(id, roles = ROLES) {

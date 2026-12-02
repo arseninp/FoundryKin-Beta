@@ -1,7 +1,7 @@
 /* Segmented contracts use the production library, resources and resolver. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createModelLibrary} from '../models/library.mjs';
+import {createModelLibrary} from '../builder/registry.mjs';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';

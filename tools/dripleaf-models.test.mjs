@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDripleafModels} from '../models/dripleaf.mjs';
+import {createDripleafModels} from '../builder/wild.mjs';
 import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup(id,slot) {

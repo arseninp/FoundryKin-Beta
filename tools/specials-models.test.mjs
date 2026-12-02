@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
-import {createSpecialModels} from '../models/specials.mjs';
+import {createSpecialModels} from '../builder/machines.mjs';
 import {createThreeMock, meshesOf} from './three-mock.mjs';
 const SIX = {up: 'u', down: 'd', north: 'n', south: 's', east: 'e', west: 'w'};
 function setup(id, roles) {

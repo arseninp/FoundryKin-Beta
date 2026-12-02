@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStructureModels} from '../models/structures.mjs';
+import {createStructureModels} from '../builder/workshop.mjs';
 import {utilityBindings} from '../catalog/rules/utility-parts.mjs';
-import {composeShape} from '../models/shapes.mjs';
+import {composeShape} from '../builder/core.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const IDS=['mob_spawner','trial_spawner','vault'],FACES=['up','down','north','south','east','west'];
 function setup(id) {

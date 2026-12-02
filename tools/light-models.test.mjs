@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createLightModels} from '../models/lights.mjs';
-import {createModelMaterials} from '../models/materials.mjs';
+import {createLightModels} from '../builder/machines.mjs';
+import {createModelMaterials} from '../builder/core.mjs';
 function setup(id,state,slot='fire'){
  const Three={DoubleSide:2,PlaneGeometry:class{constructor(w,h){this.w=w;this.h=h;this.coords=[];const xy=[[0,1],[1,1],[0,0],[1,0]];this.attributes={uv:{count:4,getX:i=>xy[i][0],getY:i=>xy[i][1],setXY:(i,u,v)=>{this.coords[i]=[u,v];}}};}},Mesh:class{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set:(x,y,z)=>{this.xyz=[x,y,z];}};this.rotation={set:(x,y,z)=>{this.angles=[x,y,z];}};}}};
  const env={faceMap:{up:'fire',down:'log',north:'lit'},mats:{fire:{id:'fire'},log:{id:'log'},lit:{id:'lit'}},hiddenMat:{},state,slot,group:{children:[],add(m){this.children.push(m);}}};

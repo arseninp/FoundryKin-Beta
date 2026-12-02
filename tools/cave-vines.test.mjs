@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {modelPartBindings} from '../catalog/rules/parts.mjs';
 import {SPECIAL_MODELS} from '../catalog/rules/models.mjs';
-import {createGrowthModels} from '../models/growth.mjs';
-import {createCaveVineModels} from '../models/cave-vines.mjs';
+import {createGrowthModels} from '../builder/plants.mjs';
+import {createCaveVineModels} from '../builder/wild.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const P='textures/blocks/';
 // Selected definitions and sequences from blocks-000 and terrain-000 at PIN 46ba6ea.

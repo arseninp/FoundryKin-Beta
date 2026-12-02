@@ -1,6 +1,6 @@
 /* Explicit instance lifecycle for resolved previews. Texture loading remains caller-owned. */
-import {createModelMaterials} from '../models/materials.mjs';
-import {createModelTextures} from '../models/textures.mjs';
+import {createModelMaterials} from '../builder/core.mjs';
+import {createModelTextures} from '../builder/core.mjs';
 import {prepareBannerPlan,composeBannerCanvases} from './banner-preview.mjs';
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 function materialRequest(catalog,registry,plan) {

@@ -1,7 +1,7 @@
 /* Independent geometry contract for explicit preview states. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStrandModels} from '../models/strands.mjs';
+import {createStrandModels} from '../builder/wild.mjs';
 function setup(id,state,slot) {
  const Three={DoubleSide:2,PlaneGeometry:class{constructor(w,h){this.width=w;this.height=h;}},Mesh:class{constructor(geometry,material){this.geometry=geometry;this.material=material;this.rotation={};this.position={set:(...v)=>{this.xyz=v;}};}}};
  const keys=id==='pale_hanging_moss'?['middle','tip']:['down','up'].flatMap(d=>['base','middle','frustum','tip','tip_merge'].map(p=>d+'_'+p));

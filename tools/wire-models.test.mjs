@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeBlock} from '../catalog/resources.mjs';
 import {createPreviewResolver} from '../catalog/preview.mjs';
-import {createWireModels} from '../models/wires.mjs';
-import {createPlanarModels} from '../models/planar.mjs';
+import {createWireModels} from '../builder/machines.mjs';
+import {createPlanarModels} from '../builder/core.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 function setup() {
  const cross='textures/blocks/redstone_dust_cross',line='textures/blocks/redstone_dust_line',icon='textures/items/redstone_dust';

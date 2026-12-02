@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planModelAssignments} from '../catalog/model-policy.mjs';
 import {normalizeBlock} from '../catalog/resources.mjs';
-import {createPlanarModels} from '../models/planar.mjs';
+import {createPlanarModels} from '../builder/core.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
 const CORALS=['tube','brain','bubble','fire','horn'];
 const IDS=['fern','short_grass','reeds','nether_sprouts','hanging_roots','web','crimson_roots','warped_roots',...CORALS.flatMap(c=>[c+'_coral','dead_'+c+'_coral'])];

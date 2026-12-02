@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPlanarModels} from '../models/planar.mjs';
+import {createPlanarModels} from '../builder/core.mjs';
 function setup(id,overrides={}) {
  const Three={DoubleSide:2,PlaneGeometry:class{constructor(w,h){this.size=[w,h];}},Mesh:class{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set:(...v)=>{this.xyz=v;}};this.rotation={set:(...v)=>{this.angles=v;}};}}};
  const env={slot:'icon',faceMap:{up:'top',south:'side'},mats:{icon:{id:'icon'},top:{id:'top'},side:{id:'side'},variant:{id:'variant'}},hiddenMat:{},group:{children:[],add(mesh){this.children.push(mesh);}},...overrides};
