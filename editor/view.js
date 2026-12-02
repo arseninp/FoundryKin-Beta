@@ -1,3 +1,4 @@
+/* editor/view.js — one compiled-model renderer and view policy. Map: docs/index.md */
 /* One compiled-model renderer and view policy for the editor and Find. */
 var FKView=(function(){
 'use strict';

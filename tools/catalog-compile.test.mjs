@@ -5,7 +5,7 @@ import {normalizeBlock} from '../catalog/lookup.mjs';
 import {BANNER_PATTERNS,attachBannerSource} from '../catalog/rules-sources.mjs';
 import {createCatalogAccess} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../preview/resolver.mjs';
-import {compiledSelection,compiledSearchIds,compiledReopen} from '../catalog/editor-selection.mjs';
+import {compiledSelection,compiledSearchIds,compiledReopen} from '../editor/session.mjs';
 function fixture() {
   const stone = 'textures/blocks/stone', icon = 'textures/items/stone', shield = 'textures/entity/shield';
   return {blocks: {stone: {textures: 'stone'}, waxed_stone: {textures: 'stone'}, stone_slab: {textures: 'stone'}}, terrain: {stone: {textures: stone}}, existing: {[stone]: 1, [icon]: 1, [shield]: 1}, models: {stone: {model: 'cube'}, waxed_stone: {model: 'cube'}, stone_slab: {model: 'slab'}}, items: {stone_icon: {textures: icon}, shield: {textures: {path: shield}}}, icons: {stone: ['stone_icon'], waxed_stone: ['stone_icon']}, aliases: {waxed_stone: {target: 'stone', reason: 'shared editor resources'}}, families: {stone: {slab: 'stone_slab'}}};

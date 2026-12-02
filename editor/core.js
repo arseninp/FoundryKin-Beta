@@ -1,3 +1,4 @@
+/* editor/core.js — compiled editor state, selection, playback and pack API. Map: docs/index.md */
 /* Compiled editor state; no legacy fallback. */
 (function(){
 var FK=window.FK,V=window.FKView;
@@ -139,7 +140,7 @@ function previewStateOption(field,option){
    if(cv[path])return Promise.resolve(cv[path]);
    return readCompiled(path).then(function(image){var canvas=makeCanvas();selection.drawFrame(canvas,image,0,path);return canvas});
   }
-  const [base,pattern,tools]=await Promise.all([sourceCanvas(source.base),sourceCanvas(path),import('./preview/banner.mjs')]);
+  const [base,pattern,tools]=await Promise.all([sourceCanvas(source.base),sourceCanvas(path),import('../preview/banner.mjs')]);
   if(!valid())return null;
   const rendered=tools.composeBannerCanvases({base:source.base,color:'white',layers:[{path,color:'black'}]},{[source.base]:base,[path]:pattern},makeCanvas)[source.base];
   const thumbnail=makeCanvas();thumbnail.width=20;thumbnail.height=40;
@@ -213,7 +214,7 @@ function setPack(map){
 async function loadCatalog(){
  const begin=Date.now();diagnostic('info','catalog','Catalog loading',{stage:'imports'});
  try{
-  const [selected,runtime,controls,labels,images,resources,icons,compare,buttons,vanilla]=await Promise.all([import('./catalog/editor-selection.mjs'),FKCatalogData.loadCompiled(THREE),import('./preview/controls-core.mjs'),import('./preview/labels-ui.mjs'),import('./preview/runtime.mjs'),import('./catalog/editor-resource-usage.mjs'),import('./catalog/rules-identity.mjs'),import('./catalog/editor-comparison.mjs?v=0.9.14'),import('./catalog/editor-comparison-controls.mjs?v=0.9.14'),import('./preview/runtime.mjs?v=0.9.26')]);
+  const [selected,runtime,controls,labels,images,resources,icons,compare,buttons,vanilla]=await Promise.all([import('./session.mjs'),FKCatalogData.loadCompiled(THREE),import('../preview/controls-core.mjs'),import('../preview/labels-ui.mjs'),import('../preview/runtime.mjs'),import('./session.mjs'),import('../catalog/rules-identity.mjs'),import('./session.mjs'),import('./session.mjs'),import('../preview/runtime.mjs?v=0.9.26')]);
   comparison=compare.createComparison(makeCanvas);
   compareControls=buttons.createComparisonControls(stage,framePlay,comparison,function(){
    if(API.busy||!choice)return;

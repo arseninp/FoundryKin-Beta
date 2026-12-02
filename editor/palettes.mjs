@@ -1,4 +1,5 @@
-import {createPaletteStore,paintPaletteSample,PALETTE_KEY} from './shared/palettes.mjs?v=0.9.20';
+/* editor/palettes.mjs — personal palettes in the editor. Map: docs/index.md */
+import {createPaletteStore,paintPaletteSample,PALETTE_KEY} from '../shared/palettes.mjs?v=0.9.20';
 export function createEditorPalettes(o){
  const doc=o.button.ownerDocument,manager=window.FKM,store=createPaletteStore(),L=(en,ru)=>window.FK.lang()==='ru'?ru:en;
  let state={schema:1,active:null,palettes:[]},timer=null,fired=false,target=null,x=0,y=0,held=null,mode='choose',snapshot=[],trigger=null;

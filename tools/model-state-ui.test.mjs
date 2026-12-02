@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../shared/base.js',import.meta.url),'utf8');
 const manager=await readFile(new URL('../shared/base.js',import.meta.url),'utf8');
-const tools=await readFile(new URL('../fk-tools.js',import.meta.url),'utf8');
+const tools=await readFile(new URL('../editor/tools.js',import.meta.url),'utf8');
 assert.ok(tools.includes('var FKM=window.FKM;'));
 assert.ok(!tools.includes('FKM.open=function'));
 function setup(){

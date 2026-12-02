@@ -4,7 +4,7 @@ import {normalizeBlock, resolveTexture, resourceSignature} from '../catalog/look
 import {compileCatalog} from '../catalog/build.mjs';
 import {createCatalogAccess} from '../catalog/lookup.mjs';
 import {createPreviewResolver} from '../preview/resolver.mjs';
-import {compiledSelection, compiledFamilyPaths, compiledReopen} from '../catalog/editor-selection.mjs';
+import {compiledSelection, compiledFamilyPaths, compiledReopen} from '../editor/session.mjs';
 const doors = {wooden_door: 'wood', spruce_door: 'spruce', birch_door: 'birch', jungle_door: 'jungle', acacia_door: 'acacia', dark_oak_door: 'dark_oak', iron_door: 'iron'};
 const path = (wood, half) => 'textures/blocks/door_' + wood + '_' + half;
 function atlas() {

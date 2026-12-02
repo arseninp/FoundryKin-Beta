@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import vm from 'node:vm';
 import {compileFamilies} from '../catalog/policy.mjs';
-import {compiledResourceGroups,compiledFamilyPaths} from '../catalog/editor-selection.mjs';
+import {compiledResourceGroups,compiledFamilyPaths} from '../editor/session.mjs';
 import {iconLabelsForSet} from '../catalog/rules-identity.mjs';
 test('distinct atlas keys pointing to one PNG identify the same material',()=>{
  const b={oak_planks:{textures:'oak'},oak_stairs:{textures:'legacy_oak'}};
@@ -62,7 +62,7 @@ class Element{
  addEventListener(key,callback){this.listeners[key]=callback;}
 }
 async function slotUi(choice,slot){
- const source=await readFile(new URL('../fk-core.js',import.meta.url),'utf8'),start=source.indexOf('function slotIconLabels(paths){'),end=source.indexOf('\nfunction setSlot(',start);
+ const source=await readFile(new URL('../editor/core.js',import.meta.url),'utf8'),start=source.indexOf('function slotIconLabels(paths){'),end=source.indexOf('\nfunction setSlot(',start);
  assert.ok(start>=0&&end>start,'Editor slot renderer boundary changed');
  const host=new Element('div'),resourceInfo=new Element('div'),calls=[];let frames=0;
  const r=runtime();r.catalog.resources={};

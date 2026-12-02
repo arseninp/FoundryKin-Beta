@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../fk-core.js',import.meta.url),'utf8');
+const source=readFileSync(new URL('../editor/core.js',import.meta.url),'utf8');
 function section(start,end){
  const first=source.indexOf(start),last=source.indexOf(end,first+start.length);
  assert.notEqual(first,-1,'Missing core section: '+start);

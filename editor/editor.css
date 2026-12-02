@@ -1,3 +1,19 @@
+/* editor/editor.css — PNG viewport and palette panel styles. Map: docs/index.md */
+/* ===== section: fk-png-viewport.css ===== */
+/* PNG viewport uses existing theme tones and the custom-card outline colour. */
+.fkPngPanel{padding:8px;background:var(--fk-tone-2);border:2px solid var(--line);border-radius:var(--fk-header-radius)}
+.fkPngPanel.fkPngFree{border-color:var(--red)}
+#stage:has(#fCompare[aria-pressed=true],#fPlay[aria-pressed=true])~.fkPngPanel{border-color:var(--red)}
+.fkPngControls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.fkPngControls button{flex:1 1 140px;min-height:var(--fk-header-height);padding:8px;background:var(--fk-tone-3);color:var(--ink);border:1px solid var(--line);border-radius:var(--fk-header-radius);font:inherit;font-weight:800}
+.fkPngControls button[aria-pressed=true]{border-color:var(--red)}
+.fkPngClip{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;touch-action:none;border-radius:var(--fk-header-radius);background:var(--fk-tone-2)}
+.fkPngClip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fkPngFree .fkPngClip{cursor:grab}
+.fkPngSurface{position:absolute;left:0;top:0;transform-origin:0 0}
+.fkPngSurface #ed{width:100%;height:auto;border:0;border-radius:0;max-width:none}
+.fkPngSurface svg[aria-hidden=true]{left:0!important;top:0!important;width:100%!important;height:100%!important}
+/* ===== section: fk-editor-palettes.css ===== */
 /* Palette layout has one source. Masks shape the controls themselves, not overlay elements. */
 #fkColors{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:0;min-width:0;min-height:48px;margin:8px 0;padding:2px;overflow:hidden;isolation:isolate}
 #fkPaletteChoice{position:relative;z-index:1;display:flex;align-items:stretch;min-width:max-content;height:44px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}

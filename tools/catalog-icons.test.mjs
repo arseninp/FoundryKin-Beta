@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {indexItems, resolveIcons} from '../catalog/build.mjs';
 import {blockIconLinks} from '../catalog/rules-identity.mjs';
-import {compiledSelection} from '../catalog/editor-selection.mjs';
+import {compiledSelection} from '../editor/session.mjs';
 const P = 'textures/items/';
 function index(atlas) {
   function paths(v) {return typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(paths) : paths(v.path);}

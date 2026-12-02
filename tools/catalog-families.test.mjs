@@ -5,7 +5,7 @@ import {compileFamilies,materialFamilyRules} from '../catalog/policy.mjs';
 import {compileCatalog} from '../catalog/build.mjs';
 import {compileModelCatalog} from '../builder/registry.mjs';
 import {createCatalogAccess} from '../catalog/lookup.mjs';
-import {compiledSearchIds,compiledFamilyPaths,compiledReopen} from '../catalog/editor-selection.mjs';
+import {compiledSearchIds,compiledFamilyPaths,compiledReopen} from '../editor/session.mjs';
 import {createThreeMock} from './three-mock.mjs';
 test('groups wool and moss carpets without a per-color table',()=>{
  const data={white_wool:{textures:'white'},white_carpet:{textures:'white'},moss_block:{textures:'moss'},moss_carpet:{textures:'moss'}};

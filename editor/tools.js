@@ -1,3 +1,4 @@
+/* editor/tools.js — drawing tools, colour palette and settings sheet. Map: docs/index.md */
 /* fk-tools.js: drawing tools, colour palette and settings sheet. Uses the shared FKM.
    Builds its own panel inside #toolsPanel and talks to fk-core.js only through FKAPI.ctx. */
 (function(){
@@ -296,7 +297,7 @@ function build(root){
     if(paletteMenus&&paletteMenus.consume(b))return;
     var v=parseHex(b.dataset.c);alpha=v[3];setColor(b.dataset.c.slice(0,7));
   });
-  import('./fk-editor-palettes.mjs?v=0.9.21').then(function(module){
+  import('../editor/palettes.mjs?v=0.9.21').then(function(module){
     paletteMenus=module.createEditorPalettes({button:pb,colors:colors,swatches:UI.sw,
       recent:function(){return queue.slice()},setRecent:function(next){queue=next},
       ready:function(){return window.FKAPI.state.mode==='edit'&&!window.FKAPI.busy},
