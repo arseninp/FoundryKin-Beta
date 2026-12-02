@@ -1,8 +1,8 @@
-# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакетов 1–2)
+# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакетов 1–3a)
 
-Код: main 9bdd647 (после пакетов 1–2: models/ заменён на builder/, catalog/ и catalog/rules/ собраны в 6 файлов). Разделы 1–4 описывают состояние до пакета 1; названия models/*, catalog/<файл> и catalog/rules/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
+Код: main a0c509b (после пакетов 1–3a: models/ заменён на builder/, превью-файлы собраны в preview/, catalog/ и catalog/rules/ собраны в 6 файлов). Разделы 1–4 описывают состояние до пакета 1; названия models/*, catalog/<файл> и catalog/rules/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
 
-## 0. Пакеты 1–2: models/ → builder/, catalog/ → 6 файлов (выполнены)
+## 0. Пакеты 1–3a: models/ → builder/, catalog/ → 6 файлов, превью → preview/ (выполнены)
 
 | Новый файл | Старые файлы models/ |
 |---|---|
@@ -29,6 +29,17 @@
 | catalog/rules-identity.mjs | rules/forms, icons, duplicates, dependencies |
 
 Что изменилось в загрузке: в import map index.html catalog/load → catalog/build, catalog/access → catalog/lookup, catalog/rules/skull-sources → catalog/rules-sources (13 записей). Версии: catalog/preview.mjs и builder/registry.mjs — 0.9.17-p2, fk-catalog-data.js — 0.9.17-b1-p2, fk-core.js — 0.9.29-p10-p2. fk-catalog-data.js грузит ./catalog/build.mjs (assembleChunks), ./builder/registry.mjs, ./catalog/lookup.mjs и ./catalog/preview.mjs; fk-core.js — ./catalog/rules-identity.mjs (иконки); builder/registry.mjs берёт компилятор и правила из build, policy и rules-identity. Остались на месте 17 файлов catalog/ (preview, prepared-preview, banner-*, editor-*, audit и др.): их пути обновлены, но физически они переедут в пакетах 3, 5 и scripts/.
+
+Пакет 3a (a0c509b):
+
+| Новый файл | Старые файлы |
+|---|---|
+| preview/resolver.mjs | catalog/preview |
+| preview/variants.mjs | catalog/leaf-preview, sign-preview, fruit-stem-preview, fruit-stem-selection, budding-amethyst-selection |
+| preview/runtime.mjs | catalog/prepared-preview, preview-images (корень), catalog/vanilla-images |
+| preview/banner.mjs | catalog/banner-controls, banner-preview |
+
+Что изменилось в загрузке: в import map index.html catalog/preview → preview/resolver, catalog/prepared-preview → preview/runtime (13 записей). Версии: fk-catalog-data.js, fk-core.js и preview-controls.mjs получили суффикс -p3. fk-catalog-data.js грузит ./preview/resolver.mjs; fk-core.js — ./preview/runtime.mjs и ./preview/banner.mjs. Встроенные скрипты workflow правились вручную: validate.yml (задача preview-slice) импортирует ./preview/resolver.mjs, catalog-candidate.yml — ./preview/runtime.mjs; в фильтр путей добавлен preview/**. В catalog/ осталось 7 файлов: audit, cauldron-controls, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection, pitcher-controls.
 
 ## 1. Что грузит app.html
 
@@ -95,6 +106,7 @@ fk-catalog-data.js (классический загрузчик) динамич�
 10. fk-catalog-data.js жёстко задаёт пути catalog/load, models/library, catalog/access, catalog/preview (см. раздел 2). Именно он собирает каталог для редактора, поэтому ошибка в этих путях сломает загрузку каталога без падения import-graph.test.
 11. Версии при слиянии: у файлов, чьё содержимое изменилось при прежнем адресе (fk-catalog-data.js, catalog/prepared-preview.mjs), версии ?v= подняты вручную до 0.9.17-b1; скрипт слияния этого не делал. Фильтры путей в workflow (catalog-candidate.yml: builder/**) тоже правятся вручную: скрипт их только показывает.
 12. После пакета 2 у четырёх файлов catalog/ (banner-controls, banner-preview, budding-amethyst-selection, fruit-stem-selection) содержимое изменилось при прежнем адресе, а версии ?v= для них нигде не заданы: старая копия в кэше браузера может жить до срока кэширования Pages (порядка десяти минут). Перед следующими пакетами искать такие файлы и поднимать версию там, где она есть.
+13. Встроенные скрипты workflow (validate.yml, catalog-candidate.yml) запускаются из корня репозитория: пути в них относятся к корню, а не к файлу workflow, поэтому скрипт слияния их только показывает. Правятся вручную и проверяются только в CI (задача preview-slice), локальный validate их не запускает.
 
 ## 5. Не прочитано
 
