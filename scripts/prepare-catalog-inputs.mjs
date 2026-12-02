@@ -55,7 +55,7 @@ export function admitBlocks(definitions, registry, policy, source) {
     report: {admitted: Object.keys(blocks).length, rejected, withoutResourceDefinition, withoutTextures, invalidResourceDefinition, coverage}};
 }
 export async function main(args) {
-  if (args.length !== 4) throw new Error('Usage: node tools/prepare-catalog-inputs.mjs SOURCE_DIRECTORY SOURCE_COMMIT POLICY_JSON OUTPUT_JSON');
+  if (args.length !== 4) throw new Error('Usage: node scripts/prepare-catalog-inputs.mjs SOURCE_DIRECTORY SOURCE_COMMIT POLICY_JSON OUTPUT_JSON');
   const [directory, commit, policyPath, outputPath] = args;
   const read = async path => parseJsonc(await readFile(path, 'utf8'));
   const [definitions, registry, policy] = await Promise.all([

@@ -30,7 +30,7 @@ export function summarize(definitions, registry, terrain, commit) {
   };
 }
 export async function main(args) {
-  if (args.length !== 2) throw new Error('Usage: node tools/audit-catalog-source.mjs SOURCE_DIRECTORY REPORT_JSON');
+  if (args.length !== 2) throw new Error('Usage: node scripts/audit-catalog-source.mjs SOURCE_DIRECTORY REPORT_JSON');
   const [directory, output] = args;
   const read = async path => parseJsonc(await readFile(resolve(directory, path), 'utf8'));
   const [definitions, registry, terrain] = await Promise.all([

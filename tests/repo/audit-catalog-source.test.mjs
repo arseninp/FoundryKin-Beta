@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarize } from '../../tools/audit-catalog-source.mjs';
+import { summarize } from '../../scripts/audit-catalog-source.mjs';
 const commit = '0123456789012345678901234567890123456789';
 test('reports real registry membership and keeps all selected atlas variants', () => {
   const blocks = { planks: { textures: 'planks' }, oak_planks: { textures: 'oak' } };

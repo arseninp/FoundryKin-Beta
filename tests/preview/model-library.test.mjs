@@ -86,7 +86,7 @@ test('shulker source fixtures preserve resources and move only the lid',()=>{
  assert.notDeepEqual(reference.get(false),reference.get(true));
 });
 test('pinned review connects shulker colors and player head with independent PNG selection',async()=>{
- const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../tools/model-coverage.mjs');
+ const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const {compileReview,REVIEW_IDS,previewControlSpec,previewControlSelection,previewTextureField}=await import('../../preview.mjs');
  const {createPreviewResolver}=await import('../../preview/resolver.mjs');
  const input=readCandidate(fileURLToPath(new URL('../../data/catalog-candidate/',import.meta.url))),inputBefore=JSON.stringify(input),Three=createThreeMock();
@@ -130,7 +130,7 @@ test('pinned review connects shulker colors and player head with independent PNG
  assert.equal(JSON.stringify(input),inputBefore);assert.equal(JSON.stringify(catalog),before);
 });
 test('pinned bell preview preserves five legacy parts and independent PNG selection',async()=>{
- const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../tools/model-coverage.mjs');
+ const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const {compileReview,previewControlSpec,previewTextureField,resourcePaths}=await import('../../preview.mjs');
  const {TEXT}=await import('../../preview/labels-ui.mjs'),{createPreviewResolver}=await import('../../preview/resolver.mjs');
  const input=readCandidate(fileURLToPath(new URL('../../data/catalog-candidate/',import.meta.url))),inputBefore=JSON.stringify(input),Three=createThreeMock();
@@ -154,7 +154,7 @@ test('pinned bell preview preserves five legacy parts and independent PNG select
  assert.equal(JSON.stringify(input),inputBefore);assert.equal(JSON.stringify(catalog),before);
 });
 test('pinned fire and campfire previews preserve independent PNG and model state',async()=>{
- const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../tools/model-coverage.mjs');
+ const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const {compileReview,previewControlSpec,previewControlSelection,previewTextureField}=await import('../../preview.mjs');
  const {TEXT}=await import('../../preview/labels-ui.mjs'),{createPreviewResolver}=await import('../../preview/resolver.mjs'),{createModelMaterials}=await import('../../builder/core.mjs');
  const input=readCandidate(fileURLToPath(new URL('../../data/catalog-candidate/',import.meta.url))),inputBefore=JSON.stringify(input),Three=createThreeMock();

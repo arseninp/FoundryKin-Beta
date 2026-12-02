@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { snapshot, chunks, writeCandidate } from '../../tools/build-catalog-candidate.mjs';
+import { snapshot, chunks, writeCandidate } from '../../scripts/build-catalog-candidate.mjs';
 import {assembleChunks} from '../../catalog/build.mjs';
 const commit = '46ba6ea985fb5a92d79a9419198f10dda14c199d';
 const ACTIVE = ['white_wool', 'camera', 'pale_moss_carpet', 'grass_block', 'iron_chain', 'sea_lantern', 'trip_wire'];

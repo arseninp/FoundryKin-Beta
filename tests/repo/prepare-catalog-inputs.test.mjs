@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { admitBlocks, parseJsonc } from '../../tools/prepare-catalog-inputs.mjs';
+import { admitBlocks, parseJsonc } from '../../scripts/prepare-catalog-inputs.mjs';
 const source = { commit: '0123456789012345678901234567890123456789' };
 const definitions = {
   planks: { textures: 'planks' }, oak_planks: { textures: 'wood_oak' },

@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/catalog-candidate.yml'
-      - 'tools/**'
+      - 'scripts/**'
       - 'tests/**'
       - 'catalog/**'
       - 'builder/**'
@@ -115,12 +115,12 @@ jobs:
           path: .diagnostics/cinnabar-tga.json
           if-no-files-found: ignore
       - name: Build review-only catalog candidate
-        run: node tools/build-catalog-candidate.mjs .catalog-source data/catalog-candidate
+        run: node scripts/build-catalog-candidate.mjs .catalog-source data/catalog-candidate
       - name: Validate generated catalog and icon links before saving
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
-          import {readCandidate} from './tools/model-coverage.mjs';
+          import {readCandidate} from './scripts/model-coverage.mjs';
           import {compileModelCatalog} from './builder/registry.mjs';
           import {createThreeMock} from './tests/helpers/three-mock.mjs';
           const input = readCandidate('data/catalog-candidate');

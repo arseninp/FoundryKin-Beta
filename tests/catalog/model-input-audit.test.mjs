@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {auditModelInputs,auditCatalog} from '../../catalog/audit.mjs';
+import {auditModelInputs,auditCatalog} from '../../scripts/audit.mjs';
 const P='textures/blocks/';
 function fixture(){return {blocks:{stone:{textures:'stone'}},terrain:{stone:{textures:P+'stone'}},existing:{[P+'stone']:1}};}
 test('assigned inputs use the real normalizer, accept both atlas forms and remain unchanged',()=>{

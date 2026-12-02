@@ -9,7 +9,7 @@ on:
       - '**/*.html'
       - '**/*.css'
       - 'data/**'
-      - 'tools/**'
+      - 'scripts/**'
       - '.github/workflows/validate.yml'
   pull_request:
     paths:
@@ -18,7 +18,7 @@ on:
       - '**/*.html'
       - '**/*.css'
       - 'data/**'
-      - 'tools/**'
+      - 'scripts/**'
       - '.github/workflows/validate.yml'
 permissions:
   contents: read
@@ -37,11 +37,11 @@ jobs:
         with:
           node-version: '22'
       - name: Check tracked source syntax, file limits and all tests
-        run: node tools/validate.mjs
+        run: node scripts/validate.mjs
       - name: Report pinned catalog model assignments
         id: coverage
         if: ${{ !cancelled() }}
-        run: node tools/model-coverage.mjs --chunks data/catalog-candidate --out model-coverage.json
+        run: node scripts/model-coverage.mjs --chunks data/catalog-candidate --out model-coverage.json
       - name: Preserve model coverage diagnostics
         if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         uses: actions/upload-artifact@v4
@@ -65,4 +65,4 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fk-preview-three"
           npm install --prefix "$RUNNER_TEMP/fk-preview-three" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund three@0.128.0
       - name: Build pinned slice with Three.js without WebGL
-        run: node tools/ci-preview-slice.mjs
+        run: node scripts/ci-preview-slice.mjs

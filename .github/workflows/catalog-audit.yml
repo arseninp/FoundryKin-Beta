@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/catalog-audit.yml'
-      - 'tools/audit-catalog-source.mjs'
+      - 'scripts/audit-catalog-source.mjs'
       - 'tests/repo/audit-catalog-source.test.mjs'
 permissions:
   contents: write
@@ -36,10 +36,10 @@ jobs:
             resource_pack/textures/terrain_texture.json
             metadata/vanilladata_modules/mojang-blocks.json
       - name: Create diagnostic report
-        run: node tools/audit-catalog-source.mjs .catalog-source tools/catalog-audit.json
+        run: node scripts/audit-catalog-source.mjs .catalog-source data/catalog-audit.json
       - name: Save only the diagnostic report
         run: |
-          git add -- tools/catalog-audit.json
+          git add -- data/catalog-audit.json
           if git diff --cached --quiet; then
             exit 0
           fi

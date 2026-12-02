@@ -102,7 +102,7 @@ export async function writeCandidate(directory, data) {
   for (const document of documents) await writeFile(resolve(directory, document.name), document.text);
 }
 export async function main(args) {
-  if (args.length !== 2) throw new Error('Usage: node tools/build-catalog-candidate.mjs SOURCE_DIRECTORY OUTPUT_DIRECTORY');
+  if (args.length !== 2) throw new Error('Usage: node scripts/build-catalog-candidate.mjs SOURCE_DIRECTORY OUTPUT_DIRECTORY');
   const [directory, output] = args;
   const commit = execFileSync('git', ['-C', directory, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const read = async path => parseJsonc(await readFile(resolve(directory, path), 'utf8'));

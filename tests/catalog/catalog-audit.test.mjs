@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assembleChunks, fromRawFiles, parseLooseJson} from '../../catalog/build.mjs';
-import {atlasPaths, auditCatalog, classifyVariant, comparePair} from '../../catalog/audit.mjs';
+import {atlasPaths, auditCatalog, classifyVariant, comparePair} from '../../scripts/audit.mjs';
 const B = 'textures/blocks/';
 const atlas = {
   furnace_top: {textures: B + 'furnace_top'}, furnace_side: {textures: B + 'furnace_side'},

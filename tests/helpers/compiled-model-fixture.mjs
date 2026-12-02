@@ -1,6 +1,6 @@
 /* Test-only fixture using the production compiler, library and resolver. */
 import {fileURLToPath} from 'node:url';
-import {readCandidate} from '../../tools/model-coverage.mjs';
+import {readCandidate} from '../../scripts/model-coverage.mjs';
 import {compileModelCatalog} from '../../builder/registry.mjs';
 import {createCatalogAccess} from '../../catalog/lookup.mjs';
 import {createPreviewResolver} from '../../preview/resolver.mjs';

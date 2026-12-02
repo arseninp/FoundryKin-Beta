@@ -1,9 +1,9 @@
-/* Read-only report: node tools/catalog-audit.mjs --chunks data/catalog-candidate | --raw <folder> [--out file] */
+/* Read-only report: node scripts/catalog-audit.mjs --chunks data/catalog-candidate | --raw <folder> [--out file] */
 import {readFileSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {assembleChunks, fromRawFiles, parseLooseJson} from '../catalog/build.mjs';
-import {auditCatalog} from '../catalog/audit.mjs';
+import {auditCatalog} from './audit.mjs';
 const args = process.argv.slice(2), option = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 let input;
 if (option('--chunks')) {

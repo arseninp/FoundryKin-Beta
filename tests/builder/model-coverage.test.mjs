@@ -4,9 +4,9 @@ import {mkdtempSync, writeFileSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {createModelCoverageReport, readCandidate, main} from '../../tools/model-coverage.mjs';
+import {createModelCoverageReport, readCandidate, main} from '../../scripts/model-coverage.mjs';
 import {compileModelCatalog, inspectModelCoverage} from '../../builder/registry.mjs';
-import {inspectCoverage} from '../../tools/model-coverage.mjs';
+import {inspectCoverage} from '../../scripts/model-coverage.mjs';
 const PIN='46ba6ea985fb5a92d79a9419198f10dda14c199d';
 function fixture() {
  const dir=mkdtempSync(join(tmpdir(),'fk-coverage-'));

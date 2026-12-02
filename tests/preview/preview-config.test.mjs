@@ -70,7 +70,7 @@ test('second mineral extension preserves 247 rows and appends 26 reviewed source
  assert.equal(expected.length,26);assert.deepEqual(STONE_REVIEW_BLOCKS.slice(247).map(([id])=>id),expected);
 });
 test('pinned preview expands the real bed source into sixteen owned color sheets',async()=>{
- const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../tools/model-coverage.mjs');
+ const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const {createThreeMock,meshesOf}=await import('../helpers/three-mock.mjs');
  const {compileReview,REVIEW_IDS,previewTextureField,previewControlSelection}=await import('../../preview.mjs');
  const {createPreviewResolver}=await import('../../preview/resolver.mjs');
@@ -97,7 +97,7 @@ test('pinned preview expands the real bed source into sixteen owned color sheets
  assert.equal(JSON.stringify(input),before);
 });
 test('pinned candles use shared lit controls without coupling state to edited PNG',async()=>{
- const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../tools/model-coverage.mjs');
+ const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const {createThreeMock,meshesOf}=await import('../helpers/three-mock.mjs');
  const {compileReview,REVIEW_IDS,previewControlSpec,previewControlSelection,previewTextureField}=await import('../../preview.mjs');
  const {createPreviewResolver}=await import('../../preview/resolver.mjs');
@@ -120,7 +120,7 @@ test('pinned candles use shared lit controls without coupling state to edited PN
  assert.equal(JSON.stringify(input),before);
 });
 test('pinned cake source aliases retain indexed resources and reopen one whole cake',async()=>{
- const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../tools/model-coverage.mjs');
+ const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const {createThreeMock,meshesOf}=await import('../helpers/three-mock.mjs');
  const {compileReview,REVIEW_IDS,previewTextureField}=await import('../../preview.mjs');
  const {createPreviewResolver}=await import('../../preview/resolver.mjs');

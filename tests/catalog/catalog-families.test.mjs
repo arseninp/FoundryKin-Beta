@@ -45,7 +45,7 @@ test('production family rules preserve explicit additions and reject conflicting
  assert.throws(()=>materialFamilyRules(blocks,terrain,{stone:null}),/Invalid family forms/);
 });
 test('production catalog exposes family cards, source search and exact reopen without legacy binding',async()=>{
- const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../tools/model-coverage.mjs');
+ const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const input=readCandidate(fileURLToPath(new URL('../../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input);
  const {catalog}=compileModelCatalog(input,createThreeMock()),runtime={catalog,access:createCatalogAccess(catalog)};
  for(const [source,base,form] of [['acacia_button','acacia_planks','button'],['acacia_stairs','acacia_planks','stairs'],['moss_carpet','moss_block','carpet'],['pale_moss_carpet','pale_moss_block','carpet'],['smooth_stone_double_slab','smooth_stone','double_slab'],['petrified_oak_double_slab','petrified_oak_slab','double_slab'],['cave_vines_body_with_berries','cave_vines','body'],['cave_vines_head_with_berries','cave_vines','head']]) {

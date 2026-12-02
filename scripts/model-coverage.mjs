@@ -5,7 +5,7 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assembleChunks} from '../catalog/build.mjs';
 import {planModelAssignments} from '../catalog/policy.mjs';
-import {auditModelInputs} from '../catalog/audit.mjs';
+import {auditModelInputs} from './audit.mjs';
 import {createModelLibrary, inspectModelCoverage} from '../builder/registry.mjs';
 const PIN = '46ba6ea985fb5a92d79a9419198f10dda14c199d';
 export {inspectModelCoverage as inspectCoverage};

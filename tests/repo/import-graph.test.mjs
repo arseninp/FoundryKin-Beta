@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {posix} from 'node:path';
 const tracked = new Set(execFileSync('git', ['ls-files', '-z'], {encoding: 'utf8'}).split('\0').filter(Boolean));
-const scanned = [...tracked].filter(name => /\.(?:js|mjs|html)$/.test(name) && !name.startsWith('tools/') && !name.startsWith('tests/') && !name.startsWith('docs/'));
+const scanned = [...tracked].filter(name => /\.(?:js|mjs|html)$/.test(name) && !name.startsWith('scripts/') && !name.startsWith('tests/') && !name.startsWith('docs/'));
 const text = new Map(scanned.map(name => [name, readFileSync(name, 'utf8')]));
 const relative = spec => /^(?:\.{1,2}\/|\/(?!\/))/.test(spec);
 function target(from, spec) {

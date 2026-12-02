@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {admitBlocks} from '../../tools/prepare-catalog-inputs.mjs';
+import {admitBlocks} from '../../scripts/prepare-catalog-inputs.mjs';
 const source = {commit: '0123456789012345678901234567890123456789'};
 const registry = ids => ({data_items: ids.map(id => ({name: 'minecraft:' + id}))});
 test('every registry ID is accounted for, including present definitions without textures', () => {
