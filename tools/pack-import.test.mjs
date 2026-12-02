@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPackImport} from '../fk-pack-import.mjs';
+import {createPackImport} from '../app/packs-storage.mjs';
 const PNG=Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),Buffer.from([0,0,0,13,0x49,0x48,0x44,0x52])]).toString('base64');
 const JPEG=Buffer.from([0xff,0xd8,0xff,0xe0,0,0,0,0,0,0,0,0]).toString('base64');
 const MANIFEST=JSON.stringify({header:{name:'Demo',uuid:'11111111-1111-4111-8111-111111111111',version:[1,2,3]},modules:[]});

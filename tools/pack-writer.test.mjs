@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPackWriter} from '../fk-pack-writer.mjs';
+import {createPackWriter} from '../app/packs-storage.mjs';
 function setup(){
  const state={raw:JSON.stringify({active:'p',packs:[{id:'p',name:'base',textures:[]}]}),writes:0,fail:false};
  const storage={getItem:()=>state.raw,setItem(key,raw){if(state.fail)throw Object.assign(new Error('full'),{name:'QuotaExceededError'});state.raw=raw;state.writes++;}};

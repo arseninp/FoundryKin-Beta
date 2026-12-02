@@ -1,7 +1,7 @@
 /* Mock storage only; not native quota, image decode or browser acceptance. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPackBackupStore} from '../fk-backup-store.mjs';
+import {createPackBackupStore} from '../app/backups.mjs';
 const KEY='fk070_backup:p',DATE='2026-11-17T00:00:00.000Z';
 const pack=()=>({id:'p',name:'Pack',textures:[{path:'blocks/stone',data:'data:image/png;base64,AA=='}]});
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject};}

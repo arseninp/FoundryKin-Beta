@@ -1,7 +1,7 @@
 /* Controller regressions with fake DOM/FileReader; not browser/storage acceptance. */
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mountPackForm} from '../fk-pack-form.mjs';
+import {mountPackForm} from '../app/packs-screens.mjs';
 class Reader {
  static all=[];
  constructor(){this.readyState=0;Reader.all.push(this);}

@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {createPackWriter} from '../fk-pack-writer.mjs';
-import {createPackCommitter} from '../fk-pack-commits.mjs';
+import {createPackWriter} from '../app/packs-storage.mjs';
+import {createPackCommitter} from '../app/packs-storage.mjs';
 const KEY='fk070_packs',SKEY='fk070_settings';
-const original=readFileSync(new URL('../fk-app.js',import.meta.url),'utf8');
+const original=readFileSync(new URL('../app/shell.js',import.meta.url),'utf8');
 const at=original.lastIndexOf('})();');
 const source=(original.slice(0,at)+'window.__shell={commitData,save,go,getData:()=>data,ready:()=>packsReady,unreadable:()=>unreadable,busy:()=>!!packCommitter&&packCommitter.busy()};'+original.slice(at)).replace(/\bimport\(/g,'__load(');
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -19,17 +19,12 @@ async function fixture(s=shared(),config={}){
  let mode='search',callbacks={};const FKE={getMode:()=>mode,dirtyNow:()=>false,busy:()=>false,pendingEdit:()=>false,cancelPendingEdit(){},reset(){},closeMenu:()=>false,objInfo:()=>({id:'stone',paths:[]}),current:()=> 'stone',open(f,url,c){callbacks=c;mode='search';c.onMode?.('search')},setMode(m){mode=m;callbacks.onMode?.(m)}};
  function control(){return {fill(){},leave(){},render(){},renderCards(){},renderScreen(){},busy:()=>false,dirty:()=>false,title:()=> 'Backup'}}
  const modules={
-  './fk-pack-list.mjs':{mountPackList(el,o){captured.list=o;return control()}},
-  './fk-pack-textures.mjs':{mountPackTextures(el,o){captured.textures=o;return control()}},
-  './fk-pack-form.mjs':{mountPackForm(doc,o){captured.form=o;return control()}},
-  './fk-pack-import.mjs':{createPackImport(o){captured.import=o;return control()}},
-  './fk-pack-clear.mjs':{createPackClear(o){captured.clear=o;return control()}},
-  './fk-editor-save.mjs':{createEditorSave(o){captured.editor=o;return control()}},
-  './fk-backup-host.mjs':{createPackBackupHost(o){captured.backup=o;return {ui:control()}}},
-  './fk-pack-writer.mjs':{createPackWriter},'./fk-pack-commits.mjs':{createPackCommitter}
+  './packs-screens.mjs':{mountPackList(el,o){captured.list=o;return control()},mountPackTextures(el,o){captured.textures=o;return control()},mountPackForm(doc,o){captured.form=o;return control()}},
+  './packs-storage.mjs':{createPackImport(o){captured.import=o;return control()},createPackClear(o){captured.clear=o;return control()},createEditorSave(o){captured.editor=o;return control()},createPackWriter,createPackCommitter},
+  './backups.mjs':{createPackBackupHost(o){captured.backup=o;return {ui:control()}}}
  };
  const FK={t:key=>key,lang:()=> 'en',apply(){},setting:()=> 'auto',refresh(){}};
- const context={document,FK,FKE,navigator:{locks:config.noLocks?undefined:s.locks},localStorage:s.storage,AbortController,URL,Blob,matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){},confirm:()=>true,__load(name){if(config.failModule&&name.includes('fk-pack-writer'))return Promise.reject(Error('module unavailable'));return Promise.resolve(modules[name.split('?')[0]]||{})}};
+ const context={document,FK,FKE,navigator:{locks:config.noLocks?undefined:s.locks},localStorage:s.storage,AbortController,URL,Blob,matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){},confirm:()=>true,__load(name){if(config.failModule&&name.includes('packs-storage'))return Promise.reject(Error('module unavailable'));return Promise.resolve(modules[name.split('?')[0]]||{})}};
  context.window=context;context.FK_V='0.9.20';context.addEventListener=(name,fn)=>events[name]=fn;
  vm.createContext(context);new vm.Script(source,{filename:'fk-app.js'}).runInContext(context);await flush();
  assert.equal(document.body.inert,false);

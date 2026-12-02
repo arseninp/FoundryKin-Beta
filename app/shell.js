@@ -1,3 +1,4 @@
+/* app/shell.js — app shell: navigation, packs, settings and diagnostics. Map: docs/index.md */
 (function(){
 var src='';try{src=String(document.currentScript.src||'')}catch(e){}
 var am=/[?&]v=([\d.]+)/.exec(src),APP_V=am?am[1]:'?',V=window.FK_V||'?';
@@ -118,7 +119,7 @@ $('#addBtn').onclick=function(){if(!active()){say('msg.pick_pack_first');return}
 /* packs */
 function renderPacks(){if(packList)packList.render()}
 $('#packList').inert=true;
-import('./fk-pack-list.mjs?v=0.9.16-d02-list').then(function(module){
+import('./packs-screens.mjs?v=0.9.40-p6').then(function(module){
   packList=module.mountPackList($('#packList'),{getData:function(){return data},t:T,escape:esc,icon:ICON,
     current:function(){return top()==='create'},renderBackups:function(){if(backups)backups.renderCards()},
     select:function(id,writeOptions){return commitData({...data,active:id},writeOptions)},
@@ -134,7 +135,7 @@ function renderTex(){
   if(packTextures)packTextures.render();
 }
 $('#texList').inert=true;
-import('./fk-pack-textures.mjs?v=0.9.16-d02-textures').then(function(module){
+import('./packs-screens.mjs?v=0.9.40-p6').then(function(module){
   packTextures=module.mountPackTextures($('#texList'),{getData:function(){return data},t:T,escape:esc,nice:nice,say:say,
     current:function(){return top()==='pack'},
     commitData:function(next,writeOptions){
@@ -180,7 +181,7 @@ $('#impF').onchange=function(){
   packImport.importFile(file);
 };
 syncImport();
-import('./fk-pack-import.mjs?v=0.9.39-import-validate').then(function(module){
+import('./packs-storage.mjs?v=0.9.40-p6').then(function(module){
   packImport=module.createPackImport({getData:function(){return data},getZip:function(){return typeof JSZip==='undefined'?null:JSZip},uuid:uuid,commitData:commitData,say:say,
     current:function(){return top()==='create'},changed:syncImport,saved:function(){renderPacks()}});
   syncImport();
@@ -197,7 +198,7 @@ function savePackForm(writeOptions){
   function acknowledged(value){return value!==false&&!writeOptions.signal.aborted}
   return result&&typeof result.then==='function'?Promise.resolve(result).then(acknowledged):acknowledged(result);
 }
-import('./fk-pack-form.mjs?v=0.9.32-i01-form').then(function(module){
+import('./packs-screens.mjs?v=0.9.40-p6').then(function(module){
   packForm=module.mountPackForm(document,{getData:function(){return data},active:active,isNew:function(){return editNew},saved:function(){editNew=false},setDirty:function(value){editDirty=value},current:function(){return top()==='edit'},save:savePackForm,uuid:uuid,manifest:manifest,icon:ICON,say:say,t:T});
   if(top()==='edit')packForm.fill();
 }).catch(function(){say('msg.file_unreadable')});
@@ -312,7 +313,7 @@ $('#sClear').onclick=function(){
   return packClear.clear();
 };
 syncClear();
-import('./fk-pack-clear.mjs?v=0.9.31-d02-clear').then(function(module){
+import('./packs-storage.mjs?v=0.9.40-p6').then(function(module){
   packClear=module.createPackClear({commitData:commitData,say:say,changed:syncClear,current:function(){return top()==='settings'},
     confirm:function(){return confirm(T('confirm.delete_all')+'\n'+(FK.lang()==='ru'?'Бэкапы паков тоже будут удалены.':'Pack backups will also be deleted.'))}});
   syncClear();
@@ -326,17 +327,17 @@ function commitData(next,writeOptions){
     throw error;
   });
 }
-import('./fk-pack-recovery-host.mjs?v=0.9.35-d02-host').then(function(module){
+import('./packs-recovery.mjs?v=0.9.40-p6').then(function(module){
   packRecovery=module.createPackRecoveryHost({document:document,lang:function(){return FK.lang()},getData:function(){return data},getCommitter:function(){return packCommitter},notice:showMessage,
     getState:function(){return {screen:top(),isNew:editNew,editor:hasFke()?FKE:null,controllers:[packForm,packList,packTextures,packImport,packClear,backups]}},
     refresh:function(){if(top()==='create')renderPacks();else if(top()==='pack')renderTex();else if(top()==='backup'&&backups)backups.renderScreen()}});
 }).catch(function(error){packRecovery=null;say('msg.save_failed',{detail:error&&error.message||String(error)})});
-import('./fk-editor-save.mjs?v=0.9.17-d02-editor-save').then(function(module){
+import('./packs-storage.mjs?v=0.9.40-p6').then(function(module){
   editorSave=module.createEditorSave({getData:function(){return data},commitData:commitData,say:say,changed:okState,
     current:function(){return top()==='add'&&hasFke()&&FKE.getMode()==='edit'},
     editor:{captureSave:function(){return hasFke()?FKE.captureSave():null},isSaveCurrent:function(token){return hasFke()&&FKE.isSaveCurrent(token)},markSaved:function(token){return hasFke()&&FKE.markSaved(token)}}});
 }).catch(function(error){editorSave=null;say('msg.save_failed',{detail:error&&error.message||String(error)})});
-import('./fk-backup-host.mjs?v=0.9.16-d02-delete').then(function(module){
+import('./backups.mjs?v=0.9.40-p6').then(function(module){
   backupHost=module.createPackBackupHost({document:document,lang:function(){return FK.lang()},getData:function(){return data},commitData:commitData,getPack:byId,
     isCurrent:function(id,mode){return (mode==='create'||data.active===id)&&top()===mode&&!document.hidden},openScreen:function(mode,id){if(byId(id))data.active=id;go(mode)},back:function(){stack.pop();render()},notice:showMessage,
     afterRestore:function(){if(hasFke())FKE.reset();renderPacks()}});
@@ -348,7 +349,7 @@ document.documentElement.lang=FK.lang();
 document.title='FoundryKin '+V;
 FK.apply(document);
 document.body.inert=true;
-Promise.all([import('./fk-pack-writer.mjs?v=0.9.34-d02-writer'),import('./fk-pack-commits.mjs?v=0.9.35-d02-commits')]).then(function(modules){
+Promise.all([import('./packs-storage.mjs?v=0.9.40-p6'),import('./packs-storage.mjs?v=0.9.40-p6')]).then(function(modules){
   try{
     var locks;try{locks=navigator.locks}catch(ignored){}
     var writer=modules[0].createPackWriter({storage:localStorage,locks:locks,key:KEY});

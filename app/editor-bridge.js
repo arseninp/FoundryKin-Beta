@@ -1,3 +1,4 @@
+/* app/editor-bridge.js — bridge to the editor document (FKE). Map: docs/index.md */
 /* FKE: bridge between the app shell and the editor document (index.html inside the iframe).
    The editor owns the mode; FKE forwards calls to window.FKAPI and reports changes to the shell. */
 var FKE=(function(){

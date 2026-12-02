@@ -56,3 +56,21 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .bar.on{display:block}
 .bar .btn{width:100%;max-width:492px;margin:0 auto;display:flex;min-height:52px;font-size:16px}
 #msg{position:fixed;left:14px;right:14px;bottom:80px;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:none;z-index:60}
+/* ===== section: fk-pack-actions.css ===== */
+/* Create screen: neutral creation/import group, using existing theme tones. */
+#s-create>h2[data-i18n="packs.new"]{display:none}
+#s-create>.col{padding:12px;background:var(--fk-tone-2);border:1px solid var(--line);border-radius:10px}
+#s-create>.col>.btn{background:var(--fk-tone-3);border-color:var(--line);color:var(--ink)}
+.fkBackupWarning{border:2px solid var(--red)}
+.fkBackupPack{font-weight:800;color:var(--ink);margin:10px 0}
+.fkBackupName{display:block}
+.fkBackupActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fkBackupActions>.btn{background:var(--fk-tone-3);border-color:var(--line);color:var(--ink)}
+.fkBackupActions>[data-backup-label=create]{grid-column:1 / -1}
+.acts>.fkBackupActions{flex:1 1 100%;margin:0}
+/* ===== section: fk-pack-recovery.css ===== */
+.fkRecovery{width:calc(100% - 28px);max-width:480px;max-height:calc(100dvh - 28px);overflow:auto;margin:auto;color:var(--ink)}
+.fkRecovery h2{margin-top:0}
+.fkRecovery .row{margin-bottom:0}
+.fkRecovery .lbl{color:var(--ink);font-size:15px;line-height:1.45}
+.fkRecovery #fkPackRecoveryError:empty{display:none}

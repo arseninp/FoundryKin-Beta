@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { webcrypto, createHash } from 'node:crypto';
-const sourceURL = new URL('../fk-catalog-data.js', import.meta.url);
+const sourceURL = new URL('../catalog/loader.js', import.meta.url);
 const source = await readFile(sourceURL, 'utf8');
 const commit = '46ba6ea985fb5a92d79a9419198f10dda14c199d';
 function fixture() {

@@ -1,3 +1,4 @@
+/* app/settings.js — theme and language pickers of the shell settings. Map: docs/index.md */
 /* Shell settings use the shared sheet, option styles and menu manager. */
 (function(){
 'use strict';
