@@ -126,4 +126,53 @@ function mossControlState(state) {
 }
 const POT_FACES=Object.freeze(['north','south','east','west']);
 const POT_LABELS=Object.freeze({brick:['Plain','Без рисунка'],angler_pottery_sherd:['Angler','Рыболов'],archer_pottery_sherd:['Archer','Лучник'],arms_up_pottery_sherd:['Arms up','Руки вверх'],blade_pottery_sherd:['Blade','Клинок'],brewer_pottery_sherd:['Brewer','Пивовар'],burn_pottery_sherd:['Burn','Пламя'],danger_pottery_sherd:['Danger','Опасность'],explorer_pottery_sherd:['Explorer','Исследователь'],friend_pottery_sherd:['Friend','Друг'],heart_pottery_sherd:['Heart','Сердце'],heartbreak_pottery_sherd:['Heartbreak','Разбитое сердце'],howl_pottery_sherd:['Howl','Вой'],miner_pottery_sherd:['Miner','Шахтёр'],mourner_pottery_sherd:['Mourner','Скорбящий'],plenty_pottery_sherd:['Plenty','Изобилие'],prize_pottery_sherd:['Prize','Награда'],sheaf_pottery_sherd:['Sheaf','Сноп'],shelter_pottery_sherd:['Shelter','Укрытие'],skull_pottery_sherd:['Skull','Череп'],snort_pottery_sherd:['Snort','Фырканье'],flow_pottery_sherd:['Flow','Поток'],guster_pottery_sherd:['Guster','Вихрь'],scrape_pottery_sherd:['Scrape','Соскоб']});
-export {bool, numbers, INDEXED_CUBE_FIELDS, indexedCubeControlState, indexedCubeLabel, CANDLE_LABELS, candleControlLit, CHORUS_FIELDS, CHORUS_LABELS, chorusControlState, isHivePlan, hiveControlHoney, MUSHROOM_DEFAULTS, isMushroomPlan, mushroomControlVariant, snowControlLayers, farmlandControlWet, cocoaControlStage, caveVineControlState, FIELDS, MODEL_FIELDS, MECHANISM_LABELS, trackFields, OTHER_MODELS, OTHER_LABELS, MOSS_LABELS, mossControlState, POT_FACES, POT_LABELS};
+/* --- section: catalog/cauldron-controls.mjs --- Cauldron fields use the existing family picker; edited PNGs never select contents. */
+const {cauldronField,cauldronFormLabels,cauldronFormState}=(()=>{
+const own=(object,key)=>Object.hasOwn(object,key);
+function cauldronField(plan){
+ const lava=plan.object.id==='lava_cauldron';
+ return ['content',(lava?['empty','lava']:['empty','water','colored_water']).map(value=>[value,value]),lava?'lava':'empty'];
+}
+function cauldronFormLabels(plan,schema){
+ if(plan.model!=='cauldron')return;
+ const content=schema.find(item=>item.key==='content');
+ if(content)for(const option of content.values){
+  if(option.value==='water')option.label=['Water — water_still_grey','Вода — water_still_grey'];
+  else if(option.value==='colored_water')option.label=['Cauldron water — cauldron_water','Вода котла — cauldron_water'];
+ }
+ if(plan.forms?.native!=='cauldron'||plan.forms?.lava!=='lava_cauldron')return;
+ const field=schema.find(item=>item.key==='form');
+ if(!field)throw new Error('Missing cauldron family control');
+ field.label=['Cauldron variant','Вариант котла'];
+ for(const option of field.values)if(option.value==='native')option.label=['Ordinary','Обычный'];else if(option.value==='lava')option.label=['Lava','С лавой'];
+}
+function cauldronFormState(plan,form,state){
+ if(plan.model!=='cauldron'||form===undefined||form===plan.object.form||!plan.forms||!own(plan.forms,form))return;
+ const lava=plan.forms[form]==='lava_cauldron';
+ if(!(lava?['empty','lava']:['empty','water','colored_water']).includes(state.content))delete state.content;
+}
+return {cauldronField,cauldronFormLabels,cauldronFormState};
+})();
+/* --- section: catalog/pitcher-controls.mjs --- Pitcher controls. Stage 0 is the bare pod; without the pod only the grown plant (stage 4) exists. With a state group, stage 4 selects the grown record and stages 0-3 the crop record. */
+const {pitcherControlState,pitcherFields}=(()=>{
+const own=(object,key)=>Object.hasOwn(object,key);
+const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const routed=plan=>dictionary(plan.state)&&own(plan.state,'variant');
+function read(plan,state,strict) {
+ const id=plan.object.id;
+ if(!['pitcher_crop','pitcher_plant'].includes(id)||!dictionary(state))throw new Error('Invalid pitcher control state');
+ const pod=state.pod===undefined?true:state.pod,requested=state.stage===undefined?(id==='pitcher_plant'?4:0):state.stage;
+ if(typeof pod!=='boolean')throw new Error('Invalid pitcher pod control');
+ if(!Number.isInteger(requested)||requested<0||requested>4||(!routed(plan)&&id==='pitcher_plant'&&requested!==4))throw new Error('Invalid pitcher control stage');
+ if(strict&&!pod&&requested!==4)throw new Error('Invalid pitcher control stage');
+ const stage=pod?requested:4;
+ return routed(plan)?{stage,pod,variant:stage===4?'grown':'crop'}:{stage,pod};
+}
+const pitcherControlState=(plan,state)=>read(plan,state,false);
+function pitcherFields(plan) {
+ const {pod}=read(plan,plan.state,true),plant=plan.object.id==='pitcher_plant',only=!pod||(plant&&!routed(plan));
+ return [['pod',[['on',true],['off',false]],true],['stage',only?[['4',4]]:Array.from({length:5},(_,index)=>[String(index),index]),plant?4:0]];
+}
+return {pitcherControlState,pitcherFields};
+})();
+export {bool, numbers, INDEXED_CUBE_FIELDS, indexedCubeControlState, indexedCubeLabel, CANDLE_LABELS, candleControlLit, CHORUS_FIELDS, CHORUS_LABELS, chorusControlState, isHivePlan, hiveControlHoney, MUSHROOM_DEFAULTS, isMushroomPlan, mushroomControlVariant, snowControlLayers, farmlandControlWet, cocoaControlStage, caveVineControlState, FIELDS, MODEL_FIELDS, MECHANISM_LABELS, trackFields, OTHER_MODELS, OTHER_LABELS, MOSS_LABELS, mossControlState, POT_FACES, POT_LABELS, cauldronField, cauldronFormLabels, cauldronFormState, pitcherControlState, pitcherFields};
