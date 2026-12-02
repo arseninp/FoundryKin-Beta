@@ -1,8 +1,8 @@
-# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакета 1)
+# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакетов 1–2)
 
-Код: main 0f09480 (после пакета 1: models/ заменён на builder/). Разделы 1–4 описывают состояние до пакета 1; названия models/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
+Код: main 9bdd647 (после пакетов 1–2: models/ заменён на builder/, catalog/ и catalog/rules/ собраны в 6 файлов). Разделы 1–4 описывают состояние до пакета 1; названия models/*, catalog/<файл> и catalog/rules/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
 
-## 0. Пакет 1: models/ → builder/ (выполнен, 0f09480)
+## 0. Пакеты 1–2: models/ → builder/, catalog/ → 6 файлов (выполнены)
 
 | Новый файл | Старые файлы models/ |
 |---|---|
@@ -15,7 +15,20 @@
 | builder/machines.mjs | redstone, mechanisms, tracks, wires, lights, specials |
 | builder/workshop.mjs | workshop, fixtures, fittings, metals, structures |
 
-Что изменилось в загрузке: import map index.html — 13 записей, пять из них builder/ (registry, wild, creatures, machines, core, все ?v=0.9.17). fk-catalog-data.js?v=0.9.17-b1 берёт компилятор из ./builder/registry.mjs (раньше models/library.mjs). catalog/prepared-preview.mjs?v=0.9.17-b1 берёт материалы и текстуры из ../builder/core.mjs. Фильтр путей catalog-candidate.yml — builder/**. Около 60 тестов остались в tools/, в них изменены только пути; 850 из 850 до и после. docs/index.md, на который ссылаются шапки builder/*.mjs, будет создан в пакете 7.
+Что изменилось в загрузке: import map index.html — 13 записей, пять из них builder/ (registry, wild, creatures, machines, core, все ?v=0.9.17). fk-catalog-data.js?v=0.9.17-b1 берёт компилятор из ./builder/registry.mjs (раньше models/library.mjs). catalog/prepared-preview.mjs?v=0.9.17-b1 берёт материалы и текстуры из ../builder/core.mjs. Фильтр путей catalog-candidate.yml — builder/**. Около 60 тестов остались в tools/, в них изменены только пути; 850 из 850 до и после. docs/index.md, на который ссылаются шапки builder/*.mjs и catalog/*.mjs, будет создан в пакете 7.
+
+Пакет 2 (9bdd647):
+
+| Новый файл | Старые файлы |
+|---|---|
+| catalog/build.mjs | compile, identity, items, load |
+| catalog/lookup.mjs | access, resources, states |
+| catalog/policy.mjs | model-policy, rules/models, rules/material-families |
+| catalog/rules-sources.mjs | rules/banner-, bed-, bell-, chest-, conduit-, copper-golem-, decorated-pot-, shulker-, sign-, skull-sources |
+| catalog/rules-parts.mjs | rules/parts, aquatic-parts, pitcher-parts, utility-parts, shared |
+| catalog/rules-identity.mjs | rules/forms, icons, duplicates, dependencies |
+
+Что изменилось в загрузке: в import map index.html catalog/load → catalog/build, catalog/access → catalog/lookup, catalog/rules/skull-sources → catalog/rules-sources (13 записей). Версии: catalog/preview.mjs и builder/registry.mjs — 0.9.17-p2, fk-catalog-data.js — 0.9.17-b1-p2, fk-core.js — 0.9.29-p10-p2. fk-catalog-data.js грузит ./catalog/build.mjs (assembleChunks), ./builder/registry.mjs, ./catalog/lookup.mjs и ./catalog/preview.mjs; fk-core.js — ./catalog/rules-identity.mjs (иконки); builder/registry.mjs берёт компилятор и правила из build, policy и rules-identity. Остались на месте 17 файлов catalog/ (preview, prepared-preview, banner-*, editor-*, audit и др.): их пути обновлены, но физически они переедут в пакетах 3, 5 и scripts/.
 
 ## 1. Что грузит app.html
 
@@ -81,6 +94,7 @@ fk-catalog-data.js (классический загрузчик) динамич�
 9. Версии ?v= вписаны в строки импортов в fk-app.js, fk-tools.js, fk-core.js, fk-pack-*, fk-backup-host, fk-editor-palettes. При слиянии править вручную до появления единого источника версии.
 10. fk-catalog-data.js жёстко задаёт пути catalog/load, models/library, catalog/access, catalog/preview (см. раздел 2). Именно он собирает каталог для редактора, поэтому ошибка в этих путях сломает загрузку каталога без падения import-graph.test.
 11. Версии при слиянии: у файлов, чьё содержимое изменилось при прежнем адресе (fk-catalog-data.js, catalog/prepared-preview.mjs), версии ?v= подняты вручную до 0.9.17-b1; скрипт слияния этого не делал. Фильтры путей в workflow (catalog-candidate.yml: builder/**) тоже правятся вручную: скрипт их только показывает.
+12. После пакета 2 у четырёх файлов catalog/ (banner-controls, banner-preview, budding-amethyst-selection, fruit-stem-selection) содержимое изменилось при прежнем адресе, а версии ?v= для них нигде не заданы: старая копия в кэше браузера может жить до срока кэширования Pages (порядка десяти минут). Перед следующими пакетами искать такие файлы и поднимать версию там, где она есть.
 
 ## 5. Не прочитано
 

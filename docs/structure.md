@@ -1,6 +1,6 @@
 # Целевая структура репозитория — проект 2, 2026-12-01
 
-Статус: проект; применён пакет 1 (builder/, коммит 0f09480, 2026-12-02), остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
+Статус: проект; применены пакеты 1 (builder/, 0f09480) и 2 (catalog/, 9bdd647), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
 
 ## Принципы
 
@@ -50,19 +50,21 @@ docs/     навигатор index.md, документация, archive/
 
 Как выполнено (пакет 1, коммит 0f09480). Каждый старый файл стал разделом внутри группы: комментарий с исходным именем и блок const {экспорты} = (() => { ... })(); одинаковые имена (Q, FACES, FULL) не конфликтуют, код и комментарии не менялись, имена экспортов прежние. Порядок разделов — по зависимостям внутри группы; связи между группами идут через ./core.mjs, ./wild.mjs и т. д. Пути заменены в 67 файлах (тесты, fk-catalog-data.js, index.html, preview.mjs, catalog/prepared-preview.mjs, tools/model-coverage.mjs, tools/compiled-model-fixture.mjs, фильтр путей в catalog-candidate.yml). Import map в index.html — 13 записей; версии fk-catalog-data.js и catalog/prepared-preview.mjs подняты до 0.9.17-b1. Тестов 850 до и после, все прошли; сайт проверен владельцем в браузере. Тесты остались в tools/. Следом отдельными коммитами: вынести общие константы из разделов и снять обёртки; делить machines.mjs.
 
-## catalog/ (46 → 6 + загрузчик)
+## catalog/ (29 из 46 файлов → 6; сделано в пакете 2)
 
 | Файл | Источники | Байт |
 |---|---|---|
-| build.mjs | compile, identity, items, load | 14885 |
-| lookup.mjs | access, resources, states | 16942 |
-| policy.mjs | model-policy, rules/models, rules/material-families | 17413 |
-| rules-sources.mjs | rules: banner, bed, bell, chest, conduit, copper-golem, decorated-pot, shulker, sign, skull -sources | 17371 |
-| rules-parts.mjs | rules: parts, aquatic-parts, pitcher-parts, utility-parts, shared | 17919 |
-| rules-identity.mjs | rules: forms, icons, duplicates, dependencies | 12166 |
-| loader.js | fk-catalog-data.js (классический) | 2443 |
+| build.mjs | compile, identity, items, load | 14954 |
+| lookup.mjs | access, resources, states | 17717 |
+| policy.mjs | model-policy, rules/models, rules/material-families | 18040 |
+| rules-sources.mjs | rules: banner, bed, bell, chest, conduit, copper-golem, decorated-pot, shulker, sign, skull -sources | 19487 |
+| rules-parts.mjs | rules: parts, aquatic-parts, pitcher-parts, utility-parts, shared | 18695 |
+| rules-identity.mjs | rules: forms, icons, duplicates, dependencies | 13104 |
+| loader.js | fk-catalog-data.js (классический) | 2446 |
 
-shared.mjs (только константы) входит в rules-parts, а не в rules-identity: иначе получается цикл rules-identity → lookup → rules-parts → rules-identity. loader.js жёстко задаёт пути к build/load, registry, lookup и resolver — менять в пакетах 1–3 одновременно. audit.mjs уходит в scripts/, catalog-audit.json — в data/. Каталог не содержит логики геометрии. Цепочка attach*Source в compile — кандидат на таблицу регистрации отдельным коммитом после переноса.
+shared.mjs (только константы) входит в rules-parts, а не в rules-identity: иначе получается цикл rules-identity → lookup → rules-parts → rules-identity. fk-catalog-data.js (будущий loader.js) жёстко задаёт пути к catalog/build.mjs, builder/registry.mjs, catalog/lookup.mjs и catalog/preview.mjs; пока он остаётся в корне, при его переносе менять пути одновременно. audit.mjs уходит в scripts/, catalog-audit.json — в data/. Каталог не содержит логики геометрии. Цепочка attach*Source в compile — кандидат на таблицу регистрации отдельным коммитом после переноса.
+
+Как выполнено (пакет 2, коммит 9bdd647). 29 файлов catalog/ и catalog/rules/ собраны в 6 файлов той же схемой разделов, что в builder/. На месте остались 17 файлов, которые принадлежат пакетам 3 и 5 и scripts/: audit, banner-controls, banner-preview, budding-amethyst-selection, cauldron-controls, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection, fruit-stem-preview, fruit-stem-selection, leaf-preview, pitcher-controls, prepared-preview, preview, sign-preview, vanilla-images; папки rules/ больше нет. Связи между группами: build → lookup, rules-sources, rules-identity; lookup → rules-parts; rules-identity → lookup, rules-parts; rules-sources и policy → rules-identity; циклов нет. Пути заменены в 85 файлах (builder/registry.mjs, fk-catalog-data.js, fk-core.js, index.html, тесты, tools/). Тестов 850 до и после; сайт проверен владельцем в браузере.
 
 ## preview/ (продукт → 8 файлов)
 
@@ -105,7 +107,7 @@ shared.mjs (только константы) входит в rules-parts, а н�
 | palettes.mjs | fk-editor-palettes | 8399 |
 | editor.css | fk-png-viewport.css, fk-editor-palettes.css | 3872 |
 
-fk-core.js сейчас 24963 байт — запас 37. Сначала перенос как есть, потом отдельным коммитом разрезание по швам (сцена и воспроизведение, история и размер, выбор и каталог) с общим объектом состояния вместо замыкания. fk-tools.js 23329 делится на draw/tools по тому же принципу. Тест view-alpha читает fk-view.js по пути — менять вручную.
+fk-core.js сейчас 24966 байт — запас 34 (после пакета 2). Сначала перенос как есть, потом отдельным коммитом разрезание по швам (сцена и воспроизведение, история и размер, выбор и каталог) с общим объектом состояния вместо замыкания. fk-tools.js 23329 делится на draw/tools по тому же принципу. Тест view-alpha читает fk-view.js по пути — менять вручную.
 
 ## app/ (→ 7 файлов кода + CSS)
 
