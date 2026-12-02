@@ -5,7 +5,7 @@ import {planModelAssignments} from '../../catalog/policy.mjs';
 import {normalizeBlock} from '../../catalog/lookup.mjs';
 import {createGelModels} from '../../builder/wild.mjs';
 import {createThreeMock,meshesOf} from '../helpers/three-mock.mjs';
-import {REVIEW_IDS,TEXT} from '../../preview/review-ids.mjs';
+import {REVIEW_IDS,TEXT} from '../review/review-ids.mjs';
 import {createPreviewControls} from '../../preview/controls-core.mjs';
 const controls=createPreviewControls(TEXT);
 const read=name=>JSON.parse(readFileSync(new URL('../../data/catalog-candidate/'+name,import.meta.url),'utf8'));

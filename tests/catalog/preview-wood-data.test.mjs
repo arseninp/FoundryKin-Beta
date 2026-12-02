@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as data from '../../preview-wood-data.mjs';
+import * as data from '../review/preview-wood-data.mjs';
 const rows=data.WOOD_REVIEW_BLOCKS;
 const COPPER_IDS=`chiseled_copper copper_grate cut_copper cut_copper_slab double_cut_copper_slab cut_copper_stairs
 exposed_copper exposed_chiseled_copper exposed_copper_grate exposed_cut_copper exposed_cut_copper_slab exposed_double_cut_copper_slab exposed_cut_copper_stairs
@@ -53,7 +53,7 @@ test('wood review records cannot be mutated through exported arrays',()=>{
  assert.equal(JSON.stringify(rows),before);
 });
 test('review entry point preserves the expanded base and reviewed group order and validates every listed source',async()=>{
- const [{REVIEW_IDS},base,{STONE_REVIEW_BLOCKS},{LEAF_REVIEW_BLOCKS}]=await Promise.all([import('../../preview.mjs'),import('../../preview/review-ids.mjs'),import('../../preview-stone-data.mjs'),import('../../preview-leaf-data.mjs')]);
+ const [{REVIEW_IDS},base,{STONE_REVIEW_BLOCKS},{LEAF_REVIEW_BLOCKS}]=await Promise.all([import('../review/preview.mjs'),import('../review/review-ids.mjs'),import('../review/preview-stone-data.mjs'),import('../review/preview-leaf-data.mjs')]);
  const previous=[...base.REVIEW_IDS,...STONE_REVIEW_BLOCKS.map(([id])=>id),...rows.map(([id])=>id),...LEAF_REVIEW_BLOCKS.map(([id])=>id)];
  assert.equal(base.REVIEW_IDS.length,638);assert.equal(previous.length,975);
  assert.deepEqual(REVIEW_IDS.slice(0,previous.length),previous);
@@ -72,7 +72,7 @@ test('copper extension has pinned single-path resources, explicit assignments an
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const {planModelAssignments}=await import('../../catalog/policy.mjs'),{duplicateRules}=await import('../../catalog/rules-identity.mjs');
  const {createPrimitiveModels}=await import('../../builder/core.mjs'),{createThreeMock,meshesOf}=await import('../helpers/three-mock.mjs');
- const {REVIEW_IDS}=await import('../../preview.mjs');
+ const {REVIEW_IDS}=await import('../review/preview.mjs');
  const input=readCandidate(fileURLToPath(new URL('../../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input);
  const blocks=Object.fromEntries(['copper_block',...COPPER_IDS].map(id=>{assert.ok(Object.hasOwn(input.blocks,id),id);return [id,input.blocks[id]];}));
  const plan=planModelAssignments(blocks),aliases=duplicateRules(blocks),Three=createThreeMock(),builders=new Map(createPrimitiveModels(Three).map(row=>[row.id,row]));
@@ -129,7 +129,7 @@ test('ten indexed review sources retain all pinned state indices and existing re
 test('39 fixture sources use registered builders and equivalent alias resources without losing records',async()=>{
  const {fileURLToPath}=await import('node:url'),{readCandidate}=await import('../../scripts/model-coverage.mjs');
  const {planModelAssignments}=await import('../../catalog/policy.mjs'),{normalizeBlock,resourceSignature}=await import('../../catalog/lookup.mjs');
- const {createModelLibrary,inspectModelCoverage}=await import('../../builder/registry.mjs'),{createThreeMock}=await import('../helpers/three-mock.mjs'),{REVIEW_IDS}=await import('../../preview.mjs');
+ const {createModelLibrary,inspectModelCoverage}=await import('../../builder/registry.mjs'),{createThreeMock}=await import('../helpers/three-mock.mjs'),{REVIEW_IDS}=await import('../review/preview.mjs');
  const input=readCandidate(fileURLToPath(new URL('../../data/catalog-candidate/',import.meta.url))),before=JSON.stringify(input);
  const blocks=Object.fromEntries(FIXTURE_IDS.map(id=>{assert.ok(Object.hasOwn(input.blocks,id),id);return [id,input.blocks[id]];})),plan=planModelAssignments(blocks);
  assert.deepEqual(plan.unresolved,[]);assert.equal(inspectModelCoverage(plan.assignments,createModelLibrary(createThreeMock())).ready,true);

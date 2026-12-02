@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {readCandidate} from './model-coverage.mjs';
-import {compileReview, REVIEW_IDS, resourcePaths, previewControlSpec, previewControlSelection, previewTextureField} from '../preview.mjs';
+import {compileReview, REVIEW_IDS, resourcePaths, previewControlSpec, previewControlSelection, previewTextureField} from '../tests/review/preview.mjs';
 import {createPreviewResolver} from '../preview/resolver.mjs';
 import {bannerCI} from './ci-banner.mjs';
 const require = createRequire(join(process.env.RUNNER_TEMP, 'fk-preview-three', 'package.json'));

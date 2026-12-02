@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LEAF_REVIEW_BLOCKS} from '../../preview-leaf-data.mjs';
+import {LEAF_REVIEW_BLOCKS} from '../review/preview-leaf-data.mjs';
 import {createPreviewControls} from '../../preview/controls-core.mjs';
 const TEXT={en:{texture:'Texture'},ru:{texture:'Текстура'}},controls=createPreviewControls(TEXT),catalog={};
 const IDS=LEAF_REVIEW_BLOCKS.map(([id])=>id);

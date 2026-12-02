@@ -45,7 +45,7 @@ test('invalid stages and missing materials reject before attaching a partial mod
  const s=setup();delete s.E.mats[P+'1_tentacles'];assert.throws(s.build,/Missing model material/);assert.equal(s.E.group.children.length,0);assert.ok(s.Three.created.every(g=>g.disposed));
 });
 test('dried ghast review entry and shared picker keep all four stages independent of the edited image',async()=>{
- const {REVIEW_IDS,TEXT}=await import('../../preview/review-ids.mjs');
+ const {REVIEW_IDS,TEXT}=await import('../review/review-ids.mjs');
  const {createPreviewControls}=await import('../../preview/controls-core.mjs');
  assert.equal(REVIEW_IDS.filter(id=>id==='dried_ghast').length,1);
  assert.equal(TEXT.en.card_dried_ghast,'Dried ghast');assert.equal(TEXT.ru.card_dried_ghast,'Высушенный гаст');

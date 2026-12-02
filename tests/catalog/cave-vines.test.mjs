@@ -88,7 +88,7 @@ test('missing materials and allocation failure leave the scene and material poli
  }
 });
 test('weeping and twisting columns retain their existing orientation and bindings',async()=>{
- const {REVIEW_IDS,TEXT}=await import('../../preview/review-ids.mjs');
+ const {REVIEW_IDS,TEXT}=await import('../review/review-ids.mjs');
  const {createPreviewControls}=await import('../../preview/controls-core.mjs');
  const controls=createPreviewControls(TEXT);
  const labels={weeping_vines:['Weeping vines','Плакучие лианы'],twisting_vines:['Twisting vines','Вьющиеся лианы']};

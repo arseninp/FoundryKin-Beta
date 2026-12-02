@@ -46,7 +46,7 @@ test('missing materials never attach a partial barrel and free prepared geometry
  assert.equal(s.E.group.children.length,0);assert.ok(s.Three.created.every(g=>g.disposed));
 });
 test('barrel review entry and shared picker preserve default closed and independent PNG selection',async()=>{
- const {REVIEW_IDS,TEXT}=await import('../../preview/review-ids.mjs');
+ const {REVIEW_IDS,TEXT}=await import('../review/review-ids.mjs');
  const {createPreviewControls}=await import('../../preview/controls-core.mjs');
  assert.equal(REVIEW_IDS.filter(id=>id==='barrel').length,1);
  assert.equal(TEXT.en.card_barrel,'Barrel');assert.equal(TEXT.ru.card_barrel,'Бочка');
