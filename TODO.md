@@ -1,6 +1,6 @@
 # TODO — очередь, 2026-12-02
 
-Код: main a0c509b. Статус аудита — CONTEXT. Отложенное — docs/backlog.md. Структура — docs/structure.md. Прежняя подробная очередь на [7cfed34](https://github.com/arseninp/FoundryKin-Beta/blob/7cfed3426a0b69f8451aa555bb720989241ac8c9/TODO.md) не отменена сокращением.
+Код: main d34cb5b. Статус аудита — CONTEXT. Отложенное — docs/backlog.md. Структура — docs/structure.md. Прежняя подробная очередь на [7cfed34](https://github.com/arseninp/FoundryKin-Beta/blob/7cfed3426a0b69f8451aa555bb720989241ac8c9/TODO.md) не отменена сокращением.
 
 ## Сейчас
 
@@ -10,6 +10,7 @@
 - [x] Пакет 1: builder/ (коммит 0f09480): 49 файлов models/ → 8, пути заменены в 67 файлах. Тесты 850 из 850, сайт в браузере проверен владельцем. Тесты пока в tools/.
 - [x] Пакет 2: catalog/ (коммит 9bdd647): 29 файлов catalog/ и catalog/rules/ → 6, пути заменены в 85 файлах. Тесты 850 из 850, сайт проверен владельцем. Остальные 17 файлов catalog/ ждут пакетов 3, 5 и scripts/.
 - [x] Пакет 3a: preview/ (коммит a0c509b): resolver, variants, runtime, banner из 11 файлов, пути заменены в 43 файлах, workflow поправлены вручную. Тесты 850 из 850, Validate в CI зелёный.
+- [x] Пакет 3b: preview/ (коммиты f38b545 и d34cb5b): preview-controls, preview-config, preview-text → controls-core, controls-families, labels-families, labels-cards, labels-ui, review-ids; cauldron-controls и pitcher-controls слиты в controls-families. Пути заменены в 29 и 2 файлах. Тесты 850 из 850.
 - [ ] Решить: перенести тесты в tests/ отдельным пакетом (с правкой фильтра в validate.mjs) или вместе со всеми тестами в пакете 7.
 
 ## Пакеты рефакторинга, по порядку
@@ -18,7 +19,7 @@
 
 1. Сделано (0f09480): builder/, 49 файлов models/ → 8. Перенос тестов — см. «Сейчас».
 2. Сделано (9bdd647): catalog/, 29 файлов → 6. Осталось из этого пакета: fk-catalog-data.js → catalog/loader.js, audit.mjs → scripts/, catalog-audit.json → data/.
-3. Часть 3a сделана (a0c509b). Часть 3b: разрезание preview-controls, preview-config, preview-text на controls-core, controls-families, labels-a/b; тестовый срез (REVIEW_IDS, preview-*-data, корневой preview.mjs) → tests/review/. Затем отдельным коммитом таблица регистрации переключателей вместо цепочек if.
+3. Части 3a (a0c509b) и 3b (f38b545, d34cb5b) сделаны. Осталось в пакете: тестовый срез (review-ids, корневой preview.mjs, preview-*-data) → tests/review/ вместе с пакетом тестов; затем отдельным коммитом таблица регистрации переключателей вместо цепочек if.
 4. shared/ (i18n, меню и пикер состояний, палитры, стили, единый источник версии).
 5. editor/ (ядро, инструменты, холст, карточки, 3D-вид, сессия, палитры редактора).
 6. app/ (оболочка, паки, бэкапы, восстановление, справка). Бэкапы переносить после согласования ограничения «backup».

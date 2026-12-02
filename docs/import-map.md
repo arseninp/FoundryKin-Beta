@@ -1,8 +1,8 @@
-# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакетов 1–3a)
+# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакетов 1–3b)
 
-Код: main a0c509b (после пакетов 1–3a: models/ заменён на builder/, превью-файлы собраны в preview/, catalog/ и catalog/rules/ собраны в 6 файлов). Разделы 1–4 описывают состояние до пакета 1; названия models/*, catalog/<файл> и catalog/rules/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
+Код: main d34cb5b (после пакетов 1–3b: models/ заменён на builder/, превью-файлы собраны в preview/, catalog/ и catalog/rules/ собраны в 6 файлов). Разделы 1–4 описывают состояние до пакета 1; названия models/*, catalog/<файл> и catalog/rules/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
 
-## 0. Пакеты 1–3a: models/ → builder/, catalog/ → 6 файлов, превью → preview/ (выполнены)
+## 0. Пакеты 1–3b: models/ → builder/, catalog/ → 6 файлов, превью → preview/ (выполнены)
 
 | Новый файл | Старые файлы models/ |
 |---|---|
@@ -40,6 +40,19 @@
 | preview/banner.mjs | catalog/banner-controls, banner-preview |
 
 Что изменилось в загрузке: в import map index.html catalog/preview → preview/resolver, catalog/prepared-preview → preview/runtime (13 записей). Версии: fk-catalog-data.js, fk-core.js и preview-controls.mjs получили суффикс -p3. fk-catalog-data.js грузит ./preview/resolver.mjs; fk-core.js — ./preview/runtime.mjs и ./preview/banner.mjs. Встроенные скрипты workflow правились вручную: validate.yml (задача preview-slice) импортирует ./preview/resolver.mjs, catalog-candidate.yml — ./preview/runtime.mjs; в фильтр путей добавлен preview/**. В catalog/ осталось 7 файлов: audit, cauldron-controls, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection, pitcher-controls.
+
+Пакет 3b (f38b545 и d34cb5b):
+
+| Новый файл | Старые файлы |
+|---|---|
+| preview/controls-core.mjs | preview-controls (createPreviewControls и четыре оркестратора) |
+| preview/controls-families.mjs | preview-controls (таблицы и проверки по семействам), catalog/cauldron-controls, catalog/pitcher-controls |
+| preview/labels-cards.mjs | preview-text (CARDS) |
+| preview/labels-ui.mjs | preview-text (CONTROLS, createPreviewText), preview-config (TEXT) |
+| preview/labels-families.mjs | preview-config (списки цветов, шерсти, дерева, декора, свечей) |
+| preview/review-ids.mjs | preview-config (REVIEW_IDS), реэкспорт TEXT |
+
+Что изменилось в загрузке: в import map index.html ./preview-controls.mjs → ./preview/controls-core.mjs (версия -p3c). fk-core.js грузит динамически ./preview/controls-core.mjs и ./preview/labels-ui.mjs (версия fk-core.js -p3b). Корневой preview.mjs берёт REVIEW_IDS и TEXT из preview/review-ids.mjs и вызывает createPreviewControls из controls-core. Тесты, где есть REVIEW_IDS, идут в review-ids; тесты, которым нужен только TEXT, — в labels-ui. В catalog/ осталось 5 файлов: audit, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection.
 
 ## 1. Что грузит app.html
 
@@ -101,12 +114,13 @@ fk-catalog-data.js (классический загрузчик) динамич�
 5. view-alpha.test читает ../fk-view.js через readFileSync/vm: import-graph.test такую ссылку не видит, путь менять вручную.
 6. validate.yml жёстко держит пути: tools/validate.mjs, tools/model-coverage.mjs, ./preview.mjs, ./catalog/preview.mjs, tools/ci-banner.mjs, data/catalog-candidate. Менять вместе с пакетами 2, 3, 7.
 7. import-graph.test не сканирует tools/ и docs/. После переноса решить, какие папки сканировать. Динамические import() с версиями тест разбирает только в форме import('...').
-8. preview-config.mjs содержит и TEXT (его берёт редактор), и REVIEW_IDS (тестовое). Перед переносом разделить; списки, из которых строятся оба, сейчас не экспортируются.
+8. Решено в пакете 3b: TEXT лежит в preview/labels-ui.mjs, REVIEW_IDS — в preview/review-ids.mjs (реэкспортирует TEXT), списки — в preview/labels-families.mjs и экспортируются.
 9. Версии ?v= вписаны в строки импортов в fk-app.js, fk-tools.js, fk-core.js, fk-pack-*, fk-backup-host, fk-editor-palettes. При слиянии править вручную до появления единого источника версии.
 10. fk-catalog-data.js жёстко задаёт пути catalog/load, models/library, catalog/access, catalog/preview (см. раздел 2). Именно он собирает каталог для редактора, поэтому ошибка в этих путях сломает загрузку каталога без падения import-graph.test.
 11. Версии при слиянии: у файлов, чьё содержимое изменилось при прежнем адресе (fk-catalog-data.js, catalog/prepared-preview.mjs), версии ?v= подняты вручную до 0.9.17-b1; скрипт слияния этого не делал. Фильтры путей в workflow (catalog-candidate.yml: builder/**) тоже правятся вручную: скрипт их только показывает.
 12. После пакета 2 у четырёх файлов catalog/ (banner-controls, banner-preview, budding-amethyst-selection, fruit-stem-selection) содержимое изменилось при прежнем адресе, а версии ?v= для них нигде не заданы: старая копия в кэше браузера может жить до срока кэширования Pages (порядка десяти минут). Перед следующими пакетами искать такие файлы и поднимать версию там, где она есть.
 13. Встроенные скрипты workflow (validate.yml, catalog-candidate.yml) запускаются из корня репозитория: пути в них относятся к корню, а не к файлу workflow, поэтому скрипт слияния их только показывает. Правятся вручную и проверяются только в CI (задача preview-slice), локальный validate их не запускает.
+14. preview/review-ids.mjs реэкспортирует TEXT из labels-ui.mjs: импорты, где вместе нужны REVIEW_IDS и TEXT, идут в один файл. При переносе в tests/review/ сохранить реэкспорт или развести импорты тестов.
 
 ## 5. Не прочитано
 

@@ -1,6 +1,6 @@
 # Целевая структура репозитория — проект 2, 2026-12-01
 
-Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647) и 3a (preview/, a0c509b), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
+Статус: проект; применены пакеты 1 (builder/, 0f09480), 2 (catalog/, 9bdd647), 3a (preview/, a0c509b) и 3b (preview/, f38b545 и d34cb5b), 2026-12-02; остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
 
 ## Принципы
 
@@ -66,7 +66,7 @@ shared.mjs (только константы) входит в rules-parts, а н�
 
 Как выполнено (пакет 2, коммит 9bdd647). 29 файлов catalog/ и catalog/rules/ собраны в 6 файлов той же схемой разделов, что в builder/. На месте остались 17 файлов, которые принадлежат пакетам 3 и 5 и scripts/: audit, banner-controls, banner-preview, budding-amethyst-selection, cauldron-controls, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection, fruit-stem-preview, fruit-stem-selection, leaf-preview, pitcher-controls, prepared-preview, preview, sign-preview, vanilla-images; папки rules/ больше нет. Связи между группами: build → lookup, rules-sources, rules-identity; lookup → rules-parts; rules-identity → lookup, rules-parts; rules-sources и policy → rules-identity; циклов нет. Пути заменены в 85 файлах (builder/registry.mjs, fk-catalog-data.js, fk-core.js, index.html, тесты, tools/). Тестов 850 до и после; сайт проверен владельцем в браузере.
 
-## preview/ (продукт → 8 файлов; сделана часть 3a: resolver, variants, runtime, banner)
+## preview/ (продукт → 10 файлов; сделаны части 3a и 3b)
 
 | Файл | Источники | Байт |
 |---|---|---|
@@ -74,13 +74,18 @@ shared.mjs (только константы) входит в rules-parts, а н�
 | variants.mjs | leaf-preview, sign-preview, fruit-stem-preview, fruit-stem-selection, budding-amethyst-selection | 14227 |
 | runtime.mjs | prepared-preview, preview-images, vanilla-images | 14124 |
 | banner.mjs | banner-controls, banner-preview | 13791 |
-| controls-core.mjs | три функции preview-controls (previewFields, previewControlSpec, previewControlSelection) + cauldron-controls, pitcher-controls | ≈13000 |
-| controls-families.mjs | константы и проверки по семействам: кубы с индексом, хорус, грибы, снег, пахота, какао, лозы, мох, механизмы, рельсы, горшок | ≈14000 |
-| labels-a.mjs, labels-b.mjs | списки цветов, шерсти, дерева, декора из preview-config (без REVIEW_IDS) + preview-text; делится по семействам, не по языкам (оба языка в одном файле) | ≈31000 всего |
+| controls-core.mjs | preview-controls: createPreviewControls (previewFields, previewControlSpec, previewControlSelection, previewTextureField) | 10499 |
+| controls-families.mjs | константы и проверки по семействам: кубы с индексом, хорус, грибы, снег, пахота, какао, лозы, мох, механизмы, рельсы, горшок + cauldron-controls, pitcher-controls | 18325 |
+| labels-families.mjs | списки цветов, шерсти, дерева, декора, свечей из preview-config | 9567 |
+| labels-cards.mjs | CARDS из preview-text (названия карточек, EN/RU) | 12987 |
+| labels-ui.mjs | CONTROLS и createPreviewText из preview-text + сборка TEXT из preview-config | 9821 |
+| review-ids.mjs | REVIEW_IDS из preview-config (временно; уйдёт в tests/review/), реэкспортирует TEXT | 3915 |
 
-Редактор берёт из preview-config только TEXT; REVIEW_IDS и три preview-*-data вместе с корневым preview.mjs (14663) — только тестовый срез для CI. Они уходят в tests/review/ (≈ 3 файла) и не считаются продуктом. Для этого списки в preview-config нужно экспортировать (сейчас они const). Первый шаг — перенос без смены логики: константы и проверки семейств уходят в controls-families, три оркестратора остаются в controls-core. Таблица регистрации «семейство → поля, состояние, подписи» вместо цепочек if — отдельным коммитом после.
+Редактор берёт из preview-config только TEXT; REVIEW_IDS и три preview-*-data вместе с корневым preview.mjs (14663) — только тестовый срез для CI. Они уходят в tests/review/ (≈ 3 файла) и не считаются продуктом. REVIEW_IDS пока лежит в preview/review-ids.mjs (временно, до пакета с тестами); списки теперь экспортируются из labels-families.mjs. Таблица регистрации «семейство → поля, состояние, подписи» вместо цепочек if — отдельным коммитом после.
 
-Как выполнено (часть 3a, коммит a0c509b). resolver.mjs — перенос catalog/preview.mjs без обёртки (20019); variants.mjs, runtime.mjs (с preview-images из корня) и banner.mjs собраны схемой разделов, как в builder/ и catalog/ (14227, 14124, 13791). Связи: resolver → variants, runtime; runtime → banner; циклов нет. После 3a в catalog/ остались 7 файлов: audit, cauldron-controls, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection, pitcher-controls. Пути заменены в 43 файлах; в workflow пути правятся вручную (validate.yml, catalog-candidate.yml), фильтр catalog-candidate дополнен preview/**. Тестов 850 до и после; зелёный Validate в CI и сайт — со слов владельца. Часть 3b (разрезание preview-controls, preview-config, preview-text) не начата.
+Как выполнено (часть 3a, коммит a0c509b). resolver.mjs — перенос catalog/preview.mjs без обёртки (20019); variants.mjs, runtime.mjs (с preview-images из корня) и banner.mjs собраны схемой разделов, как в builder/ и catalog/ (14227, 14124, 13791). Связи: resolver → variants, runtime; runtime → banner; циклов нет. После 3a в catalog/ остались 7 файлов: audit, cauldron-controls, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection, pitcher-controls. Пути заменены в 43 файлах; в workflow пути правятся вручную (validate.yml, catalog-candidate.yml), фильтр catalog-candidate дополнен preview/**. Тестов 850 до и после; зелёный Validate в CI и сайт — со слов владельца. Часть 3b — ниже.
+
+Как выполнено (часть 3b, коммиты f38b545 и d34cb5b). preview-controls.mjs разрезан: константы и проверки по семействам ушли в controls-families.mjs, оркестраторы остались в controls-core.mjs. Константы переехали из замыкания createPreviewControls на уровень модуля: раньше они создавались при каждом вызове, теперь один раз при загрузке; после создания таблицы не меняются. preview-text.mjs и preview-config.mjs разрезаны по содержанию: labels-cards (CARDS), labels-ui (CONTROLS, createPreviewText, TEXT), labels-families (списки), review-ids (REVIEW_IDS; реэкспортирует TEXT, чтобы тесты, которым нужны оба имени, импортировали один файл). Вместо labels-a/labels-b получилось три файла: так размеры ровнее. cauldron-controls и pitcher-controls слиты в controls-families отдельным коммитом (d34cb5b) обёртками разделов. Связи: controls-core → controls-families, variants, banner; labels-ui → labels-cards, labels-families; review-ids → labels-families, labels-ui; циклов нет. Пути заменены в 29 файлах (разрезание) и 2 файлах (слияние); импорты preview-config разведены по строке: где есть REVIEW_IDS или import * as — в review-ids, где только TEXT — в labels-ui. Из фильтра catalog-candidate.yml убран пункт preview-controls.mjs (preview/** там уже есть). Версия fk-core.js поднята до -p3b, controls-core в import map — до -p3c. Тестов 850 до и после; для разрезания зелёный Validate и сайт — со слов владельца. В catalog/ осталось 5 файлов: audit, editor-comparison, editor-comparison-controls, editor-resource-usage, editor-selection. Не сделано: tests/review/ (корневой preview.mjs, preview-*-data и review-ids) и таблица регистрации переключателей.
 
 ## shared/ (→ 6 файлов)
 
