@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/catalog-candidate.yml'
       - 'tools/**'
+      - 'tests/**'
       - 'catalog/**'
       - 'builder/**'
       - 'preview/**'
@@ -24,7 +25,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test catalog tools
-        run: node --test tools/*.test.mjs
+        run: node --test tests/*/*.test.mjs
       - name: Read pinned official sources
         uses: actions/checkout@v4
         with:
@@ -121,7 +122,7 @@ jobs:
           import assert from 'node:assert/strict';
           import {readCandidate} from './tools/model-coverage.mjs';
           import {compileModelCatalog} from './builder/registry.mjs';
-          import {createThreeMock} from './tools/three-mock.mjs';
+          import {createThreeMock} from './tests/helpers/three-mock.mjs';
           const input = readCandidate('data/catalog-candidate');
           const {catalog} = compileModelCatalog(input, createThreeMock());
           assert.ok(Object.keys(catalog.items).length > 0);

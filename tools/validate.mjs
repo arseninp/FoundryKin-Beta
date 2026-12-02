@@ -3,7 +3,7 @@ import {execFileSync, spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 const names = execFileSync('git', ['ls-files', '-z'], {encoding: 'utf8'}).split('\0').filter(Boolean);
 const sources = names.filter(name => /\.(?:js|mjs)$/.test(name));
-const tests = names.filter(name => name.startsWith('tools/') && name.endsWith('.test.mjs'));
+const tests = names.filter(name => name.startsWith('tests/') && name.endsWith('.test.mjs'));
 if (!sources.length || !tests.length) throw new Error('No tracked sources or tests found');
 for (const name of names.filter(name => /\.(?:js|mjs|css|html|md|json|yml)$/.test(name))) {
   if (readFileSync(name).length >= 25000) throw new Error('File must be below 25000 bytes: ' + name);

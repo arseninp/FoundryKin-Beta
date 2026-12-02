@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/catalog-audit.yml'
       - 'tools/audit-catalog-source.mjs'
-      - 'tools/audit-catalog-source.test.mjs'
+      - 'tests/repo/audit-catalog-source.test.mjs'
 permissions:
   contents: write
 concurrency:
@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test preparation tools
-        run: node --test tools/*.test.mjs
+        run: node --test tests/*/*.test.mjs
       - name: Read official release sources
         uses: actions/checkout@v4
         with:
