@@ -1,6 +1,21 @@
-# Карта зависимостей — 2026-12-01 (пакет 0, черновик 3)
+# Карта зависимостей — 2026-12-02 (пакет 0, обновлено после пакета 1)
 
-Код: main 7a91c8f (код как на d1169f7). Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
+Код: main 0f09480 (после пакета 1: models/ заменён на builder/). Разделы 1–4 описывают состояние до пакета 1; названия models/* в них исторические, соответствие старых и новых имён — в разделе 0. Составлено чтением файлов и поиском кода через GitHub; тесты и Validate ассистент не запускал и результатов не видел. Зелёный Validate и проверка питчера — со слов владельца. Знак «?» — не прочитано, не проверено.
+
+## 0. Пакет 1: models/ → builder/ (выполнен, 0f09480)
+
+| Новый файл | Старые файлы models/ |
+|---|---|
+| builder/core.mjs | shapes, primitives, planar, materials, textures |
+| builder/registry.mjs | registry, library |
+| builder/plants.mjs | plants, growth, stems, pitcher, flowerbeds, bamboo, propagule |
+| builder/wild.mjs | cave-vines, dripleaf, strands, moss, azalea, potted-azalea, aquatic, liquids, fire, gels |
+| builder/furniture.mjs | barrel, chests, shulker-boxes, beds, doors, signs, banners |
+| builder/creatures.mjs | skulls, dragon-head, piglin-head, copper-golem-statue, dried-ghast, amethyst, sculk |
+| builder/machines.mjs | redstone, mechanisms, tracks, wires, lights, specials |
+| builder/workshop.mjs | workshop, fixtures, fittings, metals, structures |
+
+Что изменилось в загрузке: import map index.html — 13 записей, пять из них builder/ (registry, wild, creatures, machines, core, все ?v=0.9.17). fk-catalog-data.js?v=0.9.17-b1 берёт компилятор из ./builder/registry.mjs (раньше models/library.mjs). catalog/prepared-preview.mjs?v=0.9.17-b1 берёт материалы и текстуры из ../builder/core.mjs. Фильтр путей catalog-candidate.yml — builder/**. Около 60 тестов остались в tools/, в них изменены только пути; 850 из 850 до и после. docs/index.md, на который ссылаются шапки builder/*.mjs, будет создан в пакете 7.
 
 ## 1. Что грузит app.html
 
@@ -33,11 +48,11 @@ CSS: fk-base, fk-menu, fk-model-state, fk-png-viewport (0.9.17), fk-editor-palet
 
 Классические скрипты по порядку: fk-log, fk-i18n (0.9.19-p10), Three r128 (CDN), fk-catalog-data, fk-view (0.9.24), fk-menu (0.9.17-u04), fk-model-state (0.9.26), fk-core (0.9.29-p10), fk-png-viewport (0.9.19-p05), fk-pixel-grid, fk-tools (0.9.26-p07), fk-grid (0.9.34), fk-help.
 
-Import map (16 записей): catalog/editor-resource-usage, preview-controls, catalog/load, catalog/access, catalog/preview, models/library, catalog/prepared-preview, catalog/rules/skull-sources, models/azalea, copper-golem-statue, lights, materials, moss, piglin-head, planar, registry и fk-editor-palettes (ключ ?v=0.9.21 → значение ?v=0.9.22). Это не весь граф импортов.
+Import map (до пакета 1 — 16 записей, сейчас 13): catalog/editor-resource-usage, preview-controls, catalog/load, catalog/access, catalog/preview, models/library, catalog/prepared-preview, catalog/rules/skull-sources, models/azalea, copper-golem-statue, lights, materials, moss, piglin-head, planar, registry и fk-editor-palettes (ключ ?v=0.9.21 → значение ?v=0.9.22). Это не весь граф импортов.
 
 fk-core.js загружает динамически (десять импортов при старте): catalog/editor-selection, FKCatalogData.loadCompiled (fk-catalog-data.js), preview-controls, preview-config (берёт TEXT), preview-images, catalog/editor-resource-usage, catalog/rules/icons, catalog/editor-comparison (?v=0.9.14), catalog/editor-comparison-controls (?v=0.9.14), catalog/vanilla-images (?v=0.9.26); позже по требованию catalog/banner-preview. fk-tools.js загружает fk-editor-palettes.mjs?v=0.9.21, тот — fk-palettes.mjs?v=0.9.20.
 
-fk-catalog-data.js (классический загрузчик) динамически импортирует жёсткими путями ./catalog/load.mjs (assembleChunks), ./models/library.mjs (compileModelCatalog), ./catalog/access.mjs, ./catalog/preview.mjs. При переносе в пакетах 1–3 эти четыре пути менять одновременно.
+fk-catalog-data.js (классический загрузчик) динамически импортирует жёсткими путями ./catalog/load.mjs (assembleChunks), ./builder/registry.mjs (compileModelCatalog; до пакета 1 — ./models/library.mjs), ./catalog/access.mjs, ./catalog/preview.mjs. При переносе в пакетах 1–3 эти четыре пути менять одновременно.
 
 ## 3. Цепочки модулей (проверено поиском кода и чтением)
 
@@ -65,6 +80,7 @@ fk-catalog-data.js (классический загрузчик) динамич�
 8. preview-config.mjs содержит и TEXT (его берёт редактор), и REVIEW_IDS (тестовое). Перед переносом разделить; списки, из которых строятся оба, сейчас не экспортируются.
 9. Версии ?v= вписаны в строки импортов в fk-app.js, fk-tools.js, fk-core.js, fk-pack-*, fk-backup-host, fk-editor-palettes. При слиянии править вручную до появления единого источника версии.
 10. fk-catalog-data.js жёстко задаёт пути catalog/load, models/library, catalog/access, catalog/preview (см. раздел 2). Именно он собирает каталог для редактора, поэтому ошибка в этих путях сломает загрузку каталога без падения import-graph.test.
+11. Версии при слиянии: у файлов, чьё содержимое изменилось при прежнем адресе (fk-catalog-data.js, catalog/prepared-preview.mjs), версии ?v= подняты вручную до 0.9.17-b1; скрипт слияния этого не делал. Фильтры путей в workflow (catalog-candidate.yml: builder/**) тоже правятся вручную: скрипт их только показывает.
 
 ## 5. Не прочитано
 

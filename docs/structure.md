@@ -1,6 +1,6 @@
 # Целевая структура репозитория — проект 2, 2026-12-01
 
-Статус: проект для согласования, ничего не применено. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
+Статус: проект; применён пакет 1 (builder/, коммит 0f09480, 2026-12-02), остальные пакеты не начаты. Раскладка больших тематических файлов согласована владельцем в чате; состав каждого файла проверяется в начале своего пакета. «≈» — оценка по прочитанному коду, точные байты будут после переноса. Зависимости — docs/import-map.md.
 
 ## Принципы
 
@@ -20,7 +20,7 @@
 ```
 /  index.html  app.html  README.md
 app/      оболочка: паки, бэкапы, восстановление, настройки, мост к редактору
-ed itor/   редактор: ядро, 3D, холст, рисование, панели, карточки, сессия, палитры
+editor/    редактор: ядро, 3D, холст, рисование, панели, карточки, сессия, палитры
 shared/   общее: тексты, меню, палитры, журнал и справка, стили, версия
 preview/  что и как показывать для выбранного блока и состояния
 builder/  построитель моделей: вся геометрия
@@ -31,22 +31,24 @@ tests/    тесты по папкам кода + tests/review (тестовый
 docs/     навигатор index.md, документация, archive/
 ```
 
-## builder/ ← models/ (49 → 8 файлов, 4 темы)
+## builder/ ← models/ (49 → 8 файлов, 4 темы; сделано в пакете 1)
 
-Весь код построителя 145605 байт; при пределе 25000 нужно минимум 6 файлов, поэтому 2–4 файла на построитель невозможно. Суммы проверены по реальным размерам файлов.
+Весь код построителя 145605 байт; при пределе 25000 нужно минимум 6 файлов, поэтому 2–4 файла на построитель невозможно. Байты в таблице — фактические размеры файлов builder/ после слияния, всего 151312 (исходные файлы давали 145605; разница в основном от заголовков и обёрток разделов, по файлам не разбиралась).
 
 | Тема | Файл | Источники | Байт |
 |---|---|---|---|
-| Основа | core.mjs | shapes, primitives, planar, materials, textures | 19551 |
-| Основа | registry.mjs | registry, library | 10288 |
-| Природа | plants.mjs | plants, growth, stems, pitcher, flowerbeds, bamboo, propagule | 20005 |
-| Природа | wild.mjs | cave-vines, dripleaf, strands, moss, azalea, potted-azalea, aquatic, liquids, fire, gels | 19927 |
-| Предметы | furniture.mjs | barrel, chests, shulker-boxes, beds, doors, signs, banners | 16435 |
-| Предметы | creatures.mjs | skulls, dragon-head, piglin-head, copper-golem-statue, dried-ghast, amethyst, sculk | 18278 |
-| Предметы | machines.mjs | redstone, mechanisms, tracks, wires, lights, specials | 22178 |
-| Предметы | workshop.mjs | workshop, fixtures, fittings, metals, structures | 18943 |
+| Основа | core.mjs | shapes, primitives, planar, materials, textures | 20437 |
+| Основа | registry.mjs | registry, library | 9759 |
+| Природа | plants.mjs | plants, growth, stems, pitcher, flowerbeds, bamboo, propagule | 20817 |
+| Природа | wild.mjs | cave-vines, dripleaf, strands, moss, azalea, potted-azalea, aquatic, liquids, fire, gels | 21183 |
+| Предметы | furniture.mjs | barrel, chests, shulker-boxes, beds, doors, signs, banners | 17395 |
+| Предметы | creatures.mjs | skulls, dragon-head, piglin-head, copper-golem-statue, dried-ghast, amethyst, sculk | 19138 |
+| Предметы | machines.mjs | redstone, mechanisms, tracks, wires, lights, specials | 22969 |
+| Предметы | workshop.mjs | workshop, fixtures, fittings, metals, structures | 19614 |
 
-Связи: все семейства → core (shapes); amethyst (creatures) → planar (core); specials (machines) → fire (wild); skulls → piglin-head, dragon-head внутри creatures; registry → все фабрики и catalog/build, policy, rules-identity. machines.mjs уже выше цели 22000: первый кандидат на деление (механика отдельно, спецблоки отдельно). Питчер остаётся в plants.mjs; состояние pod/stage — в preview/controls-families.mjs. Регистр требует проверки перед переносом: library совмещает регистрацию моделей и границу компилятора.
+Связи: все семейства → core (shapes); amethyst (creatures) → planar (core); specials (machines) → fire (wild); skulls → piglin-head, dragon-head внутри creatures; registry → все фабрики и catalog/build, policy, rules-identity. machines.mjs (22969) выше цели 22000: первый кандидат на деление (механика отдельно, спецблоки отдельно). Питчер остаётся в plants.mjs; состояние pod/stage — в preview/controls-families.mjs. registry.mjs совмещает createModelRegistry и library (границу компилятора): тесты, которым нужен только реестр, теперь загружают все фабрики. Вынести createModelRegistry (3144 байта) в core.mjs — решение отдельным коммитом.
+
+Как выполнено (пакет 1, коммит 0f09480). Каждый старый файл стал разделом внутри группы: комментарий с исходным именем и блок const {экспорты} = (() => { ... })(); одинаковые имена (Q, FACES, FULL) не конфликтуют, код и комментарии не менялись, имена экспортов прежние. Порядок разделов — по зависимостям внутри группы; связи между группами идут через ./core.mjs, ./wild.mjs и т. д. Пути заменены в 67 файлах (тесты, fk-catalog-data.js, index.html, preview.mjs, catalog/prepared-preview.mjs, tools/model-coverage.mjs, tools/compiled-model-fixture.mjs, фильтр путей в catalog-candidate.yml). Import map в index.html — 13 записей; версии fk-catalog-data.js и catalog/prepared-preview.mjs подняты до 0.9.17-b1. Тестов 850 до и после, все прошли; сайт проверен владельцем в браузере. Тесты остались в tools/. Следом отдельными коммитами: вынести общие константы из разделов и снять обёртки; делить machines.mjs.
 
 ## catalog/ (46 → 6 + загрузчик)
 
