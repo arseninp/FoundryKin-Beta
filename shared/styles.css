@@ -75,3 +75,7 @@ button,input,select,textarea{font-family:inherit}
 #slots .seg{margin-top:6px;padding:0;border:0;background:none;gap:6px;flex-direction:column;flex-wrap:nowrap}
 #slots .fkResourceName{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
 #slots .fkResourceIconBadge{flex:none;white-space:nowrap;padding:2px 7px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mute);font-size:11px;font-weight:500;line-height:1.3}
+
+/* UI foundation (package 8): one focus ring; no scrollbars on touch screens, scrolling is kept. */
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(pointer:coarse){.screen,.fkSheet,.fkRecovery,#fkPaletteHold{scrollbar-width:none}.screen::-webkit-scrollbar,.fkSheet::-webkit-scrollbar,.fkRecovery::-webkit-scrollbar,#fkPaletteHold::-webkit-scrollbar{display:none}}

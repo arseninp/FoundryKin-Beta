@@ -1,4 +1,4 @@
-/* Shell layout and screen-specific components. Shared foundation is in fk-base.css. */
+/* Shell layout and screen-specific components. Shared foundation is in shared/styles.css. */
 html{height:100%;overflow:hidden}
 body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 button,.btn,h2,#top .t,.big{font-weight:800}
