@@ -12,7 +12,7 @@ function mountPackRecovery(document,options){
  let context=null,active=null,recovering=false;
  const t=key=>TEXT[options.lang()==='ru'?'ru':'en'][key];
  function el(tag,id,cls){const node=document.createElement(tag);node.id=id;if(cls)node.className=cls;return node;}
- const dialog=el('dialog','fkPackRecovery','tcard fkRecovery'),title=el('h2','fkPackRecoveryTitle'),body=el('p','fkPackRecoveryBody','lbl'),error=el('p','fkPackRecoveryError','lbl'),row=el('div','fkPackRecoveryActions','row'),keep=el('button','fkPackRecoveryKeep','btn'),reload=el('button','fkPackRecoveryReload','btn');
+ const dialog=el('dialog','fkPackRecovery','tcard fkRecovery'),title=el('h2','fkPackRecoveryTitle'),body=el('p','fkPackRecoveryBody','lbl'),error=el('p','fkPackRecoveryError','lbl fkError'),row=el('div','fkPackRecoveryActions','row'),keep=el('button','fkPackRecoveryKeep','btn'),reload=el('button','fkPackRecoveryReload','btn');
  dialog.setAttribute('aria-labelledby',title.id);dialog.setAttribute('aria-describedby',body.id);error.setAttribute('role','status');
  keep.type=reload.type='button';keep.autofocus=true;row.appendChild(keep);row.appendChild(reload);
  for(const node of [title,body,error,row])dialog.appendChild(node);document.body.appendChild(dialog);

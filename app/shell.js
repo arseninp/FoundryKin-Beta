@@ -199,7 +199,7 @@ function savePackForm(writeOptions){
   return result&&typeof result.then==='function'?Promise.resolve(result).then(acknowledged):acknowledged(result);
 }
 import('./packs-screens.mjs?v=0.9.40-p6').then(function(module){
-  packForm=module.mountPackForm(document,{getData:function(){return data},active:active,isNew:function(){return editNew},saved:function(){editNew=false},setDirty:function(value){editDirty=value},current:function(){return top()==='edit'},save:savePackForm,uuid:uuid,manifest:manifest,icon:ICON,say:say,t:T});
+  packForm=module.mountPackForm(document,{getData:function(){return data},active:active,isNew:function(){return editNew},saved:function(){editNew=false;if(top()==='edit'&&stack.length>1){stack.pop();render()}},setDirty:function(value){editDirty=value},current:function(){return top()==='edit'},save:savePackForm,uuid:uuid,manifest:manifest,icon:ICON,say:say,t:T});
   if(top()==='edit')packForm.fill();
 }).catch(function(){say('msg.file_unreadable')});
 

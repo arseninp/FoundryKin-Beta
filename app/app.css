@@ -18,7 +18,7 @@ body.findSearch #top{display:none}
 .screen.on{display:block}
 #s-add{padding:0;max-width:none;overflow:hidden}
 #s-add iframe{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;display:block;background:var(--bg)}
-#addErr{display:none;position:absolute;left:12px;right:12px;top:calc(var(--fk-header-reserve) + env(safe-area-inset-top,0px));z-index:3;background:var(--panel);border:2px solid var(--red);border-radius:10px;padding:12px}
+#addErr{display:none;position:absolute;left:12px;right:12px;top:calc(var(--fk-header-reserve) + env(safe-area-inset-top,0px));z-index:3}
 h2{font-size:16px;margin:14px 0 8px}
 .lbl{font-size:13px;color:var(--mute);margin:10px 0 4px}
 input[type=text],select,textarea{width:100%;min-height:40px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
@@ -74,3 +74,4 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .fkRecovery .row{margin-bottom:0}
 .fkRecovery .lbl{color:var(--ink);font-size:15px;line-height:1.45}
 .fkRecovery #fkPackRecoveryError:empty{display:none}
+.fkError{background:var(--panel);border:2px solid var(--red);border-radius:10px;padding:12px;color:var(--ink)}
