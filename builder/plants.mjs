@@ -1,17 +1,20 @@
 /* builder/plants.mjs — crops, flowers, growth stages. Sources: plants, growth, stems, pitcher, flowerbeds, bamboo, propagule. Map: docs/index.md */
-import {composeShape, requireRoles} from './core.mjs';
+import {composeShape, requireRoles, requireShapeThree, Q} from './core.mjs';
+
+/* Two double-sided planes crossed at a right angle: w wide, h high, centred at height y. */
+function crossedPlanes(p, path, w, h, y) {
+ p.face(path, w, h, 0, y, 0, 0, 0, null, true);p.face(path, w, h, 0, y, 0, 0, Q, null, true);
+}
 
 /* ── plants (was models/plants.mjs) ── */
-const {createPlantModels} = (() => {
 /* Tall flowers, spore blossom and sunflower migrated from FKFixtures and FKCuration. */
-const Q = Math.PI / 2;
 function createPlantModels(Three) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Plant models require Three');
+ requireShapeThree(Three, 'Plant');
  function flower(E) {
   const f = requireRoles(E, ['up', 'down'], 'tall flower');
   composeShape(Three, E, p => {
    for (const [id, y] of [[f.down, -.5], [f.up, .5]]) {
-    p.face(id, Math.SQRT2, 1, 0, y, 0, 0, 0, null, true);p.face(id, Math.SQRT2, 1, 0, y, 0, 0, Q, null, true);
+    crossedPlanes(p, id, Math.SQRT2, 1, y);
    }
   });
  }
@@ -111,15 +114,11 @@ function createPlantModels(Three) {
  }
  return [{id: 'flower', scale: 1.4, mode: 'volume', build: flower}, {id: 'spore_blossom', scale: 1, mode: 'volume', build: spore}, {id: 'sunflower', scale: 1.4, mode: 'volume', build: sunflower}, {id:'chorus_plant',scale:1,mode:'volume',build:chorusPlant}, {id:'chorus_flower',scale:1,mode:'volume',build:chorusFlower}];
 }
-return {createPlantModels};
-})();
 
 /* ── growth (was models/growth.mjs) ── */
-const {createGrowthModels} = (() => {
 /* Crops, turtle egg, sniffer egg and vine columns migrated from FKBlocksB and FKCuration. Stage is explicit, never the edited texture slot. */
-const Q = Math.PI / 2;
 function createGrowthModels(Three) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Growth models require Three');
+ requireShapeThree(Three, 'Growth');
  /* Four planes at 4 and 12 px (Java crop model); the bound stage image is the only material. */
  function crop(E) {
   const id = requireRoles(E, ['stage'], 'crop').stage;
@@ -150,21 +149,18 @@ function createGrowthModels(Three) {
   const f = requireRoles(E, ['up', 'down'], 'vine column'), weeping = E.cur === 'weeping_vines';
   composeShape(Three, E, p => {
    for (const [id, y] of [[f.down, weeping ? -.5 : .5], [f.up, weeping ? .5 : -.5]]) {
-    p.face(id, Math.SQRT2, 1, 0, y, 0, 0, 0, null, true);p.face(id, Math.SQRT2, 1, 0, y, 0, 0, Q, null, true);
+    crossedPlanes(p, id, Math.SQRT2, 1, y);
    }
   });
  }
  return [{id: 'crop', scale: 1, mode: 'volume', build: crop}, {id: 'turtle_egg', scale: 1, mode: 'volume', build: egg}, {id: 'vines', scale: 1.4, mode: 'volume', build: vines}, {id: 'sniffer_egg', scale: 1, mode: 'volume', build: snifferEgg}];
 }
-return {createGrowthModels};
-})();
 
 /* ── stems (was models/stems.mjs) ── */
-const {createStemModels} = (() => {
 /* Java-reference stem_growth0..7 and stem_fruit geometry; materials and game tint remain renderer-owned. */
-const TURN=Object.freeze({west:0,north:-Math.PI/2,east:Math.PI,south:Math.PI/2});
+const STEM_TURN=Object.freeze({west:0,north:-Math.PI/2,east:Math.PI,south:Math.PI/2});
 function createStemModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Stem models require Three');
+ requireShapeThree(Three,'Stem');
  function cross(p,path,height) {
   const y=(height/2-9)/16;
   for(const [angle,mirror] of [[5*Math.PI/4,false],[Math.PI/4,true],[-Math.PI/4,false],[3*Math.PI/4,true]]) {
@@ -175,11 +171,11 @@ function createStemModels(Three) {
   const state=E?.state??{},stage=state.stage===undefined?0:state.stage,attached=state.attached===undefined?false:state.attached,facing=state.facing===undefined?'west':state.facing;
   if(!Number.isInteger(stage)||stage<0||stage>7)throw new Error('Invalid stem stage');
   if(typeof attached!=='boolean')throw new Error('Invalid stem attached state');
-  if(typeof facing!=='string'||!Object.hasOwn(TURN,facing))throw new Error('Invalid stem facing');
+  if(typeof facing!=='string'||!Object.hasOwn(STEM_TURN,facing))throw new Error('Invalid stem facing');
   const f=requireRoles(E,attached?['stem','upperstem']:['stem'],'stem');
   composeShape(Three,E,p=>{
    if(!attached){cross(p,f.stem,2*(stage+1));return;}
-   p.turned(TURN[facing],inner=>{
+   p.turned(STEM_TURN[facing],inner=>{
     cross(inner,f.stem,8);
     inner.face(f.upperstem,9/16,1,-7/32,0,0,0,Math.PI,[9,0,0,16]);
     inner.face(f.upperstem,9/16,1,-7/32,0,0,0,0,[0,0,9,16]);
@@ -188,14 +184,11 @@ function createStemModels(Three) {
  }
  return [{id:'stem',scale:1,mode:'volume',build}];
 }
-return {createStemModels};
-})();
 
 /* ── pitcher (was models/pitcher.mjs) ── */
-const {createPitcherModels} = (() => {
 /* Accepted FKCuration pitcher geometry. Stage 0 is the bare pod; the grown stage 4 may also be shown without its pod. Both are independent of the edited PNG. */
 function createPitcherModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Pitcher models require Three');
+ requireShapeThree(Three,'Pitcher');
  function build(E) {
   if(!E||!['pitcher_crop','pitcher_plant'].includes(E.cur))throw new Error('Unknown pitcher object');
   const stage=E.state?.stage??(E.cur==='pitcher_plant'?4:0),pod=E.state?.pod??true;
@@ -208,48 +201,41 @@ function createPitcherModels(Three) {
   composeShape(Three,E,p=>{
    if(pod)p.box([3,-9,3],[13,-3,13],{up:f.pod_top,down:f.pod_bottom,north:f.pod_side,south:f.pod_side,east:f.pod_side,west:f.pod_side},{up:[3,3,13,13],down:[3,3,13,13],north:side,south:side,east:side,west:side});
    if(stage===0)return;
-   const cross=(path,h,y)=>{p.face(path,Math.SQRT2,h,0,y,0,0,0,null,true);p.face(path,Math.SQRT2,h,0,y,0,0,Math.PI/2,null,true);};
+   const cross=(path,h,y)=>crossedPlanes(p,path,Math.SQRT2,h,y);
    cross(f['lower_'+stage],1,stage<=2?-.1875:-.5);
    if(stage>=3)cross(f['upper_'+stage],1,.5);
   });
  }
  return [{id:'pitcher',scale:1.4,mode:'volume',build}];
 }
-return {createPitcherModels};
-})();
 
 /* ── flowerbeds (was models/flowerbeds.mjs) ── */
-const {createFlowerbedModels} = (() => {
 /* Accepted FKBlocksB flowerbed layout: four flower quadrants and eight crossed stems. */
-const BEDS=[[4,4,2.99,[0,0,8,8]],[4,12,1,[0,8,8,16]],[12,12,2,[8,8,16,16]],[12,4,2,[8,0,16,8]]];
-const STEMS=[[4.49,1.52,2.99,4,7],[1.48,5.44,2.99,4,7],[6.43,6.51,2.99,4,7],[4.53,11.54,1,6,7],[11.99,13.97,2,5,7],[14.5,10.47,2,5,7],[9.48,9.48,2,5,7],[11.45,3.51,2,5,7]];
+const FLOWERBED_BEDS=[[4,4,2.99,[0,0,8,8]],[4,12,1,[0,8,8,16]],[12,12,2,[8,8,16,16]],[12,4,2,[8,0,16,8]]];
+const FLOWERBED_STEMS=[[4.49,1.52,2.99,4,7],[1.48,5.44,2.99,4,7],[6.43,6.51,2.99,4,7],[4.53,11.54,1,6,7],[11.99,13.97,2,5,7],[14.5,10.47,2,5,7],[9.48,9.48,2,5,7],[11.45,3.51,2,5,7]];
 function createFlowerbedModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Flowerbed models require Three');
+ requireShapeThree(Three,'Flowerbed');
  function build(E) {
   const f=requireRoles(E,['flower','stem'],'flowerbed');
   composeShape(Three,E,p=>{
-   for(const b of BEDS)p.face(f.flower,.5,.5,(b[0]-8)/16,(b[2]-8)/16,(b[1]-8)/16,-Math.PI/2,0,b[3],true);
-   for(const s of STEMS)for(const angle of [Math.PI/4,-Math.PI/4])p.face(f.stem,1/16,s[2]/16,(s[0]-8)/16,(s[2]/2-8)/16,(s[1]-8)/16,0,angle,[0,s[3],1,s[4]],true);
+   for(const b of FLOWERBED_BEDS)p.face(f.flower,.5,.5,(b[0]-8)/16,(b[2]-8)/16,(b[1]-8)/16,-Math.PI/2,0,b[3],true);
+   for(const s of FLOWERBED_STEMS)for(const angle of [Math.PI/4,-Math.PI/4])p.face(f.stem,1/16,s[2]/16,(s[0]-8)/16,(s[2]/2-8)/16,(s[1]-8)/16,0,angle,[0,s[3],1,s[4]],true);
   });
  }
  return [{id:'flowerbed',scale:1,mode:'volume',build}];
 }
-return {createFlowerbedModels};
-})();
 
 /* ── bamboo (was models/bamboo.mjs) ── */
-const {createBambooModels} = (() => {
 /* Bamboo family migrated from FKShapes and FKFixtures. Java fence geometry is a reference; Bedrock atlas regions and catalog paths are used. */
-const Q = Math.PI / 2;
-const STEM = {north: [0, 0, 3, 16], south: [0, 0, 3, 16], east: [0, 0, 3, 16], west: [0, 0, 3, 16], up: [13, 0, 16, 3], down: [13, 4, 16, 7]};
+const BAMBOO_STEM = {north: [0, 0, 3, 16], south: [0, 0, 3, 16], east: [0, 0, 3, 16], west: [0, 0, 3, 16], up: [13, 0, 16, 3], down: [13, 4, 16, 7]};
 function createBambooModels(Three) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Bamboo models require Three');
+ requireShapeThree(Three, 'Bamboo');
  function bamboo(E) {
   const f = requireRoles(E, ['north', 'east', 'south', 'up'], 'bamboo');
   composeShape(Three, E, p => {
-   for (const y of [-1, 0, 1]) p.prism(.1875, 1, .1875, 0, y, 0, f.north, STEM, 16);
+   for (const y of [-1, 0, 1]) p.prism(.1875, 1, .1875, 0, y, 0, f.north, BAMBOO_STEM, 16);
    for (const [path, w, h, y] of [[f.east, .6, .5, -1.3], [f.south, .9, 1, 0], [f.up, .9, 1, 1]]) {
-    p.face(path, w, h, 0, y, 0, 0, 0, null, true);p.face(path, w, h, 0, y, 0, 0, Q, null, true);
+    crossedPlanes(p, path, w, h, y);
    }
   });
  }
@@ -282,30 +268,27 @@ function createBambooModels(Three) {
  }
  return [{id: 'bamboo', scale: 1.8, mode: 'volume', build: bamboo}, {id: 'bamboo_fence', scale: 1, mode: 'volume', build: fence}, {id: 'bamboo_gate', scale: 1, mode: 'volume', build: gate}];
 }
-return {createBambooModels};
-})();
 
 /* ── propagule (was models/propagule.mjs) ── */
-const {createPropaguleModels} = (() => {
 /* Java-reference propagule geometry with owned Bedrock textures; no slot-driven state. */
-const Q=Math.PI/2,R=Math.PI/4;
-const LEAVES=Object.freeze([
+const EIGHTH_TURN=Math.PI/4;
+const PROPAGULE_LEAVES=Object.freeze([
  {x:8,z:11.07193,axis:'x',angle:Math.PI/8,up:180,down:0},
  {x:11.07193,z:8,axis:'z',angle:-Math.PI/8,up:90,down:90},
  {x:8,z:4.92807,axis:'x',angle:-Math.PI/8,up:0,down:180},
  {x:4.92807,z:8,axis:'z',angle:Math.PI/8,up:270,down:270}
 ]);
 function createPropaguleModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Propagule models require Three');
+ requireShapeThree(Three,'Propagule');
  function crossed(p,path,width,height,y,uv) {
-  for(const angle of [R,R+Math.PI,R+Q,R-Q])p.face(path,width,height,0,y,0,0,angle,uv);
+  for(const angle of [EIGHTH_TURN,EIGHTH_TURN+Math.PI,EIGHTH_TURN+Q,EIGHTH_TURN-Q])p.face(path,width,height,0,y,0,0,angle,uv);
  }
  function body(p,path,bottom,top,side,up,down) {
   const F=Object.fromEntries(['north','south','east','west','up','down'].map(face=>[face,path]));
   p.box([7,bottom,7],[9,top,9],F,{north:side,south:side,east:side,west:side,up,down});
  }
  function leaves(p,path) {
-  for(const leaf of LEAVES) {
+  for(const leaf of PROPAGULE_LEAVES) {
    const c=Math.cos(leaf.angle),s=Math.sin(leaf.angle);let x=leaf.x-8,y=13.61104-16,z=leaf.z-8;
    if(leaf.axis==='x')[y,z]=[y*c-z*s,y*s+z*c];else [x,y]=[x*c-y*s,x*s+y*c];
    const rx=leaf.axis==='x'?leaf.angle:0,ry=leaf.axis==='z'?leaf.angle:0;
@@ -333,7 +316,5 @@ function createPropaguleModels(Three) {
  }
  return [{id:'mangrove_propagule',scale:1,mode:'volume',build}];
 }
-return {createPropaguleModels};
-})();
 
 export {createPlantModels, createGrowthModels, createStemModels, createPitcherModels, createFlowerbedModels, createBambooModels, createPropaguleModels};
