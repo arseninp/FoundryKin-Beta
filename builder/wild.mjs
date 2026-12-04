@@ -1,5 +1,5 @@
 /* builder/wild.mjs — vines, moss, water, fire, gels. Sources: cave-vines, dripleaf, strands, moss, azalea, potted-azalea, aquatic, liquids, fire, gels. Map: docs/index.md */
-import {composeShape, requireRoles, requireShapeThree, readState, Q, FULL} from './core.mjs';
+import {composeShape, requireRoles, requireShapeThree, readState, crossedPlanes, Q, FULL} from './core.mjs';
 
 /* Face order shared by liquids, fire and gels. */
 const SIX_FACES=Object.freeze(['up','down','north','south','east','west']);
@@ -17,8 +17,7 @@ function createCaveVineModels(Three) {
   const roles=parts.map(([part])=>part+suffix),f=requireRoles(E,roles,'cave vine');
   composeShape(Three,E,p=>{
    for(const [part,y] of parts) {
-    const path=f[part+suffix];
-    p.face(path,Math.SQRT2,1,0,y,0,0,0,null,true);p.face(path,Math.SQRT2,1,0,y,0,0,Math.PI/2,null,true);
+    crossedPlanes(p,f[part+suffix],Math.SQRT2,1,y);
    }
   });
  }
@@ -96,7 +95,7 @@ function createStrandModels(Three) {
     composeShape(Three,env,p=>{
       roles.forEach((role,index)=>{
         const y=direction==='up'?-.75+index*.5:.75-index*.5;
-        for(const angle of [0,Math.PI/2])p.face(f[role],Math.SQRT2*.5,.5,0,y,0,0,angle,null,true);
+        crossedPlanes(p,f[role],Math.SQRT2*.5,.5,y);
       });
     });
   }

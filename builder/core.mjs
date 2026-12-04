@@ -102,6 +102,10 @@ function composeShape(Three, E, draw) {
  for (const mat of doubled) {mat.side = Three.DoubleSide;mat.needsUpdate = true;}
  root.flush(E.group);
 }
+/* Two double-sided planes crossed at a right angle: w wide, h high, centred at height y. */
+function crossedPlanes(p, path, w, h, y) {
+ p.face(path, w, h, 0, y, 0, 0, 0, null, true);p.face(path, w, h, 0, y, 0, 0, Q, null, true);
+}
 function requireRoles(E, names, label) {
  const bindings = E && (E.bindings ?? E.faceMap);
  if (!bindings) throw new Error('Missing ' + label + ' bindings');
@@ -359,4 +363,4 @@ function createModelTextures(Three,paths,canvases) {
  });
 }
 
-export {FULL, Q, requireShapeThree, readState, sheetRects, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures};
+export {FULL, Q, requireShapeThree, readState, sheetRects, crossedPlanes, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures};

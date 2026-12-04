@@ -1,10 +1,5 @@
 /* builder/plants.mjs — crops, flowers, growth stages. Sources: plants, growth, stems, pitcher, flowerbeds, bamboo, propagule. Map: docs/index.md */
-import {composeShape, requireRoles, requireShapeThree, Q} from './core.mjs';
-
-/* Two double-sided planes crossed at a right angle: w wide, h high, centred at height y. */
-function crossedPlanes(p, path, w, h, y) {
- p.face(path, w, h, 0, y, 0, 0, 0, null, true);p.face(path, w, h, 0, y, 0, 0, Q, null, true);
-}
+import {composeShape, requireRoles, requireShapeThree, crossedPlanes, Q} from './core.mjs';
 
 /* ── plants (was models/plants.mjs) ── */
 /* Tall flowers, spore blossom and sunflower migrated from FKFixtures and FKCuration. */
