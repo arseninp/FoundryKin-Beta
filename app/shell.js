@@ -1,7 +1,8 @@
 /* app/shell.js — app shell: navigation, packs, settings and diagnostics. Map: docs/index.md */
 (function(){
 var src='';try{src=String(document.currentScript.src||'')}catch(e){}
-var am=/[?&]v=([\d.]+)/.exec(src),APP_V=am?am[1]:'?',V=window.FK_V||'?';
+var MODULE_V='0.9.40-p6';
+var am=/[?&]v=([^&#]+)/.exec(src),APP_V=am?am[1]:'?',V=window.FK_V||'?';
 var KEY='fk070_packs',SKEY='fk070_settings',DEF_URL='index.html';
 var $=function(s){return document.querySelector(s)};
 function T(k,p){return FK.t(k,p)}
@@ -119,7 +120,7 @@ $('#addBtn').onclick=function(){if(!active()){say('msg.pick_pack_first');return}
 /* packs */
 function renderPacks(){if(packList)packList.render()}
 $('#packList').inert=true;
-import('./packs-screens.mjs?v=0.9.40-p6').then(function(module){
+import('./packs-screens.mjs?v='+MODULE_V).then(function(module){
   packList=module.mountPackList($('#packList'),{getData:function(){return data},t:T,escape:esc,icon:ICON,
     current:function(){return top()==='create'},renderBackups:function(){if(backups)backups.renderCards()},
     select:function(id,writeOptions){return commitData({...data,active:id},writeOptions)},
@@ -135,7 +136,7 @@ function renderTex(){
   if(packTextures)packTextures.render();
 }
 $('#texList').inert=true;
-import('./packs-screens.mjs?v=0.9.40-p6').then(function(module){
+import('./packs-screens.mjs?v='+MODULE_V).then(function(module){
   packTextures=module.mountPackTextures($('#texList'),{getData:function(){return data},t:T,escape:esc,nice:nice,say:say,
     current:function(){return top()==='pack'},
     commitData:function(next,writeOptions){
@@ -181,7 +182,7 @@ $('#impF').onchange=function(){
   packImport.importFile(file);
 };
 syncImport();
-import('./packs-storage.mjs?v=0.9.40-p6').then(function(module){
+import('./packs-storage.mjs?v='+MODULE_V).then(function(module){
   packImport=module.createPackImport({getData:function(){return data},getZip:function(){return typeof JSZip==='undefined'?null:JSZip},uuid:uuid,commitData:commitData,say:say,
     current:function(){return top()==='create'},changed:syncImport,saved:function(){renderPacks()}});
   syncImport();
@@ -198,7 +199,7 @@ function savePackForm(writeOptions){
   function acknowledged(value){return value!==false&&!writeOptions.signal.aborted}
   return result&&typeof result.then==='function'?Promise.resolve(result).then(acknowledged):acknowledged(result);
 }
-import('./packs-screens.mjs?v=0.9.40-p6').then(function(module){
+import('./packs-screens.mjs?v='+MODULE_V).then(function(module){
   packForm=module.mountPackForm(document,{getData:function(){return data},active:active,isNew:function(){return editNew},saved:function(){editNew=false;if(top()==='edit'&&stack.length>1){stack.pop();render()}},setDirty:function(value){editDirty=value},current:function(){return top()==='edit'},save:savePackForm,uuid:uuid,manifest:manifest,icon:ICON,say:say,t:T});
   if(top()==='edit')packForm.fill();
 }).catch(function(){say('msg.file_unreadable')});
@@ -245,15 +246,15 @@ function report(){
   function clean(value,limit){try{var log=window.FKLog;return log&&log.text?log.text(value,limit):'[redaction unavailable]'}catch(e){return '[redaction unavailable]'}}
   function logText(value){return String(value||'not loaded').split('\n').slice(0,61).map(function(line){return clean(line,900)}).join('\n')}
   L.push('app.html: '+V);
-  L.push('fk-app.js: '+APP_V);
+  L.push('app/shell.js: '+APP_V);
   var cv='?';
-  try{var lk=document.querySelector('link[rel=stylesheet]'),cm=/[?&]v=([\d.]+)/.exec(String(lk&&lk.href||''));if(cm)cv=cm[1]}catch(e){}
+  try{var lk=document.querySelector('link[rel=stylesheet]'),cm=/[?&]v=([^&#]+)/.exec(String(lk&&lk.href||''));if(cm)cv=cm[1]}catch(e){}
   L.push('app/app.css: '+cv);
   L.push('language: '+FK.lang()+' (setting: '+FK.setting()+')');
   L.push('logs: memory only; no automatic upload; header rejection is not full PNG validation');
   if(hasFke())try{
     var i=FKE.info();
-    L.push('fk-editor.js: '+clean(i.version,24)+', editor document: '+(i.ready?clean(i.editor,24):'not loaded'));
+    L.push('app/editor-bridge.js: '+clean(i.version,24)+', editor document: '+(i.ready?clean(i.editor,24):'not loaded'));
     L.push('editor mode: '+clean(i.mode,24)+', busy: '+(i.busy?'yes':'no')+', webgl: '+i.webgl+', frames: '+i.frames);
     L.push('catalog: '+clean(i.status||'-',40)+(i.source?' ('+clean(i.source,40)+')':'')+', blocks: '+i.count);
     L.push('fonts shell: '+clean(fontsOf(document),300));
@@ -270,7 +271,7 @@ function report(){
       }
       editorLog=d.log;
     }
-  }catch(e){L.push('editor diagnostics: unavailable')}else L.push('fk-editor.js: NOT LOADED');
+  }catch(e){L.push('editor diagnostics: unavailable')}else L.push('app/editor-bridge.js: NOT LOADED');
   var ls='readable (write not tested)';
   try{localStorage.getItem(KEY)}catch(e){ls='ERROR: '+clean(e.message,240)}
   var tex=0;data.packs.forEach(function(p){tex+=p.textures.length});
@@ -313,7 +314,7 @@ $('#sClear').onclick=function(){
   return packClear.clear();
 };
 syncClear();
-import('./packs-storage.mjs?v=0.9.40-p6').then(function(module){
+import('./packs-storage.mjs?v='+MODULE_V).then(function(module){
   packClear=module.createPackClear({commitData:commitData,say:say,changed:syncClear,current:function(){return top()==='settings'},
     confirm:function(){return confirm(T('confirm.delete_all')+'\n'+(FK.lang()==='ru'?'Бэкапы паков тоже будут удалены.':'Pack backups will also be deleted.'))}});
   syncClear();
@@ -327,17 +328,17 @@ function commitData(next,writeOptions){
     throw error;
   });
 }
-import('./packs-recovery.mjs?v=0.9.40-p6').then(function(module){
+import('./packs-recovery.mjs?v='+MODULE_V).then(function(module){
   packRecovery=module.createPackRecoveryHost({document:document,lang:function(){return FK.lang()},getData:function(){return data},getCommitter:function(){return packCommitter},notice:showMessage,
     getState:function(){return {screen:top(),isNew:editNew,editor:hasFke()?FKE:null,controllers:[packForm,packList,packTextures,packImport,packClear,backups]}},
     refresh:function(){if(top()==='create')renderPacks();else if(top()==='pack')renderTex();else if(top()==='backup'&&backups)backups.renderScreen()}});
 }).catch(function(error){packRecovery=null;say('msg.save_failed',{detail:error&&error.message||String(error)})});
-import('./packs-storage.mjs?v=0.9.40-p6').then(function(module){
+import('./packs-storage.mjs?v='+MODULE_V).then(function(module){
   editorSave=module.createEditorSave({getData:function(){return data},commitData:commitData,say:say,changed:okState,
     current:function(){return top()==='add'&&hasFke()&&FKE.getMode()==='edit'},
     editor:{captureSave:function(){return hasFke()?FKE.captureSave():null},isSaveCurrent:function(token){return hasFke()&&FKE.isSaveCurrent(token)},markSaved:function(token){return hasFke()&&FKE.markSaved(token)}}});
 }).catch(function(error){editorSave=null;say('msg.save_failed',{detail:error&&error.message||String(error)})});
-import('./backups.mjs?v=0.9.40-p6').then(function(module){
+import('./backups.mjs?v='+MODULE_V).then(function(module){
   backupHost=module.createPackBackupHost({document:document,lang:function(){return FK.lang()},getData:function(){return data},commitData:commitData,getPack:byId,
     isCurrent:function(id,mode){return (mode==='create'||data.active===id)&&top()===mode&&!document.hidden},openScreen:function(mode,id){if(byId(id))data.active=id;go(mode)},back:function(){stack.pop();render()},notice:showMessage,
     afterRestore:function(){if(hasFke())FKE.reset();renderPacks()}});
@@ -349,7 +350,7 @@ document.documentElement.lang=FK.lang();
 document.title='FoundryKin '+V;
 FK.apply(document);
 document.body.inert=true;
-Promise.all([import('./packs-storage.mjs?v=0.9.40-p6'),import('./packs-storage.mjs?v=0.9.40-p6')]).then(function(modules){
+Promise.all([import('./packs-storage.mjs?v='+MODULE_V),import('./packs-storage.mjs?v='+MODULE_V)]).then(function(modules){
   try{
     var locks;try{locks=navigator.locks}catch(ignored){}
     var writer=modules[0].createPackWriter({storage:localStorage,locks:locks,key:KEY});
