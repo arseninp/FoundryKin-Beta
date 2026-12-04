@@ -214,7 +214,7 @@ function setPack(map){
 async function loadCatalog(){
  const begin=Date.now();diagnostic('info','catalog','Catalog loading',{stage:'imports'});
  try{
-  const [selected,runtime,controls,labels,images,resources,icons,compare,buttons,vanilla]=await Promise.all([import('./session.mjs'),FKCatalogData.loadCompiled(THREE),import('../preview/controls-core.mjs'),import('../preview/labels-ui.mjs'),import('../preview/runtime.mjs'),import('./session.mjs'),import('../catalog/rules-identity.mjs'),import('./session.mjs'),import('./session.mjs'),import('../preview/runtime.mjs?v=0.9.26')]);
+  const [selected,runtime,controls,labels,images,resources,icons,compare,buttons,vanilla]=await Promise.all([import('./session.mjs'),FKCatalogData.loadCompiled(THREE),import('../preview/controls-core.mjs'),import('../preview/labels-ui.mjs'),import('../preview/runtime.mjs'),import('./session.mjs'),import('../catalog/rules-identity.mjs'),import('./session.mjs'),import('./session.mjs'),import('../preview/runtime.mjs')]);
   comparison=compare.createComparison(makeCanvas);
   compareControls=buttons.createComparisonControls(stage,framePlay,comparison,function(){
    if(API.busy||!choice)return;
