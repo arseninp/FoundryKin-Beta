@@ -1,33 +1,42 @@
 /* builder/furniture.mjs — chests, beds, doors, signs, banners. Sources: barrel, chests, shulker-boxes, beds, doors, signs, banners. Map: docs/index.md */
-import {composeShape, requireRoles} from './core.mjs';
+import {composeShape, requireRoles, FULL} from './core.mjs';
+
+/* Helpers shared by the sheet-based models below. Error texts are unchanged. */
+function requireShapeThree(Three,label) {
+ if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error(label+' models require Three');
+}
+function readState(E,label) {
+ const state=E.state??{};
+ if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('Invalid '+label+' state');
+ return state;
+}
+/* Reference UV corners [u0,v0,u1,v1] of a Mojang box (w,h,d) laid out on a sheet at (u,v). */
+function sheetRects(w,h,d,u,v) {
+ return {east:[u+2*d+w,v+d,u+d+w,v+d+h],west:[u+d,v+d,u,v+d+h],north:[u+d+w,v+d,u+d,v+d+h],south:[u+2*d+2*w,v+d,u+2*d+w,v+d+h],up:[u+d,v+d,u+d+w,v],down:[u+d+w,v,u+d+2*w,v+d]};
+}
 
 /* ── barrel (was models/barrel.mjs) ── */
-const {createBarrelModels} = (() => {
 /* Accepted barrel presentation: top comes from the source north face, not the edited PNG. */
 function createBarrelModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Barrel models require Three');
+ requireShapeThree(Three,'Barrel');
  function build(E) {
   const open=E?.state?.open??false;
   if(typeof open!=='boolean')throw new Error('Invalid barrel open state');
-  const f=requireRoles(E,['bottom','side',open?'top_open':'top_closed'],'barrel'),full=[0,0,16,16];
-  composeShape(Three,E,p=>p.box([0,0,0],[16,16,16],{up:f[open?'top_open':'top_closed'],down:f.bottom,north:f.side,south:f.side,east:f.side,west:f.side},{up:full,down:full,north:full,south:full,east:full,west:full}));
+  const f=requireRoles(E,['bottom','side',open?'top_open':'top_closed'],'barrel');
+  composeShape(Three,E,p=>p.box([0,0,0],[16,16,16],{up:f[open?'top_open':'top_closed'],down:f.bottom,north:f.side,south:f.side,east:f.side,west:f.side},{up:FULL,down:FULL,north:FULL,south:FULL,east:FULL,west:FULL}));
  }
  return [{id:'barrel',scale:1,mode:'volume',build}];
 }
-return {createBarrelModels};
-})();
 
 /* ── chests (was models/chests.mjs) ── */
-const {createChestModels} = (() => {
 /* Single/double chest geometry reference: acacia-rs/acacia@750f657, entity/block_models.json and bake.rs.
    Static lid poses are preview candidates, not Mojang animation data or Bedrock PNG/UV acceptance. */
-const COPPER=/^(?:waxed_)?(?:(?:exposed|weathered|oxidized)_)?copper_chest$/;
+const COPPER_CHEST=/^(?:waxed_)?(?:(?:exposed|weathered|oxidized)_)?copper_chest$/;
 function createChestModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Chest models require Three');
+ requireShapeThree(Three,'Chest');
  function build(E) {
-  if(!['chest','trapped_chest','ender_chest'].includes(E?.cur)&&!(typeof E?.cur==='string'&&COPPER.test(E.cur)))throw new Error('Unknown chest object');
-  const state=E.state??{};
-  if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('Invalid chest state');
+  if(!['chest','trapped_chest','ender_chest'].includes(E?.cur)&&!(typeof E?.cur==='string'&&COPPER_CHEST.test(E.cur)))throw new Error('Unknown chest object');
+  const state=readState(E,'chest');
   const double=state.double??false,open=state.open??false;
   if(typeof double!=='boolean')throw new Error('Invalid chest double state');
   if(typeof open!=='boolean')throw new Error('Invalid chest open state');
@@ -37,8 +46,7 @@ function createChestModels(Three) {
    function box(q,origin,size,uv) {
     const [w,h,d]=size,[u,v]=uv;
     /* Convert reference UV corners to the existing prism painter; double sheets are 128x64. */
-    const raw={east:[u+2*d+w,v+d,u+d+w,v+d+h],west:[u+d,v+d,u,v+d+h],north:[u+d+w,v+d,u+d,v+d+h],south:[u+2*d+2*w,v+d,u+2*d+w,v+d+h],up:[u+d,v+d,u+d+w,v],down:[u+d+w,v,u+d+2*w,v+d]};
-    const rects=Object.fromEntries(Object.entries(raw).map(([face,[u0,v0,u1,v1]])=>[face,[u0*64/atlasWidth,v0,u1*64/atlasWidth,v1]]));
+    const rects=Object.fromEntries(Object.entries(sheetRects(w,h,d,u,v)).map(([face,[u0,v0,u1,v1]])=>[face,[u0*64/atlasWidth,v0,u1*64/atlasWidth,v1]]));
     q.prism(w/16,h/16,d/16,(origin[0]+w/2)/16,(origin[1]+h/2)/16-.5,(origin[2]+d/2)/16,sheet,rects,64);
    }
    function lid(q) {
@@ -55,29 +63,25 @@ function createChestModels(Three) {
  }
  return [{id:'chest',scale:1,mode:'volume',build}];
 }
-return {createChestModels};
-})();
 
 /* ── shulker-boxes (was models/shulker-boxes.mjs) ── */
-const {createShulkerBoxModels} = (() => {
 /* Shell: Mojang/bedrock-samples@46ba6ea985fb5a92d79a9419198f10dda14c199d,
    resource_pack/models/entity/shulker.geo.json; the entity head is excluded.
    Static open pose is a Java block-renderer reference: Blackjack200/minecraft_client_1_20_1@c129e3e,
    ShulkerBoxRenderer.java. No mob wobble or playback; Bedrock visual acceptance is pending. */
-const IDS=/^(?:undyed|white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|silver|cyan|purple|blue|brown|green|red|black)_shulker_box$/;
+const SHULKER_IDS=/^(?:undyed|white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|silver|cyan|purple|blue|brown|green|red|black)_shulker_box$/;
 function createShulkerBoxModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Shulker box models require Three');
+ requireShapeThree(Three,'Shulker box');
  function build(E) {
-  if(typeof E?.cur!=='string'||!IDS.test(E.cur))throw new Error('Unknown shulker box object');
-  const state=E.state??{};
-  if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('Invalid shulker box state');
+  if(typeof E?.cur!=='string'||!SHULKER_IDS.test(E.cur))throw new Error('Unknown shulker box object');
+  const state=readState(E,'shulker box');
   const open=state.open??false;
   if(typeof open!=='boolean')throw new Error('Invalid shulker box open state');
   const sheet=requireRoles(E,['sheet'],'shulker box').sheet;
   composeShape(Three,E,p=>{
    function box(q,origin,size,uv) {
     const [w,h,d]=size,[u,v]=uv;
-    const rects={east:[u+2*d+w,v+d,u+d+w,v+d+h],west:[u+d,v+d,u,v+d+h],north:[u+d+w,v+d,u+d,v+d+h],south:[u+2*d+2*w,v+d,u+2*d+w,v+d+h],up:[u+d,v+d,u+d+w,v],down:[u+d+w,v,u+d+2*w,v+d]};
+    const rects=sheetRects(w,h,d,u,v);
     q.prism(w/16,h/16,d/16,(origin[0]+w/2)/16,(origin[1]+h/2)/16-.5,(origin[2]+d/2)/16,sheet,rects,64);
    }
    function lid(q) {box(q,[-8,open?12:4,-8],[16,12,16],[0,0]);}
@@ -91,13 +95,10 @@ function createShulkerBoxModels(Three) {
  }
  return [{id:'shulker_box',scale:1,mode:'volume',build}];
 }
-return {createShulkerBoxModels};
-})();
 
 /* ── beds (was models/beds.mjs) ── */
-const {createBedModels} = (() => {
 /* Complete bed migrated from the accepted legacy model. One owned 64x64 sheet; no slot-driven geometry. */
-const PIECES=[
+const BED_PIECES=[
  [[0,0,0],[16,32,6],[0,0]],
  [[3,31,6],[10,1,3],[38,2]],[[3,0,6],[10,1,3],[38,38]],
  [[15,3,6],[1,26,3],[52,6]],[[0,3,6],[1,26,3],[44,6]],
@@ -112,7 +113,7 @@ function createBedModels(Three) {
   if(typeof Three.Group!=='function'||!E.group||typeof E.group.add!=='function')throw new Error('Missing bed environment');
   const root=new Three.Group(),geometries=[];
   try {
-   for(const [offset,size,origin] of PIECES) {
+   for(const [offset,size,origin] of BED_PIECES) {
     const [w,h,d]=size,[u,v]=origin;
     const R={up:[u+d,v+d,u+d+w,v+d+h],down:[u+2*d+w,v+d,u+2*d+2*w,v+d+h],east:[u+d+w,v+d,u+2*d+w,v+d+h,1],west:[u+d,v+d,u,v+d+h,2],north:[u+d+w,v+d,u+d,v],south:[u+d+2*w,v+d,u+d+w,v]};
     const geometry=new Three.BoxGeometry(w/16,d/16,h/16);geometries.push(geometry);
@@ -141,11 +142,8 @@ function createBedModels(Three) {
  }
  return [{id:'bed',scale:1.4,mode:'volume',build}];
 }
-return {createBedModels};
-})();
 
 /* ── doors (was models/doors.mjs) ── */
-const {createDoorModels} = (() => {
 /* Closed door geometry with independent upper/lower materials; no merged canvas. */
 function createDoorModels(Three) {
  if(!Three||typeof Three.BoxGeometry!=='function'||typeof Three.Mesh!=='function')throw new Error('Door models require Three');
@@ -181,14 +179,11 @@ function createDoorModels(Three) {
  }
  return [{id:'door',scale:1.4,mode:'volume',build}];
 }
-return {createDoorModels};
-})();
 
 /* ── signs (was models/signs.mjs) ── */
-const {createSignModels} = (() => {
 /* Sign geometry reference: acacia-rs/acacia@750f657, entity/block_models.json and bake.rs.
    This is a Bedrock-reference candidate, not a Mojang geometry export or visual acceptance. */
-const FACING={south:0,west:Math.PI/2,north:Math.PI,east:3*Math.PI/2};
+const SIGN_FACING={south:0,west:Math.PI/2,north:Math.PI,east:3*Math.PI/2};
 function createSignModels(Three) {
  if(!Three||typeof Three.BoxGeometry!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.Mesh!=='function'||Three.DoubleSide===undefined)throw new Error('Sign models require Three');
  function build(E) {
@@ -198,7 +193,7 @@ function createSignModels(Three) {
   const id=E.cur,hanging=typeof id==='string'&&/(^|_)hanging_sign$/.test(id),wall=typeof id==='string'&&/(^|_)wall_sign$/.test(id);
   if(!hanging&&!wall&&!(typeof id==='string'&&/(^|_)standing_sign$/.test(id)))throw new Error('Unknown sign object');
   const mounting=state.mounting??(hanging?'ceiling':wall?'wall':'standing'),rotation=state.rotation??0,facing=state.facing??'south';
-  if(!(hanging?['ceiling','attached','wall']:['standing','wall']).includes(mounting)||!Number.isInteger(rotation)||rotation<0||rotation>15||!Object.hasOwn(FACING,facing))throw new Error('Invalid sign placement');
+  if(!(hanging?['ceiling','attached','wall']:['standing','wall']).includes(mounting)||!Number.isInteger(rotation)||rotation<0||rotation>15||!Object.hasOwn(SIGN_FACING,facing))throw new Error('Invalid sign placement');
   if(typeof Three.Group!=='function'||!E.group||typeof E.group.add!=='function')throw new Error('Missing sign environment');
   const root=new Three.Group(),geometries=[],oldSide=material.side;let changedSide=false;
   function box(origin,size,uv,scale) {
@@ -236,7 +231,7 @@ function createSignModels(Three) {
      for(const x of [-5,5]){plane(x,13,3,6,[0,6,3,6],Math.PI/4);plane(x,13,3,6,[6,6,3,6],-Math.PI/4);}
     }
    }
-   root.rotation.y=mounting==='standing'||mounting==='attached'?rotation*Math.PI/8:FACING[facing];
+   root.rotation.y=mounting==='standing'||mounting==='attached'?rotation*Math.PI/8:SIGN_FACING[facing];
    if(hanging){changedSide=true;material.side=Three.DoubleSide;material.needsUpdate=true;}
    E.group.add(root);
   }catch(error){
@@ -250,43 +245,37 @@ function createSignModels(Three) {
  }
  return [{id:'sign',scale:1,mode:'volume',build}];
 }
-return {createSignModels};
-})();
 
 /* ── banners (was models/banners.mjs) ── */
-const {createBannerModels} = (() => {
 /* Static banner reference: acacia-rs/acacia@750f657, entity/block_models.json,
    block_models.rs and bake.rs. Not a Mojang geometry export or Bedrock visual acceptance. */
-const FACING=Object.freeze({north:0,east:-Math.PI/2,south:Math.PI,west:Math.PI/2}),SCALE=2/3;
+const BANNER_FACING=Object.freeze({north:0,east:-Math.PI/2,south:Math.PI,west:Math.PI/2}),BANNER_SCALE=2/3;
 function createBannerModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Banner models require Three');
+ requireShapeThree(Three,'Banner');
  function build(E) {
   if(!['standing_banner','wall_banner'].includes(E?.cur))throw new Error('Unknown banner object');
-  const state=E.state??{};
-  if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('Invalid banner state');
+  const state=readState(E,'banner');
   const mounting=state.mounting??(E.cur==='wall_banner'?'wall':'standing'),rotation=state.rotation??0,facing=state.facing??'north';
-  if(!['standing','wall'].includes(mounting)||!Number.isInteger(rotation)||rotation<0||rotation>15||typeof facing!=='string'||!Object.hasOwn(FACING,facing))throw new Error('Invalid banner placement');
+  if(!['standing','wall'].includes(mounting)||!Number.isInteger(rotation)||rotation<0||rotation>15||typeof facing!=='string'||!Object.hasOwn(BANNER_FACING,facing))throw new Error('Invalid banner placement');
   const sheet=requireRoles(E,['sheet'],'banner').sheet;
   composeShape(Three,E,p=>{
    function box(q,origin,size,uv) {
     const [w,h,d]=size,[u,v]=uv;
-    const rects={east:[u+2*d+w,v+d,u+d+w,v+d+h],west:[u+d,v+d,u,v+d+h],north:[u+d+w,v+d,u+d,v+d+h],south:[u+2*d+2*w,v+d,u+2*d+w,v+d+h],up:[u+d,v+d,u+d+w,v],down:[u+d+w,v,u+d+2*w,v+d]};
-    q.prism(w*SCALE/16,h*SCALE/16,d*SCALE/16,(origin[0]+w/2)*SCALE/16,(origin[1]+h/2)*SCALE/16-.5,(origin[2]+d/2)*SCALE/16,sheet,rects,64);
+    const rects=sheetRects(w,h,d,u,v);
+    q.prism(w*BANNER_SCALE/16,h*BANNER_SCALE/16,d*BANNER_SCALE/16,(origin[0]+w/2)*BANNER_SCALE/16,(origin[1]+h/2)*BANNER_SCALE/16-.5,(origin[2]+d/2)*BANNER_SCALE/16,sheet,rects,64);
    }
    function draw(q) {
     const wall=mounting==='wall';
     if(!wall)box(q,[-1,0,-1],[2,42,2],[44,0]);
     box(q,wall?[-10,18.5,9.5]:[-10,42,-1],[20,2,2],[0,42]);
     const pivot=wall?[0,20.5,10.5]:[0,44,0],origin=wall?[-10,-19.5,8.5]:[-10,4,-2];
-    q.tilted([8+pivot[0]*SCALE,pivot[1]*SCALE,8+pivot[2]*SCALE],Math.PI/80,r=>box(r,origin,[20,40,1],[0,0]));
+    q.tilted([8+pivot[0]*BANNER_SCALE,pivot[1]*BANNER_SCALE,8+pivot[2]*BANNER_SCALE],Math.PI/80,r=>box(r,origin,[20,40,1],[0,0]));
    }
-   const angle=mounting==='standing'?rotation*Math.PI/8:FACING[facing];
+   const angle=mounting==='standing'?rotation*Math.PI/8:BANNER_FACING[facing];
    if(angle)p.turned(angle,draw);else draw(p);
   });
  }
  return [{id:'banner',scale:1.4,mode:'volume',build}];
 }
-return {createBannerModels};
-})();
 
 export {createBarrelModels, createChestModels, createShulkerBoxModels, createBedModels, createDoorModels, createSignModels, createBannerModels};
