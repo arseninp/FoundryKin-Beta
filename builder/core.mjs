@@ -1,9 +1,12 @@
 /* builder/core.mjs — shapes, materials, textures. Sources: shapes, primitives, planar, materials, textures. Map: docs/index.md */
 
-/* ── shapes (was models/shapes.mjs) ── */
-const {composeShape, requireRoles} = (() => {
-/* Shared geometry painter. Meshes are collected first, so a failed model never leaves a partial scene. */
+/* Shared by every builder file: full texture rect, quarter turn, own-key and plain-object checks. */
 const FULL = [0, 0, 16, 16], Q = Math.PI / 2;
+const own=(object,key)=>Object.hasOwn(object,key);
+const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+
+/* ── shapes (was models/shapes.mjs) ── */
+/* Shared geometry painter. Meshes are collected first, so a failed model never leaves a partial scene. */
 function composeShape(Three, E, draw) {
  if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Shape models require Three');
  if (!E || !E.mats || !E.group || typeof E.group.add !== 'function') throw new Error('Missing shape environment');
@@ -91,11 +94,8 @@ function requireRoles(E, names, label) {
  for (const name of names) if (typeof bindings[name] !== 'string' || !bindings[name]) throw new Error('Missing ' + label + ' binding: ' + name);
  return bindings;
 }
-return {composeShape, requireRoles};
-})();
 
 /* ── primitives (was models/primitives.mjs) ── */
-const {createPrimitiveModels} = (() => {
 /* Accepted geometry and UVs; all materials are resolved before attaching meshes. */
 const PARTS = {
  cube: {parts: [[1,1,1,0,0,0]], shift: 0},
@@ -152,11 +152,8 @@ function createPrimitiveModels(Three) {
  models.push(solid('pumpkin',[[1,1,1,0,0,0]],f=>[f.east,f.west,f.up,f.down,f.south,f.north]));
  return models;
 }
-return {createPrimitiveModels};
-})();
 
 /* ── planar (was models/planar.mjs) ── */
-const {createPlanarModels} = (() => {
 /* Explicit planar builders migrated from FKShapes. No texture-folder dispatch or global state. */
 function createPlanarModels(Three) {
  if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Planar models require Three');
@@ -223,14 +220,9 @@ function createPlanarModels(Three) {
   {id:'emissive_cross',scale:1,mode:'volume',emissiveRoles:['glow'],build:emissiveCross}
  ];
 }
-return {createPlanarModels};
-})();
 
 /* ── materials (was models/materials.mjs) ── */
-const {createModelMaterials} = (() => {
 /* Caller-owned materials for one resolved model. Textures are borrowed, never cloned or disposed. */
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const ROLE=/^[a-z][a-z0-9_]*$/;
 function createModelMaterials(Three,descriptor,bindings,textures) {
  if(!Three||typeof Three.MeshLambertMaterial!=='function'||typeof Three.MeshBasicMaterial!=='function'||Three.FrontSide===undefined)throw new Error('Model materials require Three');
@@ -295,13 +287,9 @@ function createModelMaterials(Three,descriptor,bindings,textures) {
   dispose
  });
 }
-return {createModelMaterials};
-})();
 
 /* ── textures (was models/textures.mjs) ── */
-const {createModelTextures} = (() => {
 /* Pixel-exact canvas uploads. This batch owns GPU textures, never the input canvases. */
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 function readSources(paths,canvases) {
  if(!dictionary(canvases))throw new Error('Invalid model texture input');
  return paths.map(path=>{
@@ -356,7 +344,5 @@ function createModelTextures(Three,paths,canvases) {
   dispose
  });
 }
-return {createModelTextures};
-})();
 
-export {composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures};
+export {FULL, Q, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures};
