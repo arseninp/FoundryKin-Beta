@@ -7,12 +7,10 @@ import {createDoorModels, createBedModels, createSignModels, createChestModels, 
 import {createCopperGolemStatueModels, createSkullModels, createAmethystModels, createSculkModels, createDriedGhastModels} from './creatures.mjs';
 import {createBambooModels, createPlantModels, createGrowthModels, createFlowerbedModels, createPitcherModels, createStemModels, createPropaguleModels} from './plants.mjs';
 import {compileCatalog} from '../catalog/build.mjs';
-import {planModelAssignments} from '../catalog/policy.mjs';
+import {planModelAssignments, materialFamilyRules} from '../catalog/policy.mjs';
 import {declaredDependencies} from '../catalog/rules-identity.mjs';
-import {materialFamilyRules} from '../catalog/policy.mjs';
 
 /* ── registry (was models/registry.mjs) ── */
-const {createModelRegistry} = (() => {
 /* Explicit model registry. Invalid registrations never partially change the registry. */
 const KEY = /^[a-z][a-z0-9_-]*$/;
 const DEPTH_WRITING_VOLUMES = new Set(['skull','copper_golem_statue','bed','chest','shulker_box','door','sign','banner']);
@@ -76,25 +74,23 @@ function createModelRegistry() {
     seal() { sealed = true; }
   });
 }
-return {createModelRegistry};
-})();
 
 /* ── library (was models/library.mjs) ── */
-const {createModelLibrary, inspectModelCoverage, bindCatalogModels, compileModelCatalog} = (() => {
 /* Model registration, coverage and the compiler admission boundary. */
-const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+/* Builder factories in registration order; each takes Three and returns model entries. */
+const BUILDERS = [createPrimitiveModels, createGelModels, createStrandModels, createLightModels, createPlanarModels, createFixtureModels, createDoorModels, createBedModels, createSignModels, createChestModels, createShulkerBoxModels, createBannerModels, createCopperGolemStatueModels, createSkullModels, createAmethystModels, createAzaleaModels, createPottedAzaleaModels, createBambooModels, createMossModels, createRedstoneModels, createFittingModels, createPlantModels, createSpecialModels, createGrowthModels, createMechanismModels, createFlowerbedModels, createPitcherModels, createWireModels, createTrackModels, createMetalModels, createWorkshopModels, createDripleafModels, createSculkModels, createDriedGhastModels, createBarrelModels, createStructureModels, createCaveVineModels, createStemModels, createAquaticModels, createPropaguleModels, createLiquidModels];
 function createModelLibrary(Three) {
  const registry = createModelRegistry();
- registry.register([...createPrimitiveModels(Three), ...createGelModels(Three), ...createStrandModels(Three), ...createLightModels(Three), ...createPlanarModels(Three), ...createFixtureModels(Three), ...createDoorModels(Three), ...createBedModels(Three), ...createSignModels(Three), ...createChestModels(Three), ...createShulkerBoxModels(Three), ...createBannerModels(Three), ...createCopperGolemStatueModels(Three), ...createSkullModels(Three), ...createAmethystModels(Three), ...createAzaleaModels(Three), ...createPottedAzaleaModels(Three), ...createBambooModels(Three), ...createMossModels(Three), ...createRedstoneModels(Three), ...createFittingModels(Three), ...createPlantModels(Three), ...createSpecialModels(Three), ...createGrowthModels(Three), ...createMechanismModels(Three), ...createFlowerbedModels(Three), ...createPitcherModels(Three), ...createWireModels(Three), ...createTrackModels(Three), ...createMetalModels(Three), ...createWorkshopModels(Three), ...createDripleafModels(Three), ...createSculkModels(Three), ...createDriedGhastModels(Three), ...createBarrelModels(Three), ...createStructureModels(Three), ...createCaveVineModels(Three), ...createStemModels(Three), ...createAquaticModels(Three), ...createPropaguleModels(Three), ...createLiquidModels(Three)]);
+ registry.register(BUILDERS.flatMap(create => create(Three)));
  registry.seal();
  return registry;
 }
 function inspectModelCoverage(records, registry) {
- if (!dictionary(records) || !registry || typeof registry.has !== 'function') throw new Error('Invalid model coverage input');
+ if (!isObject(records) || !registry || typeof registry.has !== 'function') throw new Error('Invalid model coverage input');
  const assigned = new Map(), missing = new Map(), invalid = [];
  for (const id of Object.keys(records).sort()) {
   const record = records[id];
-  if (!dictionary(record) || !Object.hasOwn(record, 'model') || typeof record.model !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(record.model)) {invalid.push(id);continue;}
+  if (!isObject(record) || !Object.hasOwn(record, 'model') || typeof record.model !== 'string' || !KEY.test(record.model)) {invalid.push(id);continue;}
   const target = registry.has(record.model) ? assigned : missing;
   if (!target.has(record.model)) target.set(record.model, []);
   target.get(record.model).push(id);
@@ -103,7 +99,7 @@ function inspectModelCoverage(records, registry) {
  return {total: Object.keys(records).length, ready: missing.size === 0 && invalid.length === 0, assigned: sorted(assigned), missing: sorted(missing), invalid};
 }
 function bindCatalogModels(catalog, Three) {
- if (!catalog || catalog.schema !== 1 || !dictionary(catalog.records)) throw new Error('Invalid compiled catalog');
+ if (!catalog || catalog.schema !== 1 || !isObject(catalog.records)) throw new Error('Invalid compiled catalog');
  const registry = createModelLibrary(Three), coverage = inspectModelCoverage(catalog.records, registry);
  if (!coverage.ready) {
   const details = Object.entries(coverage.missing).map(([model, ids]) => model + ': ' + ids.join(', '));
@@ -115,7 +111,7 @@ function bindCatalogModels(catalog, Three) {
  return Object.freeze({registry, coverage});
 }
 function compileModelCatalog(input, Three) {
- if (!dictionary(input) || !dictionary(input.blocks)) throw new Error('Invalid catalog input');
+ if (!isObject(input) || !isObject(input.blocks)) throw new Error('Invalid catalog input');
  const registry = createModelLibrary(Three), plan = planModelAssignments(input.blocks, input.models ?? {});
  const known = inspectModelCoverage(plan.assignments, registry);
  const coverage = {...known, total: Object.keys(input.blocks).length, unresolved: plan.unresolved, ready: known.ready && plan.unresolved.length === 0};
@@ -124,9 +120,9 @@ function compileModelCatalog(input, Three) {
   error.coverage = coverage;throw error;
  }
  const unwrap = (atlas, label) => {
-  if (!dictionary(atlas)) throw new Error('Invalid ' + label + ' atlas');
+  if (!isObject(atlas)) throw new Error('Invalid ' + label + ' atlas');
   if (!Object.hasOwn(atlas, 'texture_data')) return atlas;
-  if (!dictionary(atlas.texture_data)) throw new Error('Invalid ' + label + ' texture_data');
+  if (!isObject(atlas.texture_data)) throw new Error('Invalid ' + label + ' texture_data');
   return atlas.texture_data;
  };
  const prepared = {...input, models: plan.assignments, dependencies: input.dependencies ?? declaredDependencies(plan.assignments), terrain: unwrap(input.terrain, 'terrain')};
@@ -136,7 +132,5 @@ function compileModelCatalog(input, Three) {
  registry.validate(catalog.records);
  return Object.freeze({catalog, registry, coverage});
 }
-return {createModelLibrary, inspectModelCoverage, bindCatalogModels, compileModelCatalog};
-})();
 
 export {createModelRegistry, createModelLibrary, inspectModelCoverage, bindCatalogModels, compileModelCatalog};
