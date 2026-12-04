@@ -1,11 +1,13 @@
 /* builder/wild.mjs — vines, moss, water, fire, gels. Sources: cave-vines, dripleaf, strands, moss, azalea, potted-azalea, aquatic, liquids, fire, gels. Map: docs/index.md */
-import {composeShape, requireRoles} from './core.mjs';
+import {composeShape, requireRoles, requireShapeThree, readState, Q, FULL} from './core.mjs';
+
+/* Face order shared by liquids, fire and gels. */
+const SIX_FACES=Object.freeze(['up','down','north','south','east','west']);
 
 /* ── cave-vines (was models/cave-vines.mjs) ── */
-const {createCaveVineModels} = (() => {
 /* Cave vine columns retain the legacy body-above-head composition; native parts remain one block. */
 function createCaveVineModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Cave vine models require Three');
+ requireShapeThree(Three,'Cave vine');
  function build(E) {
   const whole=E?.cur==='cave_vines',body=E?.cur==='cave_vines_body_with_berries',head=E?.cur==='cave_vines_head_with_berries';
   if(!whole&&!body&&!head)throw new Error('Unknown cave vine object');
@@ -22,15 +24,11 @@ function createCaveVineModels(Three) {
  }
  return [{id:'cave_vines',scale:1.4,mode:'volume',build},{id:'cave_vines_part',scale:1,mode:'volume',build}];
 }
-return {createCaveVineModels};
-})();
 
 /* ── dripleaf (was models/dripleaf.mjs) ── */
-const {createDripleafModels} = (() => {
 /* Accepted FKShapes dripleaves. Preserve YXZ plane rotation order and independent editing slots. */
-const Q=Math.PI/2;
 function createDripleafModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Dripleaf models require Three');
+ requireShapeThree(Three,'Dripleaf');
  function build(E,large) {
   const f=requireRoles(E,large?['north','east','up','down']:['south','north','up','down'],'dripleaf');
   if(typeof Three.Group!=='function'||!E.group||typeof E.group.add!=='function')throw new Error('Missing dripleaf environment');
@@ -62,11 +60,8 @@ function createDripleafModels(Three) {
  }
  return [{id:'big_dripleaf',scale:1,mode:'volume',build:E=>build(E,true)},{id:'small_dripleaf',scale:1,mode:'volume',build:E=>build(E,false)}];
 }
-return {createDripleafModels};
-})();
 
 /* ── strands (was models/strands.mjs) ── */
-const {createStrandModels} = (() => {
 /* Geometry only. Segmented resources are bound by the preview resolver; Three is injected. */
 function createStrandModels(Three) {
   if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Strand models require Three');
@@ -111,30 +106,26 @@ function createStrandModels(Three) {
     {id: 'pointed_dripstone', scale: 1.4, mode: 'volume', build: dripstone}
   ];
 }
-return {createStrandModels};
-})();
 
 /* ── moss (was models/moss.mjs) ── */
-const {paleMossState, createMossModels} = (() => {
 /* Pale moss carpet: base plate plus full-height side planes on block boundaries. Java mossy_carpet_side is a geometry reference; Bedrock uses base/tip images. */
-const Q = Math.PI / 2, DIRS = ['north', 'south', 'east', 'west'], LEVELS = ['none', 'short', 'tall'];
-const TURN = {north: 0, east: -Q, south: Math.PI, west: Q};
-const own = (object, key) => Object.hasOwn(object, key);
+const MOSS_DIRS = ['north', 'south', 'east', 'west'], MOSS_LEVELS = ['none', 'short', 'tall'];
+const MOSS_TURN = {north: 0, east: -Q, south: Math.PI, west: Q};
 function paleMossState(input) {
  const state = input ?? {}, upper = state.upper_block_bit === undefined ? false : state.upper_block_bit, sides = {};
  if (typeof upper !== 'boolean') throw new Error('Invalid upper_block_bit');
- for (const d of DIRS) {
-  const value = own(state, 'pale_moss_carpet_side_' + d) ? state['pale_moss_carpet_side_' + d] : 'none';
-  if (!LEVELS.includes(value)) throw new Error('Invalid moss side');
+ for (const d of MOSS_DIRS) {
+  const value = Object.hasOwn(state, 'pale_moss_carpet_side_' + d) ? state['pale_moss_carpet_side_' + d] : 'none';
+  if (!MOSS_LEVELS.includes(value)) throw new Error('Invalid moss side');
   sides[d] = value;
  }
  return {upper, sides};
 }
 function createMossModels(Three) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Moss models require Three');
+ requireShapeThree(Three, 'Moss');
  function carpet(E) {
   const state = paleMossState(E && E.state), f = requireRoles(E, ['up', 'down', 'north', 'south', 'east', 'west'], 'pale moss');
-  const shown = DIRS.filter(d => state.sides[d] !== 'none');
+  const shown = MOSS_DIRS.filter(d => state.sides[d] !== 'none');
   if (shown.length && (typeof f.side_base !== 'string' || typeof f.side_tip !== 'string')) throw new Error('Missing pale moss side material');
   composeShape(Three, E, p => {
    if (!state.upper) {
@@ -143,7 +134,7 @@ function createMossModels(Three) {
    }
    for (const d of shown) {
     const id = state.upper || state.sides[d] === 'short' ? f.side_tip : f.side_base;
-    p.turned(TURN[d], q => {
+    p.turned(MOSS_TURN[d], q => {
      q.face(id, 1, 1, 0, 0, -.5, 0, Math.PI, [16, 0, 0, 16]);
      q.face(id, 1, 1, 0, 0, -.5, 0, 0, [0, 0, 16, 16]);
     });
@@ -152,16 +143,13 @@ function createMossModels(Three) {
  }
  return [{id: 'pale_moss_carpet', scale: 1, mode: 'volume', build: carpet}];
 }
-return {paleMossState, createMossModels};
-})();
 
 /* ── azalea (was models/azalea.mjs) ── */
-const {createAzaleaModels} = (() => {
 /* Simplified Java template_azalea.json layout, reference blob 2c22ef84132bbe54a10ef3d18395f1fc0257b78f.
    Canopy uses single double-sided planes; plant planes keep full dimensions without micro-insets.
    This is not an exact Java geometry copy or verified Bedrock geometry. Bedrock texture roles are injected. */
 function createAzaleaModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Azalea models require Three');
+ requireShapeThree(Three,'Azalea');
  function build(E){
   if(!E||!['azalea','flowering_azalea'].includes(E.cur))throw new Error('Unknown azalea object');
   const bindings=E.bindings;
@@ -180,14 +168,11 @@ function createAzaleaModels(Three) {
  }
  return [{id:'azalea',scale:1,mode:'volume',build}];
 }
-return {createAzaleaModels};
-})();
 
 /* ── potted-azalea (was models/potted-azalea.mjs) ── */
-const {createPottedAzaleaModels} = (() => {
 /* Geometry reference: Java template_potted_azalea_bush.json, blob d3ce7c09fc34fe2212a741ebf3a2a5e3a720e405.
    Bedrock resource paths are injected. Bedrock PNG/visual acceptance is still required. */
-const ELEMENTS=[
+const POTTED_AZALEA_ELEMENTS=[
  [[5,0,5],[6,6,11],{down:['pot',5,5,6,11],up:['pot',5,5,6,11],north:['pot',10,10,11,16],south:['pot',5,10,6,16],west:['pot',5,10,11,16],east:['pot',5,10,11,16]}],
  [[10,0,5],[11,6,11],{down:['pot',10,5,11,11],up:['pot',10,5,11,11],north:['pot',5,10,6,16],south:['pot',10,10,11,16],west:['pot',5,10,11,16],east:['pot',5,10,11,16]}],
  [[6,0,5],[10,6,6],{down:['pot',6,10,10,11],up:['pot',6,5,10,6],north:['pot',6,10,10,16],south:['pot',6,10,10,16]}],
@@ -212,9 +197,9 @@ function createPottedAzaleaModels(Three){
    if(typeof path!=='string'||!path||!mat||mat===E.hiddenMat)throw new Error('Missing potted azalea material: '+role);
    return [role,mat];
   }));
-  const parts=[],geometries=[],Q=Math.PI/2;
+  const parts=[],geometries=[];
   try{
-   for(const [a,b,faces,diagonal] of ELEMENTS){
+   for(const [a,b,faces,diagonal] of POTTED_AZALEA_ELEMENTS){
     const scale=diagonal?Math.SQRT2:1,w=(b[0]-a[0])*scale/16,h=(b[1]-a[1])/16,d=(b[2]-a[2])*scale/16;
     const group=new Three.Group();group.position.set((a[0]+b[0]-16)*scale/32,(a[1]+b[1]-16)/32,(a[2]+b[2]-16)*scale/32);group.rotation.y=diagonal?Math.PI/4:0;
     const placements={north:[w,h,0,0,-d/2,0,Math.PI],south:[w,h,0,0,d/2,0,0],east:[d,h,w/2,0,0,0,Q],west:[d,h,-w/2,0,0,0,-Q],up:[w,d,0,h/2,0,-Q,0],down:[w,d,0,-h/2,0,Q,0]};
@@ -232,14 +217,11 @@ function createPottedAzaleaModels(Three){
  }
  return [{id:'potted_azalea',scale:1,mode:'volume',build}];
 }
-return {createPottedAzaleaModels};
-})();
 
 /* ── aquatic (was models/aquatic.mjs) ── */
-const {createAquaticModels} = (() => {
 /* Full-UV aquatic plant previews. State, not the edited PNG, chooses native parts. */
 function createAquaticModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Aquatic models require Three');
+ requireShapeThree(Three,'Aquatic');
  function cross(p,path,y) {
   for(const [i,[angle,mirror]] of [[0,false],[Math.PI,true],[Math.PI/2,false],[-Math.PI/2,true]].entries())p.face(Array.isArray(path)?path[i]:path,Math.SQRT2,1,0,y,0,0,angle,mirror?[16,0,0,16]:[0,0,16,16]);
  }
@@ -261,60 +243,52 @@ function createAquaticModels(Three) {
  }
  return [{id:'seagrass',scale:1.4,mode:'volume',build:seagrass},{id:'kelp',scale:1.4,mode:'volume',build:kelp}];
 }
-return {createAquaticModels};
-})();
 
 /* ── liquids (was models/liquids.mjs) ── */
-const {createLiquidModels} = (() => {
 /* Uniform-height water/lava editor samples, not a world fluid simulator.
    Height and side UV reference: acacia-rs/acacia@750f65749e88d5fd42f586b6a9dd9ac2ffbe08ed,
    blocks/fluid.rs and mesh/liquid/tesselate.rs (Java-look rules). No neighbour averaging,
    falling flow, biome tint, overlays or animation timing. Bedrock appearance still needs acceptance. */
-const FACES=Object.freeze(['up','down','north','south','east','west']);
 function createLiquidModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Liquid models require Three');
+ requireShapeThree(Three,'Liquid');
  function liquid(ids,label) {
   return function build(E) {
    if(!ids.includes(E?.cur))throw new Error('Unknown '+label+' object');
-   const state=E.state??{};
-   if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('Invalid liquid state');
+   const state=readState(E,'liquid');
    const level=state.level??0;
    if(!Number.isInteger(level)||level<0||level>7)throw new Error('Invalid liquid preview level');
-   const f=requireRoles(E,FACES,label),height=(8-level)/9,full=[0,0,16,16],side=[0,(1-height)*8,8,8];
-   const faces=Object.fromEntries(FACES.map(face=>[face,f[face]]));
+   const f=requireRoles(E,SIX_FACES,label),height=(8-level)/9,full=[0,0,16,16],side=[0,(1-height)*8,8,8];
+   const faces=Object.fromEntries(SIX_FACES.map(face=>[face,f[face]]));
    composeShape(Three,E,p=>p.box([0,0,0],[16,height*16,16],faces,{up:full,down:full,north:side,south:side,east:side,west:side}));
   };
  }
- return [{id:'water',scale:1,mode:'volume',build:liquid(['water','flowing_water'],'water')},{id:'lava',scale:1,mode:'volume',emissiveRoles:[...FACES],build:liquid(['lava','flowing_lava'],'lava')}];
+ return [{id:'water',scale:1,mode:'volume',build:liquid(['water','flowing_water'],'water')},{id:'lava',scale:1,mode:'volume',emissiveRoles:[...SIX_FACES],build:liquid(['lava','flowing_lava'],'lava')}];
 }
-return {createLiquidModels};
-})();
 
 /* ── fire (was models/fire.mjs) ── */
-const {createFireModels} = (() => {
 /* Static fire specimen: explicit planes, full-sheet UV and independent texture variants.
    Layout remains a review candidate, not proof of Bedrock placement or animation timing. */
-const PARTS=Object.freeze([
+const FIRE_PARTS=Object.freeze([
  ['inner',0,.05,0,Math.PI/8,0],['inner',0,-.05,0,-Math.PI/8,0],
  ['inner',.05,0,Math.PI/2,0,-Math.PI/8],['inner',-.05,0,Math.PI/2,0,Math.PI/8],
  ['edge',0,-.4994,0,0,0],['edge',0,.4994,0,0,0],
  ['edge',.4994,0,Math.PI/2,0,0],['edge',-.4994,0,Math.PI/2,0,0]
 ].map(part=>Object.freeze(part)));
-const ROLES=Object.freeze({primary:'up',alternate:'down'});
+const FIRE_ROLES=Object.freeze({primary:'up',alternate:'down'});
 function createFireModels(Three) {
  if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Fire models require Three');
  function build(E) {
   if(!['fire','soul_fire'].includes(E?.cur))throw new Error('Unknown fire object');
   const state=E.state??{},variant=state.variant===undefined?'primary':state.variant;
-  if(typeof state!=='object'||Array.isArray(state)||typeof variant!=='string'||!Object.hasOwn(ROLES,variant))throw new Error('Invalid fire variant');
-  const bindings=E.bindings??E.faceMap,role=ROLES[variant],path=bindings?.[role];
+  if(typeof state!=='object'||Array.isArray(state)||typeof variant!=='string'||!Object.hasOwn(FIRE_ROLES,variant))throw new Error('Invalid fire variant');
+  const bindings=E.bindings??E.faceMap,role=FIRE_ROLES[variant],path=bindings?.[role];
   if(typeof path!=='string'||!path)throw new Error('Missing fire binding: '+role);
   if(!E.mats||!E.group||typeof E.group.add!=='function'||typeof Three.Group!=='function')throw new Error('Missing fire environment');
   const mat=Object.hasOwn(E.mats,path)?E.mats[path]:null;
   if(!mat||mat===E.hiddenMat)throw new Error('Missing fire material: '+path);
   const geometries=[],parts=[];
   try {
-   for(const [kind,x,z,yaw,leanX,leanZ] of PARTS) {
+   for(const [kind,x,z,yaw,leanX,leanZ] of FIRE_PARTS) {
     const geometry=new Three.PlaneGeometry(1,1.4);geometries.push(geometry);
     const mesh=new Three.Mesh(geometry,mat);mesh.rotation.set(0,yaw,0);
     if(kind==='inner') {
@@ -331,33 +305,27 @@ function createFireModels(Three) {
   mat.side=Three.DoubleSide;mat.needsUpdate=true;
   for(const part of parts)E.group.add(part);
  }
- return [{id:'fire',scale:1,mode:'volume',emissiveRoles:['up','down','north','south','east','west'],build}];
+ return [{id:'fire',scale:1,mode:'volume',emissiveRoles:[...SIX_FACES],build}];
 }
-return {createFireModels};
-})();
 
 /* ── gels (was models/gels.mjs) ── */
-const {createGelModels} = (() => {
 /* Two-volume slime and honey previews; PNG alpha belongs to the shared material policy. */
-const FACES=['up','down','north','south','east','west'],FULL=[0,0,16,16];
-const all=value=>Object.fromEntries(FACES.map(face=>[face,value]));
+const gelFaces=value=>Object.fromEntries(SIX_FACES.map(face=>[face,value]));
 function createGelModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Gel models require Three');
+ requireShapeThree(Three,'Gel');
  function layered(id,roles,low,high,inside,shell) {
   return {id,scale:1,mode:'volume',build(E) {
-   const f=requireRoles(E,roles,id),inner=inside(f),outer=all(f[shell]),cut=all([low,low,high,high]);
+   const f=requireRoles(E,roles,id),inner=inside(f),outer=gelFaces(f[shell]),cut=gelFaces([low,low,high,high]);
    composeShape(Three,E,p=>{
     p.box([low,low,low],[high,high,high],inner,cut);
-    p.box([0,0,0],[16,16,16],outer,all(FULL));
+    p.box([0,0,0],[16,16,16],outer,gelFaces(FULL));
    });
   }};
  }
  return [
-  layered('slime',['up'],3,13,f=>all(f.up),'up'),
+  layered('slime',['up'],3,13,f=>gelFaces(f.up),'up'),
   layered('honey_block',['up','down','north'],1,15,f=>({up:f.up,down:f.down,north:f.north,south:f.north,east:f.north,west:f.north}),'down')
  ];
 }
-return {createGelModels};
-})();
 
 export {createCaveVineModels, createDripleafModels, createStrandModels, paleMossState, createMossModels, createAzaleaModels, createPottedAzaleaModels, createAquaticModels, createLiquidModels, createFireModels, createGelModels};
