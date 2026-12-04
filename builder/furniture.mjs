@@ -1,19 +1,5 @@
 /* builder/furniture.mjs — chests, beds, doors, signs, banners. Sources: barrel, chests, shulker-boxes, beds, doors, signs, banners. Map: docs/index.md */
-import {composeShape, requireRoles, FULL} from './core.mjs';
-
-/* Helpers shared by the sheet-based models below. Error texts are unchanged. */
-function requireShapeThree(Three,label) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error(label+' models require Three');
-}
-function readState(E,label) {
- const state=E.state??{};
- if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('Invalid '+label+' state');
- return state;
-}
-/* Reference UV corners [u0,v0,u1,v1] of a Mojang box (w,h,d) laid out on a sheet at (u,v). */
-function sheetRects(w,h,d,u,v) {
- return {east:[u+2*d+w,v+d,u+d+w,v+d+h],west:[u+d,v+d,u,v+d+h],north:[u+d+w,v+d,u+d,v+d+h],south:[u+2*d+2*w,v+d,u+2*d+w,v+d+h],up:[u+d,v+d,u+d+w,v],down:[u+d+w,v,u+d+2*w,v+d]};
-}
+import {composeShape, requireRoles, requireShapeThree, readState, sheetRects, FULL} from './core.mjs';
 
 /* ── barrel (was models/barrel.mjs) ── */
 /* Accepted barrel presentation: top comes from the source north face, not the edited PNG. */
