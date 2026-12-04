@@ -67,6 +67,8 @@ return {indexItems, resolveIcons};
 const {compileCatalog} = (() => {
 /* Pure catalog assembly. No DOM, network, storage, or model registration side effects. */
 const own = (object, key) => Object.hasOwn(object, key);
+/* One source attachment per model name; models without source rules keep the plain record. */
+const SOURCE_ATTACHERS = {sign: attachSignSource, chest: attachChestSource, shulker_box: attachShulkerSource, banner: attachBannerSource, copper_golem_statue: attachCopperGolemSource, skull: attachSkullSource, decorated_pot: attachDecoratedPotSource, conduit: attachConduitSource, bell: attachBellSource};
 function object(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid ' + label);
   return value;
@@ -90,7 +92,8 @@ function compileCatalog(input) {
     const references = links[id] ?? links[iconOwner] ?? [];
     const icons = resolveIcons(items, references);
     const record = own(bedSources.sources, id) ? normalizeBedSource(id, bedSources.sources[id], blocks[id], assignment, icons, inventory) : normalizeBlock(id, blocks[id], terrain, {model: assignment.model, states: assignment.states, icons, existing: inventory});
-    return [id, assignment.model === 'sign' ? attachSignSource(record, blocks[id], inventory) : assignment.model === 'chest' ? attachChestSource(record, blocks[id], inventory) : assignment.model === 'shulker_box' ? attachShulkerSource(record, blocks[id], inventory) : assignment.model === 'banner' ? attachBannerSource(record, blocks[id], inventory) : assignment.model === 'copper_golem_statue' ? attachCopperGolemSource(record, blocks[id], inventory) : assignment.model === 'skull' ? attachSkullSource(record, blocks[id], inventory) : assignment.model === 'decorated_pot' ? attachDecoratedPotSource(record, blocks[id], inventory) : assignment.model === 'conduit' ? attachConduitSource(record, blocks[id], inventory) : assignment.model === 'bell' ? attachBellSource(record, blocks[id], inventory) : record];
+    const attach = own(SOURCE_ATTACHERS, assignment.model) ? SOURCE_ATTACHERS[assignment.model] : null;
+    return [id, attach ? attach(record, blocks[id], inventory) : record];
   }));
   const records = attachDependencies(built, object(input.dependencies ?? {}, 'model dependencies'), inventory);
   const plannedFamilies = familyRules(records, object(input.families ?? {}, 'family rules')), equivalentDoubles = [];
