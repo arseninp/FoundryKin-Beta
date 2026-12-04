@@ -6,9 +6,13 @@ const own=(object,key)=>Object.hasOwn(object,key);
 const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 
 /* ── shapes (was models/shapes.mjs) ── */
+/* Guard shared by builders that compose planes and boxes; label names the model family. */
+function requireShapeThree(Three, label) {
+ if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error(label + ' models require Three');
+}
 /* Shared geometry painter. Meshes are collected first, so a failed model never leaves a partial scene. */
 function composeShape(Three, E, draw) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Shape models require Three');
+ requireShapeThree(Three, 'Shape');
  if (!E || !E.mats || !E.group || typeof E.group.add !== 'function') throw new Error('Missing shape environment');
  const geometries = [], doubled = new Set();
  function material(path) {
@@ -345,4 +349,4 @@ function createModelTextures(Three,paths,canvases) {
  });
 }
 
-export {FULL, Q, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures};
+export {FULL, Q, requireShapeThree, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures};

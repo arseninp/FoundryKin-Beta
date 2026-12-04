@@ -1,14 +1,13 @@
 /* builder/workshop.mjs — workshop, fixtures, fittings, metals, structures. Sources: workshop, fixtures, fittings, metals, structures. Map: docs/index.md */
-import {composeShape, requireRoles} from './core.mjs';
+import {composeShape, requireRoles, requireShapeThree, Q} from './core.mjs';
 
 /* ── workshop (was models/workshop.mjs) ── */
-const {createWorkshopModels} = (() => {
 /* Accepted FKDetails geometry: workshop models, cauldron, cocoa and daylight detectors. */
 function autoUV(a,b) {
  return {north:[16-b[0],16-b[1],16-a[0],16-a[1]],south:[a[0],16-b[1],b[0],16-a[1]],east:[16-b[2],16-b[1],16-a[2],16-a[1]],west:[a[2],16-b[1],b[2],16-a[1]],up:[a[0],a[2],b[0],b[2]],down:[a[0],16-b[2],b[0],16-a[2]]};
 }
 function createWorkshopModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Workshop models require Three');
+ requireShapeThree(Three,'Workshop');
  function hopper(E) {
   const f=requireRoles(E,['down','north','up'],'hopper'),I=f.down,O=f.north,T=f.up;
   composeShape(Three,E,p=>{
@@ -67,14 +66,11 @@ function createWorkshopModels(Three) {
  }
  return [{id:'hopper',scale:1,mode:'volume',build:hopper},{id:'grindstone',scale:1,mode:'volume',build:grindstone},{id:'frame',scale:1,mode:'volume',build:frame},{id:'cauldron',scale:1,mode:'volume',build:cauldron},{id:'cocoa',scale:1,mode:'volume',build:cocoa},{id:'daylight',scale:1,mode:'volume',build:daylight}];
 }
-return {createWorkshopModels};
-})();
 
 /* ── fixtures (was models/fixtures.mjs) ── */
-const {createFixtureModels} = (() => {
 /* Accepted fixture geometry; no catalog mutation or editing-slot dispatch. */
 function createFixtureModels(Three) {
- if (!Three || typeof Three.BoxGeometry !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.Mesh !== 'function' || Three.DoubleSide === undefined) throw new Error('Fixture models require Three');
+ requireShapeThree(Three,'Fixture');
  function material(E,id) {
   const mat=E.mats[id];if(!mat||mat===E.hiddenMat)throw new Error('Missing fixture material: '+id);return mat;
  }
@@ -143,14 +139,11 @@ function createFixtureModels(Three) {
  }
  return [{id:'bell',scale:1,mode:'volume',build:bell},{id:'pane',scale:1,mode:'volume',build:pane},{id:'candle',scale:1,mode:'volume',build:candle},{id:'brewing',scale:1,mode:'volume',build:brewing}];
 }
-return {createFixtureModels};
-})();
 
 /* ── fittings (was models/fittings.mjs) ── */
-const {createFittingModels} = (() => {
 /* Ladder, lectern, lever and shelves migrated from FKFixtures. Java template_shelf_body and lectern/lever models are geometry references. */
 function createFittingModels(Three) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Fitting models require Three');
+ requireShapeThree(Three, 'Fitting');
  function ladder(E) {
   const id = requireRoles(E, ['up'], 'ladder').up;
   composeShape(Three, E, p => p.face(id, 1, 1, 0, 0, 7 / 16, 0, 0, null, true));
@@ -182,17 +175,13 @@ function createFittingModels(Three) {
  }
  return [{id: 'ladder', scale: 1, mode: 'volume', build: ladder}, {id: 'lectern', scale: 1, mode: 'volume', build: lectern}, {id: 'lever', scale: 1, mode: 'volume', build: lever}, {id: 'shelf', scale: 1, mode: 'volume', build: shelf}];
 }
-return {createFittingModels};
-})();
 
 /* ── metals (was models/metals.mjs) ── */
-const {createMetalModels} = (() => {
 /* Accepted FKDetails geometry for metal bars, lightning rods, end rods and the heavy core. */
-const Q=Math.PI/2;
-const six=id=>({north:id,south:id,east:id,west:id,up:id,down:id});
-const rects=(side,top,bottom)=>({north:side,south:side,east:side,west:side,up:top,down:bottom??top});
+const sixFaces=id=>({north:id,south:id,east:id,west:id,up:id,down:id});
+const boxRects=(side,top,bottom)=>({north:side,south:side,east:side,west:side,up:top,down:bottom??top});
 function createMetalModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Metal models require Three');
+ requireShapeThree(Three,'Metal');
  function bars(E) {
   const f=requireRoles(E,['north','east'],'bars'),B=f.north,S=f.east;
   composeShape(Three,E,p=>{
@@ -208,37 +197,33 @@ function createMetalModels(Three) {
   if(state!=='off'&&state!=='on')throw new Error('Invalid lightning rod power state');
   const f=requireRoles(E,['off','on'],'lightning rod'),id=f[state];
   composeShape(Three,E,p=>{
-   p.box([6,12,6],[10,16,10],six(id),rects([0,0,4,4],[4,4,0,0],[0,0,4,4]));
-   const faces=six(id);delete faces.up;
-   p.box([7,0,7],[9,12,9],faces,rects([0,4,2,16],[0,4,2,6],[0,4,2,6]));
+   p.box([6,12,6],[10,16,10],sixFaces(id),boxRects([0,0,4,4],[4,4,0,0],[0,0,4,4]));
+   const faces=sixFaces(id);delete faces.up;
+   p.box([7,0,7],[9,12,9],faces,boxRects([0,4,2,16],[0,4,2,6],[0,4,2,6]));
   });
  }
  function endRod(E) {
   const id=requireRoles(E,['up'],'end rod').up;
   composeShape(Three,E,p=>{
-   p.box([6,0,6],[10,1,10],six(id),rects([2,6,6,7],[2,2,6,6],[6,6,2,2]));
-   const faces=six(id);delete faces.down;
-   p.box([7,1,7],[9,16,9],faces,rects([0,0,2,15],[2,0,4,2]));
+   p.box([6,0,6],[10,1,10],sixFaces(id),boxRects([2,6,6,7],[2,2,6,6],[6,6,2,2]));
+   const faces=sixFaces(id);delete faces.down;
+   p.box([7,1,7],[9,16,9],faces,boxRects([0,0,2,15],[2,0,4,2]));
   });
  }
  function core(E) {
   const id=requireRoles(E,['up'],'heavy core').up;
-  composeShape(Three,E,p=>p.box([4,0,4],[12,8,12],six(id),rects([0,8,8,16],[0,0,8,8],[8,0,16,8])));
+  composeShape(Three,E,p=>p.box([4,0,4],[12,8,12],sixFaces(id),boxRects([0,8,8,16],[0,0,8,8],[8,0,16,8])));
  }
  return [{id:'bars',scale:1,mode:'volume',build:bars},{id:'lightning_rod',scale:1,mode:'volume',build:lightning},{id:'end_rod',scale:1,mode:'volume',build:endRod},{id:'heavy_core',scale:1,mode:'volume',build:core}];
 }
-return {createMetalModels};
-})();
 
 /* ── structures (was models/structures.mjs) ── */
-const {createStructureModels} = (() => {
 /* Open structures and cages use Java JSON geometry references with Bedrock-owned materials. */
 function cuboid(p,a,b,faces,overrides={}) {
- const uv={north:[16-b[0],16-b[1],16-a[0],16-a[1]],south:[a[0],16-b[1],b[0],16-a[1]],east:[16-b[2],16-b[1],16-a[2],16-a[1]],west:[a[2],16-b[1],b[2],16-a[1]],up:[a[0],a[2],b[0],b[2]],down:[a[0],16-b[2],b[0],16-a[2]]};
- p.box(a,b,faces,{...uv,...overrides});
+ p.box(a,b,faces,{...autoUV(a,b),...overrides});
 }
 function createStructureModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Structure models require Three');
+ requireShapeThree(Three,'Structure');
  function composter(E) {
   const level=E?.state?.level===undefined?0:E.state.level;
   if(!Number.isInteger(level)||level<0||level>8)throw new Error('Invalid composter level');
@@ -276,20 +261,18 @@ function createStructureModels(Three) {
   const count=bindings?Object.keys(bindings).filter(role=>/^variant_\d+_up$/.test(role)).length:0;
   if(!count||!Number.isInteger(variant)||variant<0||variant>=count||!Array.from({length:count},(_,i)=>bindings['variant_'+i+'_up']).every(path=>typeof path==='string'&&path))throw new Error('Invalid cage variant');
   const roles=names.map(face=>'variant_'+variant+'_'+face),parts=requireRoles(E,roles,'cage'),faces=Object.fromEntries(names.map((face,index)=>[face,parts[roles[index]]])),f=faces;
-  const floor=E.cur==='vault'?3:0,q=Math.PI/2,low=(.002-8)/16,high=(15.998-8)/16,width=15.996/16,height=(15.996-floor)/16,y=floor/32,side=[16,0,0,16-floor];
+  const floor=E.cur==='vault'?3:0,low=(.002-8)/16,high=(15.998-8)/16,width=15.996/16,height=(15.996-floor)/16,y=floor/32,side=[16,0,0,16-floor];
   composeShape(Three,E,p=>{
    cuboid(p,[0,0,0],[16,16,16],faces);
    p.face(f.north,width,height,0,y,low,0,0,side);
    p.face(f.south,width,height,0,y,high,0,Math.PI,side);
-   p.face(f.east,width,height,high,y,0,0,-q,side);
-   p.face(f.west,width,height,low,y,0,0,q,side);
-   p.face(f.up,width,width,0,high,0,q,0,[0,16,16,0]);
-   p.face(f.down,width,width,0,(floor+.002-8)/16,0,-q,0,floor?[16,16,0,0]:[0,16,16,0]);
+   p.face(f.east,width,height,high,y,0,0,-Q,side);
+   p.face(f.west,width,height,low,y,0,0,Q,side);
+   p.face(f.up,width,width,0,high,0,Q,0,[0,16,16,0]);
+   p.face(f.down,width,width,0,(floor+.002-8)/16,0,-Q,0,floor?[16,16,0,0]:[0,16,16,0]);
   });
  }
  return [{id:'composter',scale:1,mode:'volume',build:composter},{id:'scaffolding',scale:1,mode:'volume',build:scaffolding},{id:'cage',scale:1,mode:'volume',build:cage}];
 }
-return {createStructureModels};
-})();
 
 export {createWorkshopModels, createFixtureModels, createFittingModels, createMetalModels, createStructureModels};
