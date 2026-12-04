@@ -1,11 +1,9 @@
 /* builder/machines.mjs — redstone, mechanisms, rails, lights, specials. Sources: redstone, mechanisms, tracks, wires, lights, specials. Map: docs/index.md */
-import {composeShape, requireRoles} from './core.mjs';
+import {composeShape, requireRoles, requireShapeThree, Q, FULL} from './core.mjs';
 import {createFireModels} from './wild.mjs';
 
 /* ── redstone (was models/redstone.mjs) ── */
-const {createRedstoneModels} = (() => {
 /* Piston, redstone torch, repeater and comparator. Geometry is migrated from FKBlocksB and FKCuration (Java models as reference). */
-const FULL = [0, 0, 16, 16];
 /* Lit torch sprites keep the pixels that extend beyond the 2 px shaft, so a lit torch adds two crossing full-height planes. */
 function torchPost(p, id, lit, x, z, height, base, bottom) {
  const cap = {up: [7, 6, 9, 8], down: [7, 13, 9, 15]}, F = {up: id};
@@ -22,7 +20,7 @@ function torchPost(p, id, lit, x, z, height, base, bottom) {
  p.box([x - 8, base, z - 1], [x + 8, base + height + 6, z + 1], {north: id, south: id}, {north: full, south: full});
 }
 function createRedstoneModels(Three) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Redstone models require Three');
+ requireShapeThree(Three, 'Redstone');
  function piston(E) {
   const extended = E && E.state && E.state.extended !== undefined ? E.state.extended : false;
   if (typeof extended !== 'boolean') throw new Error('Invalid piston state');
@@ -65,15 +63,11 @@ function createRedstoneModels(Three) {
  }
  return [{id: 'piston', scale: 1.4, mode: 'volume', build: piston}, {id: 'redstone_torch', scale: 1, mode: 'volume', build: torch}, {id: 'repeater', scale: 1, mode: 'volume', build: device(false)}, {id: 'comparator', scale: 1, mode: 'volume', build: device(true)}];
 }
-return {createRedstoneModels};
-})();
 
 /* ── mechanisms (was models/mechanisms.mjs) ── */
-const {createMechanismModels} = (() => {
 /* Nether portal, end portal frame, tripwire and tripwire hook migrated from FKBlocksB (Java models as geometry reference). */
-const Q = Math.PI / 2, FULL = [0, 0, 16, 16];
 function createMechanismModels(Three) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Mechanism models require Three');
+ requireShapeThree(Three, 'Mechanism');
  const flag = (E, key, label) => {
   const value = E && E.state && E.state[key] !== undefined ? E.state[key] : false;
   if (typeof value !== 'boolean') throw new Error('Invalid ' + label + ' state');
@@ -115,17 +109,14 @@ function createMechanismModels(Three) {
  }
  return [{id: 'portal', scale: 1, mode: 'volume', build: portal}, {id: 'end_portal_frame', scale: 1, mode: 'volume', build: frame}, {id: 'tripwire', scale: 1, mode: 'volume', build: wire}, {id: 'tripwire_hook', scale: 1, mode: 'volume', build: hook}];
 }
-return {createMechanismModels};
-})();
 
 /* ── tracks (was models/tracks.mjs) ── */
-const {createTrackModels} = (() => {
 /* Four rail types reuse the accepted flat sheet. Curvature and power never depend on the edited PNG. */
-const IDS=['rail','golden_rail','detector_rail','activator_rail'];
+const TRACK_IDS=['rail','golden_rail','detector_rail','activator_rail'];
 function createTrackModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Track models require Three');
+ requireShapeThree(Three,'Track');
  function build(E) {
-  if(!E||!IDS.includes(E.cur))throw new Error('Unknown rail object');
+  if(!E||!TRACK_IDS.includes(E.cur))throw new Error('Unknown rail object');
   const state=E.state??{},plain=E.cur==='rail';
   let alternate;
   if(plain) {
@@ -144,14 +135,11 @@ function createTrackModels(Three) {
  }
  return [{id:'track',scale:1,mode:'volume',build}];
 }
-return {createTrackModels};
-})();
 
 /* ── wires (was models/wires.mjs) ── */
-const {createWireModels} = (() => {
 /* Accepted FKCuration redstone wire sheet. Pattern is explicit, never selected by the edited PNG. */
 function createWireModels(Three) {
- if(!Three||typeof Three.Mesh!=='function'||typeof Three.PlaneGeometry!=='function'||typeof Three.BoxGeometry!=='function'||Three.DoubleSide===undefined)throw new Error('Wire models require Three');
+ requireShapeThree(Three,'Wire');
  function build(E) {
   const pattern=E?.state?.pattern??'cross';
   if(pattern!=='cross'&&pattern!=='line')throw new Error('Invalid redstone wire pattern');
@@ -160,15 +148,11 @@ function createWireModels(Three) {
  }
  return [{id:'redstone_wire',scale:1,mode:'volume',build}];
 }
-return {createWireModels};
-})();
 
 /* ── lights (was models/lights.mjs) ── */
-const {createLightModels} = (() => {
 /* Light geometry migrated from fk-lights.js. Catalog ownership and icon dispatch stay outside builders. */
 function createLightModels(Three) {
  if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Light models require Three');
- const Q=Math.PI/2;
  function face(E,id,w,h,x,y,z,rx,ry,r,dbl) {
   const mat=E.mats[id];if(!mat||mat===E.hiddenMat)throw new Error('Missing light material: '+id);
   if(dbl){mat.side=Three.DoubleSide;mat.needsUpdate=true;}
@@ -220,15 +204,12 @@ function createLightModels(Three) {
  }
  return [{id:'lantern',scale:1,mode:'volume',build:lantern},{id:'chain',scale:1,mode:'volume',build:chain},{id:'torch',scale:1,mode:'volume',build:torch},{id:'campfire',scale:1,mode:'volume',emissiveRoles:['up'],build:campfire}];
 }
-return {createLightModels};
-})();
 
 /* ── specials (was models/specials.mjs) ── */
-const {createSpecialModels} = (() => {
 /* Dirt path, enchanting table, stonecutter and sea pickle migrated from FKCuration. Pots and conduit retain FKDetails geometry. */
-const FULL = [0, 0, 16, 16], FACES = ['up', 'down', 'north', 'south', 'east', 'west'];
+const FACES = ['up', 'down', 'north', 'south', 'east', 'west'];
 function createSpecialModels(Three) {
- if (!Three || typeof Three.Mesh !== 'function' || typeof Three.PlaneGeometry !== 'function' || typeof Three.BoxGeometry !== 'function' || Three.DoubleSide === undefined) throw new Error('Special models require Three');
+ requireShapeThree(Three, 'Special');
  /* A lowered block: the top keeps the full image, the sides show only the visible strip. */
  function lowered(label, height) {
   return function build(E) {
@@ -339,7 +320,5 @@ function createSpecialModels(Three) {
  }
  return [{id:'farmland',scale:1,mode:'volume',build:farmland}, {id:'snow_layer',scale:1,mode:'volume',build:lowered('snow layer',snowHeight)}, {id: 'grass_path', scale: 1, mode: 'volume', build: lowered('grass path', 15)}, {id: 'enchanting_table', scale: 1, mode: 'volume', build: lowered('enchanting table', 12)}, {id: 'stonecutter', scale: 1, mode: 'volume', build: stonecutter}, {id: 'sea_pickle', scale: 1, mode: 'volume', build: seaPickle}, {id:'flower_pot',scale:1,mode:'volume',build:flowerPot}, {id:'decorated_pot',scale:1.4,mode:'volume',build:decoratedPot}, {id:'conduit',scale:1,mode:'volume',build:conduit}, {id:'dragon_egg',scale:1,mode:'volume',build:dragonEgg}, ...createFireModels(Three)];
 }
-return {createSpecialModels};
-})();
 
 export {createRedstoneModels, createMechanismModels, createTrackModels, createWireModels, createLightModels, createSpecialModels};
