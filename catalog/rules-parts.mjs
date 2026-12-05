@@ -1,16 +1,14 @@
 /* catalog/rules-parts.mjs — part bindings and shared constants. Sources: shared, pitcher-parts, utility-parts, aquatic-parts, parts. Map: docs/index.md */
 
+const FACES=Object.freeze(['up','down','north','south','east','west']);
+
 /* ── shared (was catalog/rules/shared.mjs) ── */
-const {pitcherPodResources, chorusPlantResources, buddingAmethystResources} = (() => {
 /* Shared model resources. Ownership remains with the source objects. */
 const pitcherPodResources=Object.freeze({pod_top:'textures/blocks/pitcher_crop_top',pod_bottom:'textures/blocks/pitcher_crop_bottom',pod_side:'textures/blocks/pitcher_crop_side'});
 const chorusPlantResources=Object.freeze({stem:'textures/blocks/chorus_plant'});
 const buddingAmethystResources=Object.freeze({crystal_small:'textures/blocks/small_amethyst_bud',crystal_medium:'textures/blocks/medium_amethyst_bud',crystal_large:'textures/blocks/large_amethyst_bud',crystal_cluster:'textures/blocks/amethyst_cluster'});
-return {pitcherPodResources, chorusPlantResources, buddingAmethystResources};
-})();
 
 /* ── pitcher-parts (was catalog/rules/pitcher-parts.mjs) ── */
-const {pitcherBindings} = (() => {
 function pitcherBindings(record) {
  if(!['pitcher_crop','pitcher_plant'].includes(record.id))throw new Error('Unknown pitcher object: '+record.id);
  const faces=record.faces??{},single=(paths,label)=>{
@@ -29,11 +27,8 @@ function pitcherBindings(record) {
  }
  return bindings;
 }
-return {pitcherBindings};
-})();
 
 /* ── utility-parts (was catalog/rules/utility-parts.mjs) ── */
-const {utilityBindings} = (() => {
 /* Named resources for utility models, independent of edited slots. */
 const FIXED_PRIMITIVES=Object.freeze({
  mycelium:['cube',{up:'mycelium_top',down:'dirt',side:'mycelium_side'},2],
@@ -54,7 +49,7 @@ function utilityBindings(record) {
   const [model,name,count]=FIXED_PRIMITIVES[record.id];
   if(record.model!==model)return null;
   const bindings={};
-  for(const face of ['up','down','north','south','east','west']) {
+  for(const face of FACES) {
    const paths=record.variants?.[face];
    if(!Array.isArray(paths)||paths.length!==count)throw new Error('Incomplete indexed primitive resources: '+record.id+': '+face);
    bindings[face]=named(paths,typeof name==='string'?name:(name[face]??name.side));
@@ -87,7 +82,7 @@ function utilityBindings(record) {
   const counts={mob_spawner:1,trial_spawner:12,vault:8},count=Object.hasOwn(counts,record.id)?counts[record.id]:0;
   if(!count)throw new Error('Unknown cage object');
   const bindings={};
-  for(const face of ['up','down','north','south','east','west']) {
+  for(const face of FACES) {
    const paths=record.variants?.[face];
    if(!Array.isArray(paths)||paths.length!==count)throw new Error('Incomplete cage variants: '+face);
    for(let variant=0;variant<count;variant++)bindings['variant_'+variant+'_'+face]=single([paths[variant]],'cage '+face+' variant '+variant);
@@ -103,7 +98,7 @@ function utilityBindings(record) {
  if(record.model==='grass_path') {
   if(record.id!=='grass_path')throw new Error('Unknown grass path object');
   const f=record.faces??{};
-  return Object.fromEntries(['up','down','north','south','east','west'].map(face=>[face,face==='down'?named(f[face],'dirt'):single(f[face],'grass path '+face)]));
+  return Object.fromEntries(FACES.map(face=>[face,face==='down'?named(f[face],'dirt'):single(f[face],'grass path '+face)]));
  }
  if(record.model==='farmland') {
   if(record.id!=='farmland')throw new Error('Unknown farmland object');
@@ -172,13 +167,10 @@ function utilityBindings(record) {
  }
  return null;
 }
-return {utilityBindings};
-})();
 
 /* ── aquatic-parts (was catalog/rules/aquatic-parts.mjs) ── */
-const {aquaticBindings} = (() => {
 /* Exact owned resource roles for the pinned aquatic definitions. */
-const SPECS=Object.freeze({
+const AQUATIC_SPECS=Object.freeze({
  kelp:{body_a:['north','kelp_a'],body_b:['south','kelp_b'],body_c:['up','kelp_c'],body_d:['down','kelp_d'],head:['east','kelp_top'],head_bulb:['west','kelp_top_bulb']},
  seagrass:{short:['up','seagrass'],lower_a:['down','seagrass_doubletall_bottom_a'],upper_a:['north','seagrass_doubletall_top_a'],lower_b:['south','seagrass_doubletall_bottom_b'],upper_b:['west','seagrass_doubletall_top_b']}
 });
@@ -198,21 +190,18 @@ function bubbleBindings(record) {
 }
 function aquaticBindings(record) {
  if(record.model==='bubble_column'||(record.model==='sprite'&&record.id==='bubble_column'))return bubbleBindings(record);
- if(!Object.hasOwn(SPECS,record.model))return null;
+ if(!Object.hasOwn(AQUATIC_SPECS,record.model))return null;
  if(record.id!==record.model)throw new Error('Unknown aquatic plant object');
  const result={};
- for(const [role,[face,name]] of Object.entries(SPECS[record.model])) {
+ for(const [role,[face,name]] of Object.entries(AQUATIC_SPECS[record.model])) {
   const paths=record.faces?.[face];
   if(!Array.isArray(paths)||paths.length!==1||typeof paths[0]!=='string'||!record.paths.includes(paths[0])||paths[0].split('/').pop()!==name)throw new Error('Missing or ambiguous aquatic plant role: '+role);
   result[role]=[paths[0]];
  }
  return result;
 }
-return {aquaticBindings};
-})();
 
 /* ── parts (was catalog/rules/parts.mjs) ── */
-const {modelPartBindings} = (() => {
 /* Named model parts are declared from owned resources, independently of edited slots. */
 const FACE_STAGE_ORDER=Object.freeze({sweet_berry_bush:Object.freeze(['down','up','north','east'])});
 function modelPartBindings(record) {
@@ -258,10 +247,10 @@ function modelPartBindings(record) {
  if(record.model==='pitcher')return pitcherBindings(record);
  if(record.model==='sniffer_egg') {
   if(record.id!=='sniffer_egg')throw new Error('Unknown sniffer egg object');
-  const faces=['up','down','north','south','east','west'],variants=record.variants,count=variants?.up?.length;
+  const variants=record.variants,count=variants?.up?.length;
   if(!Number.isInteger(count)||count<1)throw new Error('Missing sniffer egg stages');
   const bindings={};
-  for(const face of faces) {
+  for(const face of FACES) {
    const paths=variants[face];
    if(!Array.isArray(paths)||paths.length!==count)throw new Error('Mismatched sniffer egg stages: '+face);
    for(let stage=0;stage<count;stage++) {
@@ -292,7 +281,5 @@ function modelPartBindings(record) {
  };
  return {flower:find(record.id),stem:find(record.id+'_stem')};
 }
-return {modelPartBindings};
-})();
 
 export {pitcherPodResources, chorusPlantResources, buddingAmethystResources, pitcherBindings, utilityBindings, aquaticBindings, modelPartBindings};
