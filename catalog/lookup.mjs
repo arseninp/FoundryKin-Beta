@@ -1,13 +1,9 @@
 /* catalog/lookup.mjs — access, resources, states. Sources: access, resources, states. Map: docs/index.md */
+import {own, dictionary} from '../shared/guards.mjs';
 import {modelPartBindings} from './rules-parts.mjs';
 
 /* ── access (was catalog/access.mjs) ── */
-const {createCatalogAccess} = (() => {
 /* Queries retain the source object, family form and explicit preview state. */
-const own = (object, key) => Object.hasOwn(object, key);
-function dictionary(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 function createCatalogAccess(catalog) {
   if (!catalog || catalog.schema !== 1 || !['records', 'items', 'aliases', 'families', 'resources'].every(key => dictionary(catalog[key]))) throw new Error('Invalid compiled catalog');
   const routes = catalog.stateRoutes ?? {}, groups = catalog.stateGroups ?? {}, defaults = catalog.familyDefaults ?? {};
@@ -96,15 +92,10 @@ function createCatalogAccess(catalog) {
   }
   return Object.freeze({describe, locate});
 }
-return {createCatalogAccess};
-})();
 
 /* ── resources (was catalog/resources.mjs) ── */
-const {resourceVariants, resourcePaths, resolveTexture, normalizeBlock, resourceSignature} = (() => {
 /* Unique resource paths and indexed variants are separate contracts. */
-const own = (value, key) => Object.hasOwn(value, key);
-const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const faces = ['up', 'down', 'north', 'south', 'east', 'west'];
+const FACE_NAMES = ['up', 'down', 'north', 'south', 'east', 'west'];
 /* Explicit texture-set declarations from Mojang/bedrock-samples@46ba6ea985fb5a92d79a9419198f10dda14c199d.
    resource_pack/textures/blocks/polished_cinnabar.texture_set.json; no suffix inference or PBR rendering. */
 const TEXTURE_SETS = Object.freeze({
@@ -164,11 +155,11 @@ function blockTexture(id, key, atlas) {
   return [path];
 }
 function resolveFaces(value, atlas, id) {
-  if (typeof value === 'string') return Object.fromEntries(faces.map(face => [face, blockTexture(id, value, atlas)]));
+  if (typeof value === 'string') return Object.fromEntries(FACE_NAMES.map(face => [face, blockTexture(id, value, atlas)]));
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid block texture definition');
   const front = own(LIT_FRONTS, id) ? LIT_FRONTS[id] : null;
   const swapFront = front && value.east === front[0] && value.south === front[1];
-  return Object.fromEntries(faces.map(face => {
+  return Object.fromEntries(FACE_NAMES.map(face => {
     const sourceFace = swapFront && face === 'south' ? 'east' : swapFront && face === 'east' ? 'south' : face;
     const key = value[sourceFace] ?? value.side;
     if (key === undefined) throw new Error('Missing block face: ' + face);
@@ -199,14 +190,10 @@ function resourceSignature(record) {
   if (!record.model) throw new Error('Model identity is required for deduplication');
   return JSON.stringify(ordered({model: record.model, states: record.states, faces: record.faces, carried: record.carried, variants: record.variants, carriedVariants: record.carriedVariants, icons: record.icons, bindings: record.bindings, textureSets: record.textureSets}));
 }
-return {resourceVariants, resourcePaths, resolveTexture, normalizeBlock, resourceSignature};
-})();
 
 /* ── states (was catalog/states.mjs) ── */
-const {POWER_GROUPS, powerRules, compileStateGroups} = (() => {
 /* State groups preserve distinct records and every resource. Prefixes alone never authorize a merge. */
-const own = (o, k) => Object.hasOwn(o, k);
-const KEY = /^[a-z][a-z0-9_]*$/;
+const STATE_KEY = /^[a-z][a-z0-9_]*$/;
 const POWER_GROUPS = Object.freeze([
  ['furnace', 'lit_furnace'], ['blast_furnace', 'lit_blast_furnace'],
  ['smoker', 'lit_smoker'], ['redstone_lamp', 'lit_redstone_lamp'],
@@ -232,7 +219,7 @@ function compileStateGroups(records, rules) {
  if (!Array.isArray(rules)) throw new Error('State rules must be an array');
  const groups = Object.create(null), routes = Object.create(null), claimed = new Set();
  for (const rule of rules) {
-  if (!rule || typeof rule.card !== 'string' || typeof rule.parameter !== 'string' || !KEY.test(rule.parameter) || !rule.variants || Array.isArray(rule.variants)) throw new Error('Invalid state rule');
+  if (!rule || typeof rule.card !== 'string' || typeof rule.parameter !== 'string' || !STATE_KEY.test(rule.parameter) || !rule.variants || Array.isArray(rule.variants)) throw new Error('Invalid state rule');
   const entries = Object.entries(rule.variants);
   if (entries.length < 2 || !own(rule.variants, rule.default)) throw new Error('Invalid state default');
   if (own(groups, rule.card) || !entries.some(([, id]) => id === rule.card)) throw new Error('Invalid state card: ' + rule.card);
@@ -244,7 +231,7 @@ function compileStateGroups(records, rules) {
   }
   const paths = new Set(), variants = Object.create(null);
   for (const [value, id] of entries) {
-   if (!KEY.test(value) || typeof id !== 'string' || !own(records, id) || claimed.has(id)) throw new Error('Invalid or repeated state member: ' + id);
+   if (!STATE_KEY.test(value) || typeof id !== 'string' || !own(records, id) || claimed.has(id)) throw new Error('Invalid or repeated state member: ' + id);
    const record = records[id], expected = explicit ? rule.models[value] : first.model;
    if (record.model !== expected) throw new Error('State model mismatch: ' + id);
    if (!Array.isArray(record.paths) || !record.paths.length || record.paths.some(p => typeof p !== 'string')) throw new Error('Invalid state resources: ' + id);
@@ -256,7 +243,5 @@ function compileStateGroups(records, rules) {
  }
  return {groups, routes, cards: Object.keys(records).filter(id => !claimed.has(id) || own(groups, id)).sort()};
 }
-return {POWER_GROUPS, powerRules, compileStateGroups};
-})();
 
 export {createCatalogAccess, resourceVariants, resourcePaths, resolveTexture, normalizeBlock, resourceSignature, POWER_GROUPS, powerRules, compileStateGroups};
