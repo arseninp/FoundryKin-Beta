@@ -1,10 +1,10 @@
 /* catalog/build.mjs — compile, identity, items, load. Sources: identity, items, compile, load. Map: docs/index.md */
+import {own, dictionary} from '../shared/guards.mjs';
 import {resourceSignature, resourceVariants, normalizeBlock, powerRules, compileStateGroups} from './lookup.mjs';
 import {bedSourcePlan, normalizeBedSource, attachSignSource, attachChestSource, attachShulkerSource, attachBannerSource, attachCopperGolemSource, attachSkullSource, attachDecoratedPotSource, attachConduitSource, attachBellSource} from './rules-sources.mjs';
 import {blockIconLinks, duplicateRules, familyRules, familyDefault, attachDependencies} from './rules-identity.mjs';
 
 /* ── identity (was catalog/identity.mjs) ── */
-const {compileAliases} = (() => {
 /* Compile approved duplicate relationships; never merge by one shared PNG. */
 function compileAliases(records, requested) {
   const aliases = {}, decisions = [];
@@ -31,13 +31,9 @@ function compileAliases(records, requested) {
   }
   return {aliases, visible: Object.keys(records).filter(id => !Object.hasOwn(aliases, id)).sort(), decisions};
 }
-return {compileAliases};
-})();
 
 /* ── items (was catalog/items.mjs) ── */
-const {indexItems, resolveIcons} = (() => {
 /* Item variants share the same index-preserving parser as block resources. */
-const own = (object, key) => Object.hasOwn(object, key);
 function indexItems(atlas, inventory) {
   return Object.fromEntries(Object.keys(atlas).sort().map(id => {
     const alternatives = resourceVariants(atlas[id].textures);
@@ -60,26 +56,22 @@ function resolveIcons(items, references) {
   });
   return [...new Set(paths)];
 }
-return {indexItems, resolveIcons};
-})();
 
 /* ── compile (was catalog/compile.mjs) ── */
-const {compileCatalog} = (() => {
 /* Pure catalog assembly. No DOM, network, storage, or model registration side effects. */
-const own = (object, key) => Object.hasOwn(object, key);
 /* One source attachment per model name; models without source rules keep the plain record. */
 const SOURCE_ATTACHERS = {sign: attachSignSource, chest: attachChestSource, shulker_box: attachShulkerSource, banner: attachBannerSource, copper_golem_statue: attachCopperGolemSource, skull: attachSkullSource, decorated_pot: attachDecoratedPotSource, conduit: attachConduitSource, bell: attachBellSource};
-function object(value, label) {
+function requireObject(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid ' + label);
   return value;
 }
 function compileCatalog(input) {
-  const terrain = object(input.terrain, 'terrain atlas');
-  const inventory = object(input.existing, 'resource inventory');
-  const bedSources = bedSourcePlan(object(input.blocks, 'blocks'), object(input.models, 'model assignments'), inventory, object(input.aliases ?? {}, 'duplicate rules'));
+  const terrain = requireObject(input.terrain, 'terrain atlas');
+  const inventory = requireObject(input.existing, 'resource inventory');
+  const bedSources = bedSourcePlan(requireObject(input.blocks, 'blocks'), requireObject(input.models, 'model assignments'), inventory, requireObject(input.aliases ?? {}, 'duplicate rules'));
   const {blocks, models} = bedSources;
-  const atlas = object(input.items ?? {}, 'item atlas');
-  const explicitLinks = object(input.icons ?? {}, 'icon links');
+  const atlas = requireObject(input.items ?? {}, 'item atlas');
+  const explicitLinks = requireObject(input.icons ?? {}, 'icon links');
   const defaults = input.items === undefined ? {} : blockIconLinks(blocks, atlas);
   const links = Object.fromEntries([...Object.entries(defaults), ...Object.entries(explicitLinks)]);
   const rules = duplicateRules(blocks, bedSources.aliases);
@@ -95,8 +87,8 @@ function compileCatalog(input) {
     const attach = own(SOURCE_ATTACHERS, assignment.model) ? SOURCE_ATTACHERS[assignment.model] : null;
     return [id, attach ? attach(record, blocks[id], inventory) : record];
   }));
-  const records = attachDependencies(built, object(input.dependencies ?? {}, 'model dependencies'), inventory);
-  const plannedFamilies = familyRules(records, object(input.families ?? {}, 'family rules')), equivalentDoubles = [];
+  const records = attachDependencies(built, requireObject(input.dependencies ?? {}, 'model dependencies'), inventory);
+  const plannedFamilies = familyRules(records, requireObject(input.families ?? {}, 'family rules')), equivalentDoubles = [];
   for (const [base, forms] of Object.entries(plannedFamilies)) {
     const source = forms.double_slab;
     if (typeof source !== 'string' || !own(records, base) || !own(records, source)) continue;
@@ -117,7 +109,7 @@ function compileCatalog(input) {
     return own(states.routes, target) ? states.routes[target].card : target;
   };
   for (const [sourceBase, forms] of Object.entries(plannedFamilies)) {
-    object(forms, 'family forms');
+    requireObject(forms, 'family forms');
     const initial = familyDefault(records, sourceBase, forms), native = own(records, sourceBase);
     const base = native ? canonical(sourceBase) : sourceBase;
     const entries = families[base] ?? (native ? {native: base} : {});
@@ -163,14 +155,9 @@ function compileCatalog(input) {
   if (represented.size !== Object.keys(records).length) throw new Error('Unreachable catalog record');
   return {schema: 1, records, items, cards, families, familyDefaults, aliases: identity.aliases, decisions: identity.decisions, stateGroups: states.groups, stateRoutes: states.routes, resources: Object.fromEntries([...resources].sort(([a], [b]) => a.localeCompare(b)))};
 }
-return {compileCatalog};
-})();
 
 /* ── load (was catalog/load.mjs) ── */
-const {parseLooseJson, admitAuxiliaryBlocks, assembleChunks, fromRawFiles} = (() => {
 /* Pure loading helpers shared by the audit tool and the future catalog build. No network, DOM or storage access. */
-const own = (object, key) => Object.hasOwn(object, key);
-const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 function parseLooseJson(text) {
   const clean = String(text).replace(/^\uFEFF/, '');
   try { return JSON.parse(clean); } catch {}
@@ -221,7 +208,5 @@ function fromRawFiles({blocks, terrain, flipbook}) {
   const entries = Object.fromEntries(Object.entries(blocks).filter(([, value]) => dictionary(value)));
   return {blocks: entries, terrain, existing: null, flipbook: Array.isArray(flipbook) ? flipbook : []};
 }
-return {parseLooseJson, admitAuxiliaryBlocks, assembleChunks, fromRawFiles};
-})();
 
 export {compileAliases, indexItems, resolveIcons, compileCatalog, parseLooseJson, admitAuxiliaryBlocks, assembleChunks, fromRawFiles};
