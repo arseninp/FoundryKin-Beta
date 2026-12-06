@@ -1,8 +1,8 @@
 /* catalog/policy.mjs — model policy, material families. Sources: models, model-policy, material-families. Map: docs/index.md */
-import {CANDLE_CAKE_PATTERN} from './rules-identity.mjs';
+import {own, dictionary} from '../shared/guards.mjs';
+import {CANDLE_CAKE_PATTERN, mergeExplicitForms} from './rules-identity.mjs';
 
 /* ── models (was catalog/rules/models.mjs) ── */
-const {SPECIAL_MODELS, SPECIAL_PATTERNS} = (() => {
 /* Explicit model assignments for special objects. Add new models here; unlisted objects stay unresolved rather than becoming cubes. */
 const SPECIAL_MODELS = Object.freeze({
   allow: 'cube', deny: 'cube', border_block: 'cube', barrier: 'cube', structure_void: 'cube',
@@ -67,15 +67,10 @@ const SPECIAL_PATTERNS = Object.freeze([
   [/^(?:waxed_)?(?:(?:exposed|weathered|oxidized)_)?copper_bars$/, 'bars'],
   [/^(?:waxed_)?(?:(?:exposed|weathered|oxidized)_)?lightning_rod$/, 'lightning_rod']
 ].map(pair => Object.freeze(pair)));
-return {SPECIAL_MODELS, SPECIAL_PATTERNS};
-})();
 
 /* ── model-policy (was catalog/model-policy.mjs) ── */
-const {planModelAssignments} = (() => {
 /* Explicit presentation policy. Unknown objects never receive a fallback cube. */
-const own = (o,k) => Object.hasOwn(o,k);
-const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const CUBES = new Set([
+const CUBE_BLOCKS = new Set([
  'stone','cobblestone','bedrock','dirt','sand','gravel','glass','obsidian','netherrack','end_stone','clay','ice','packed_ice','blue_ice','magma',
  'furnace','lit_furnace','blast_furnace','lit_blast_furnace','smoker','lit_smoker','redstone_lamp','lit_redstone_lamp','sea_lantern',
  'amethyst_block','ancient_debris','andesite','azalea_leaves_flowered','bamboo_block','bamboo_mosaic','basalt','blackstone','bone_block','bookshelf','brick_block',
@@ -95,8 +90,8 @@ const CUBES = new Set([
  'smooth_basalt','smooth_quartz','smooth_red_sandstone','smooth_sandstone','smooth_stone','snow','soul_sand','soul_soil','sponge','stone_bricks','structure_block',
  'stripped_bamboo_block','sulfur','sulfur_bricks','target','tinted_glass','tnt','tuff','tuff_bricks','verdant_froglight','warped_nylium','warped_wart_block','wet_sponge'
 ]);
-const CROSS = new Set(['bamboo_sapling','oak_sapling','spruce_sapling','birch_sapling','jungle_sapling','acacia_sapling','dark_oak_sapling','cherry_sapling','pale_oak_sapling','dandelion','poppy','blue_orchid','allium','azure_bluet','red_tulip','orange_tulip','white_tulip','pink_tulip','oxeye_daisy','cornflower','lily_of_the_valley','wither_rose','brown_mushroom','red_mushroom']);
-const EXACT = {
+const CROSS_BLOCKS = new Set(['bamboo_sapling','oak_sapling','spruce_sapling','birch_sapling','jungle_sapling','acacia_sapling','dark_oak_sapling','cherry_sapling','pale_oak_sapling','dandelion','poppy','blue_orchid','allium','azure_bluet','red_tulip','orange_tulip','white_tulip','pink_tulip','oxeye_daisy','cornflower','lily_of_the_valley','wither_rose','brown_mushroom','red_mushroom']);
+const EXACT_MODELS = {
  brewing_stand:'brewing',beacon:'beacon',anvil:'anvil',chipped_anvil:'anvil',damaged_anvil:'anvil',
  pale_hanging_moss:'pale_hanging_moss',sulfur_spike:'sulfur_spike',bamboo:'bamboo',azalea:'azalea',flowering_azalea:'azalea',
  bamboo_fence:'bamboo_fence',bamboo_fence_gate:'bamboo_gate',pale_moss_carpet:'pale_moss_carpet',
@@ -108,11 +103,11 @@ const EXACT = {
  end_portal:'sprite',end_gateway:'sprite',cake:'cake',trapdoor:'trapdoor'
 };
 function classify(id) {
- if (own(EXACT,id)) return {model:EXACT[id],reason:'explicit-model'};
+ if (own(EXACT_MODELS,id)) return {model:EXACT_MODELS[id],reason:'explicit-model'};
  if (own(SPECIAL_MODELS,id)) return {model:SPECIAL_MODELS[id],reason:'special-model'};
  for (const [pattern,model] of SPECIAL_PATTERNS) if (pattern.test(id)) return {model,reason:'special-pattern'};
- if (CUBES.has(id)) return {model:'cube',reason:'explicit-cube'};
- if (CROSS.has(id)) return {model:'cross',reason:'explicit-cross'};
+ if (CUBE_BLOCKS.has(id)) return {model:'cube',reason:'explicit-cube'};
+ if (CROSS_BLOCKS.has(id)) return {model:'cross',reason:'explicit-cross'};
  if (/(^|_)lantern$/.test(id)) return {model:'lantern',reason:'lantern-family'};
  if (/(^|_)chain$/.test(id)) return {model:'chain',reason:'chain-family'};
  if (/_door$/.test(id)) return {model:'door',reason:'door-family'};
@@ -144,16 +139,12 @@ function planModelAssignments(blocks, overrides={}) {
  }
  return {assignments,decisions,unresolved};
 }
-return {planModelAssignments};
-})();
 
 /* ── material-families (was catalog/rules/material-families.mjs) ── */
-const {compileFamilies, materialFamilyRules} = (() => {
 /* Shared source-family policy for production compilation and build-time reports. */
-const FORM= /_(slab|stairs|wall|fence_gate|fence|button|pressure_plate|pane|carpet)$/;
-const DOUBLE= /(^|_)double_/;
-const SHAPE={slab:'slab',stairs:'stairs',wall:'wall',fence_gate:'gate',fence:'fence',button:'button',pressure_plate:'plate',pane:'pane',carpet:'carpet'};
-const own=(o,k)=>Object.hasOwn(o,k);
+const FORM_SUFFIX= /_(slab|stairs|wall|fence_gate|fence|button|pressure_plate|pane|carpet)$/;
+const DOUBLE_PREFIX= /(^|_)double_/;
+const FORM_SHAPES={slab:'slab',stairs:'stairs',wall:'wall',fence_gate:'gate',fence:'fence',button:'button',pressure_plate:'plate',pane:'pane',carpet:'carpet'};
 const LEGACY_FORMS=Object.freeze({
  fence_gate:Object.freeze({base:'oak_planks',form:'gate'}),
  wooden_button:Object.freeze({base:'oak_planks',form:'button'}),
@@ -161,22 +152,22 @@ const LEGACY_FORMS=Object.freeze({
  normal_stone_slab:Object.freeze({base:'stone',form:'slab'}),
  normal_stone_stairs:Object.freeze({base:'stone',form:'stairs'})
 });
-function derived(id){return FORM.test(id)||/^double_/.test(id)||/_double_/.test(id)}
-function formOf(id){
- const double=/_slab$/.test(id)&&DOUBLE.test(id),source=double?id.replace(DOUBLE,'$1'):id,match=FORM.exec(source);
- return match?{pre:source.slice(0,match.index),form:double?'double_slab':SHAPE[match[1]],single:double?source:null}:null;
+function isDerivedId(id){return FORM_SUFFIX.test(id)||/^double_/.test(id)||/_double_/.test(id)}
+function formOfId(id){
+ const double=/_slab$/.test(id)&&DOUBLE_PREFIX.test(id),source=double?id.replace(DOUBLE_PREFIX,'$1'):id,match=FORM_SUFFIX.exec(source);
+ return match?{pre:source.slice(0,match.index),form:double?'double_slab':FORM_SHAPES[match[1]],single:double?source:null}:null;
 }
-function keys(entry){const t=entry.textures;if(typeof t==='string')return [t];if(!t||typeof t!=='object'||Array.isArray(t))throw new Error('Invalid block textures');return [...new Set(Object.values(t).filter(x=>typeof x==='string'))]}
-function paths(value,out){
+function textureKeys(entry){const t=entry.textures;if(typeof t==='string')return [t];if(!t||typeof t!=='object'||Array.isArray(t))throw new Error('Invalid block textures');return [...new Set(Object.values(t).filter(x=>typeof x==='string'))]}
+function collectPaths(value,out){
  if(typeof value==='string')out.add(value);
- else if(Array.isArray(value))value.forEach(v=>paths(v,out));
+ else if(Array.isArray(value))value.forEach(v=>collectPaths(v,out));
  else if(value&&typeof value==='object'&&typeof value.path==='string')out.add(value.path);
 }
-function material(entry,terrain){
+function materialPaths(entry,terrain){
  const out=new Set();
- for(const key of keys(entry)){
+ for(const key of textureKeys(entry)){
   if(!terrain)out.add('key:'+key);
-  else if(own(terrain.texture_data,key))paths(terrain.texture_data[key].textures,out);
+  else if(own(terrain.texture_data,key))collectPaths(terrain.texture_data[key].textures,out);
  }
  return out;
 }
@@ -184,14 +175,14 @@ function compileFamilies(blocks,terrain=null){
  if(!blocks||typeof blocks!=='object'||Array.isArray(blocks)||!Object.keys(blocks).length)throw new Error('Nonempty block definitions required');
  if(terrain&&(!terrain.texture_data||typeof terrain.texture_data!=='object'))throw new Error('Invalid terrain atlas');
  const ids=Object.keys(blocks).sort(),links={},report={grouped:[],ambiguous:[],standalone:[]},materials={};
- for(const id of ids){if(!blocks[id]||!blocks[id].textures)throw new Error('Missing resource definition: '+id);materials[id]=material(blocks[id],terrain)}
+ for(const id of ids){if(!blocks[id]||!blocks[id].textures)throw new Error('Missing resource definition: '+id);materials[id]=materialPaths(blocks[id],terrain)}
  const shared=(id,base)=>[...materials[id]].some(p=>materials[base].has(p));
  /* Resolve ordinary forms first so double slabs can reuse their material parent. */
  for(const doubles of [false,true])for(const id of ids){
   const legacy=own(LEGACY_FORMS,id)?LEGACY_FORMS[id]:null;
-  const match=legacy?{form:legacy.form,single:null}:formOf(id);if(!match||Boolean(match.single)!==doubles)continue;
+  const match=legacy?{form:legacy.form,single:null}:formOfId(id);if(!match||Boolean(match.single)!==doubles)continue;
   const {pre,form,single}=match;
-  const candidates=legacy?[legacy.base].filter(x=>own(blocks,x)&&!derived(x)):single&&links[single]?[links[single].base]:[...new Set([pre,pre+'_block',pre+'_planks',pre+'_wool',pre+'_concrete',pre+'s',pre+'_bricks',pre+'_brick'])].filter(x=>x!==id&&own(blocks,x)&&!derived(x));
+  const candidates=legacy?[legacy.base].filter(x=>own(blocks,x)&&!isDerivedId(x)):single&&links[single]?[links[single].base]:[...new Set([pre,pre+'_block',pre+'_planks',pre+'_wool',pre+'_concrete',pre+'s',pre+'_bricks',pre+'_brick'])].filter(x=>x!==id&&own(blocks,x)&&!isDerivedId(x));
   const eligible=candidates.filter(x=>shared(id,x));
   if(!eligible.length&&single&&own(blocks,single)&&!links[single]&&shared(id,single))eligible.push(single);
   if(eligible.length===1){links[id]={base:eligible[0],form};report.grouped.push({id,...links[id]})}
@@ -210,7 +201,6 @@ function compileFamilies(blocks,terrain=null){
  return {schema:1,cards,families,owner,report};
 }
 function materialFamilyRules(blocks,terrain,explicit={}) {
- const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
  if(!dictionary(blocks)||!dictionary(explicit))throw new Error('Invalid material family input');
  const result=Object.create(null);
  if(Object.keys(blocks).length)for(const [base,family] of Object.entries(compileFamilies(blocks,terrain).families)) {
@@ -221,18 +211,8 @@ function materialFamilyRules(blocks,terrain,explicit={}) {
   }
   if(Object.keys(forms).length)result[base]=forms;
  }
- for(const [base,forms] of Object.entries(explicit)) {
-  if(!dictionary(forms))throw new Error('Invalid family forms: '+base);
-  const merged=Object.assign(Object.create(null),result[base]);
-  for(const [form,id] of Object.entries(forms)) {
-   if(own(merged,form)&&merged[form]!==id)throw new Error('Conflicting material family form: '+base+':'+form);
-   merged[form]=id;
-  }
-  result[base]=merged;
- }
+ mergeExplicitForms(result,explicit,'material family form');
  return result;
 }
-return {compileFamilies, materialFamilyRules};
-})();
 
 export {SPECIAL_MODELS, SPECIAL_PATTERNS, planModelAssignments, compileFamilies, materialFamilyRules};
