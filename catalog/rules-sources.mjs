@@ -1,6 +1,5 @@
 /* catalog/rules-sources.mjs — per-model source adapters. Sources: banner-sources, bed-sources, bell-sources, chest-sources, conduit-sources, copper-golem-sources, decorated-pot-sources, shulker-sources, sign-sources, skull-sources. Map: docs/index.md */
 import {own, dictionary} from '../shared/guards.mjs';
-import {BED_COLORS} from './rules-identity.mjs';
 
 /* ── banner-sources (was catalog/rules/banner-sources.mjs) ── */
 /* Explicit banner resources from the pinned Bedrock inventory. Composition is a separate stage. */
@@ -21,6 +20,7 @@ function attachBannerSource(record,definition,inventory) {
 
 /* ── bed-sources (was catalog/rules/bed-sources.mjs) ── */
 /* Explicit bed source adapter. Entity sheets are owned resources, not shared dependencies or cube textures. */
+const BED_COLORS = Object.freeze(['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black']);
 function bedSourcePlan(blocks,models,inventory,aliases) {
  if(![blocks,models,inventory,aliases].every(dictionary))throw new Error('Invalid bed source input');
  const expanded={...blocks},assignments={...models},rules={...aliases},sources=Object.create(null);
@@ -167,4 +167,4 @@ function attachSkullSource(record,definition,inventory) {
  return {...record,faces:{},variants:{},carried:null,carriedVariants:null,paths:[...new Set([sheet,...(record.icons??[])])].sort(),bindings:{sheet:[sheet]},source:{kind:'block-entity',template:'skull',variant:record.id,definition:structuredClone(definition)}};
 }
 
-export {BANNER_PATTERNS, attachBannerSource, bedSourcePlan, normalizeBedSource, attachBellSource, attachChestSource, CONDUIT_RESOURCES, attachConduitSource, attachCopperGolemSource, DECORATED_POT_TEXTURES, attachDecoratedPotSource, attachShulkerSource, attachSignSource, attachSkullSource};
+export {BANNER_PATTERNS, attachBannerSource, BED_COLORS, bedSourcePlan, normalizeBedSource, attachBellSource, attachChestSource, CONDUIT_RESOURCES, attachConduitSource, attachCopperGolemSource, DECORATED_POT_TEXTURES, attachDecoratedPotSource, attachShulkerSource, attachSignSource, attachSkullSource};
