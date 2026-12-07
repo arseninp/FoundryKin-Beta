@@ -1,9 +1,8 @@
 /* preview/controls-core.mjs — pure schemas and labels for the shared state picker; no DOM, storage or model building. Map: docs/index.md */
+import {own, dictionary} from '../shared/guards.mjs';
 import {leafControlState,leafPreviewField,leafPreviewLabel,signControlState,signPreviewField,signPreviewLabel} from './variants.mjs';
 import {cauldronField,cauldronFormLabels,cauldronFormState,pitcherControlState,pitcherFields,bool, numbers, INDEXED_CUBE_FIELDS, indexedCubeControlState, indexedCubeLabel, CANDLE_LABELS, candleControlLit, CHORUS_FIELDS, CHORUS_LABELS, chorusControlState, isHivePlan, hiveControlHoney, MUSHROOM_DEFAULTS, isMushroomPlan, mushroomControlVariant, snowControlLayers, farmlandControlWet, cocoaControlStage, caveVineControlState, FIELDS, MODEL_FIELDS, MECHANISM_LABELS, trackFields, OTHER_MODELS, OTHER_LABELS, MOSS_LABELS, mossControlState, POT_FACES, POT_LABELS} from './controls-families.mjs';
 import {bannerControlSpec,bannerControlState} from './banner.mjs';
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export function createPreviewControls(TEXT) {
  if(!dictionary(TEXT)||!dictionary(TEXT.en)||!dictionary(TEXT.ru))throw new Error('Invalid preview control labels');
 function previewFields(catalog,plan) {
