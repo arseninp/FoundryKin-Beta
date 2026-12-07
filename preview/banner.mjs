@@ -1,13 +1,11 @@
 /* preview/banner.mjs — banner controls and preview. Sources: banner-preview, banner-controls. Map: docs/index.md */
+import {own, dictionary} from '../shared/guards.mjs';
 import {BANNER_PATTERNS} from '../catalog/rules-sources.mjs';
 
 /* ── banner-preview (was catalog/banner-preview.mjs) ── */
-const {BANNER_COLORS, prepareBannerPlan, composeBannerPixels, composeBannerCanvases} = (() => {
 /* Banner preview composition reference: acacia-rs/acacia@750f657, banner.rs and entity/mod.rs.
    Native Bedrock pattern names are used. Source canvases and alpha are never overwritten.
    Ominous mode uses the declared pre-rendered illager sheet without dye or extra layers. */
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const BANNER_COLORS=Object.freeze({white:0xF9FFFE,orange:0xF9801D,magenta:0xC74EBD,light_blue:0x3AB3DA,yellow:0xFED83D,lime:0x80C71F,pink:0xF38BAA,gray:0x474F52,light_gray:0x9D9D97,cyan:0x169C9C,purple:0x8932B8,blue:0x3C44AA,brown:0x835432,green:0x5E7C16,red:0xB02E26,black:0x1D1D21});
 function rgb(name) {
  if(typeof name!=='string'||!own(BANNER_COLORS,name))throw new Error('Invalid banner color');
@@ -83,25 +81,20 @@ function composeBannerCanvases(spec,canvases,makeCanvas) {
  result.data.set(pixels.data);context.putImageData(result,0,0);
  return {...canvases,[spec.base]:output};
 }
-return {BANNER_COLORS, prepareBannerPlan, composeBannerPixels, composeBannerCanvases};
-})();
 
 /* ── banner-controls (was catalog/banner-controls.mjs) ── */
-const {bannerControlSpec, bannerControlState} = (() => {
 /* Banner layers are preview state in the existing picker, never edited PNG selection. */
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
-function layers(value){
+function controlLayers(value){
  if(!Array.isArray(value)||value.length>16)throw new Error('Invalid banner control layers');
  return Array.from(value,layer=>{
   if(!dictionary(layer)||!BANNER_PATTERNS.includes(layer.pattern)||typeof layer.color!=='string'||!own(BANNER_COLORS,layer.color))throw new Error('Invalid banner control layer');
   return {pattern:layer.pattern,color:layer.color};
  });
 }
-const LABELS={square_bottom_left:['Bottom-left square','Нижний левый квадрат'],square_bottom_right:['Bottom-right square','Нижний правый квадрат'],square_top_left:['Top-left square','Верхний левый квадрат'],square_top_right:['Top-right square','Верхний правый квадрат'],stripe_bottom:['Bottom stripe','Нижняя полоса'],stripe_top:['Top stripe','Верхняя полоса'],stripe_left:['Left stripe','Левая полоса'],stripe_right:['Right stripe','Правая полоса'],stripe_center:['Center stripe','Вертикальная полоса'],stripe_middle:['Middle stripe','Горизонтальная полоса'],stripe_downright:['Down-right stripe','Диагональ вправо'],stripe_downleft:['Down-left stripe','Диагональ влево'],small_stripes:['Small stripes','Мелкие полосы'],cross:['Diagonal cross','Диагональный крест'],straight_cross:['Straight cross','Прямой крест'],triangle_bottom:['Bottom triangle','Нижний треугольник'],triangle_top:['Top triangle','Верхний треугольник'],triangles_bottom:['Bottom triangles','Нижние треугольники'],triangles_top:['Top triangles','Верхние треугольники'],diagonal_left:['Diagonal left','Диагональная половина слева'],diagonal_up_right:['Diagonal upper right','Диагональная половина сверху справа'],diagonal_up_left:['Diagonal upper left','Диагональная половина сверху слева'],diagonal_right:['Diagonal right','Диагональная половина справа'],circle:['Circle','Круг'],rhombus:['Rhombus','Ромб'],half_vertical:['Vertical half','Вертикальная половина'],half_horizontal:['Horizontal half','Горизонтальная половина'],half_vertical_right:['Right vertical half','Правая вертикальная половина'],half_horizontal_bottom:['Bottom horizontal half','Нижняя горизонтальная половина'],border:['Border','Кайма'],curly_border:['Indented border','Зубчатая кайма'],gradient:['Gradient','Градиент'],gradient_up:['Upward gradient','Обратный градиент'],bricks:['Bricks','Кирпичи'],globe:['Globe','Глобус'],creeper:['Creeper','Крипер'],skull:['Skull','Череп'],flower:['Flower','Цветок'],mojang:['Mojang','Mojang'],piglin:['Piglin','Пиглин'],flow:['Flow','Поток'],guster:['Guster','Вихрь']};
+const PATTERN_LABELS={square_bottom_left:['Bottom-left square','Нижний левый квадрат'],square_bottom_right:['Bottom-right square','Нижний правый квадрат'],square_top_left:['Top-left square','Верхний левый квадрат'],square_top_right:['Top-right square','Верхний правый квадрат'],stripe_bottom:['Bottom stripe','Нижняя полоса'],stripe_top:['Top stripe','Верхняя полоса'],stripe_left:['Left stripe','Левая полоса'],stripe_right:['Right stripe','Правая полоса'],stripe_center:['Center stripe','Вертикальная полоса'],stripe_middle:['Middle stripe','Горизонтальная полоса'],stripe_downright:['Down-right stripe','Диагональ вправо'],stripe_downleft:['Down-left stripe','Диагональ влево'],small_stripes:['Small stripes','Мелкие полосы'],cross:['Diagonal cross','Диагональный крест'],straight_cross:['Straight cross','Прямой крест'],triangle_bottom:['Bottom triangle','Нижний треугольник'],triangle_top:['Top triangle','Верхний треугольник'],triangles_bottom:['Bottom triangles','Нижние треугольники'],triangles_top:['Top triangles','Верхние треугольники'],diagonal_left:['Diagonal left','Диагональная половина слева'],diagonal_up_right:['Diagonal upper right','Диагональная половина сверху справа'],diagonal_up_left:['Diagonal upper left','Диагональная половина сверху слева'],diagonal_right:['Diagonal right','Диагональная половина справа'],circle:['Circle','Круг'],rhombus:['Rhombus','Ромб'],half_vertical:['Vertical half','Вертикальная половина'],half_horizontal:['Horizontal half','Горизонтальная половина'],half_vertical_right:['Right vertical half','Правая вертикальная половина'],half_horizontal_bottom:['Bottom horizontal half','Нижняя горизонтальная половина'],border:['Border','Кайма'],curly_border:['Indented border','Зубчатая кайма'],gradient:['Gradient','Градиент'],gradient_up:['Upward gradient','Обратный градиент'],bricks:['Bricks','Кирпичи'],globe:['Globe','Глобус'],creeper:['Creeper','Крипер'],skull:['Skull','Череп'],flower:['Flower','Цветок'],mojang:['Mojang','Mojang'],piglin:['Piglin','Пиглин'],flow:['Flow','Поток'],guster:['Guster','Вихрь']};
 function bannerControlSpec(catalog,plan,schema,state){
  if(plan.model!=='banner')return;
- const record=catalog.records?.[plan.object.id],source=record?.source,selected=layers(plan.state.patterns??[]);
+ const record=catalog.records?.[plan.object.id],source=record?.source,selected=controlLayers(plan.state.patterns??[]);
  if(source?.template!=='banner'||!dictionary(source.patterns))throw new Error('Missing declared banner patterns');
  const patterns=BANNER_PATTERNS.filter(pattern=>own(source.patterns,pattern));
  if(!patterns.length||selected.some(layer=>!patterns.includes(layer.pattern)))throw new Error('Missing banner control pattern');
@@ -123,17 +116,17 @@ function bannerControlSpec(catalog,plan,schema,state){
  }
  selected.forEach((layer,index)=>{
   const pattern='banner_pattern_'+index,color='banner_color_'+index,number=index+1;
-  schema.push({key:pattern,label:['Layer '+number+' pattern','Слой '+number+' — рисунок'],values:patterns.map(value=>({value,label:[...(LABELS[value]??[value,value])]}))});
+  schema.push({key:pattern,label:['Layer '+number+' pattern','Слой '+number+' — рисунок'],values:patterns.map(value=>({value,label:[...(PATTERN_LABELS[value]??[value,value])]}))});
   schema.push({key:color,label:['Layer '+number+' color','Слой '+number+' — цвет'],values:colors.map(option=>({value:option.value,label:[...option.label]}))});
   state[pattern]=layer.pattern;state[color]=layer.color;
  });
 }
 function bannerControlState(plan,state){
  if(plan.model!=='banner')return;
- const previous=layers(plan.state.patterns??[]),count=state.banner_layers===undefined?previous.length:state.banner_layers;
+ const previous=controlLayers(plan.state.patterns??[]),count=state.banner_layers===undefined?previous.length:state.banner_layers;
  if(!Number.isInteger(count)||count<0||count>16)throw new Error('Invalid banner layer count');
  if(typeof state.ominous!=='boolean')throw new Error('Invalid banner ominous control');
- const selected=state.ominous?previous:layers(Array.from({length:count},(_,index)=>({pattern:state['banner_pattern_'+index]===undefined?(previous[index]?.pattern??BANNER_PATTERNS[0]):state['banner_pattern_'+index],color:state['banner_color_'+index]===undefined?(previous[index]?.color??'black'):state['banner_color_'+index]})));
+ const selected=state.ominous?previous:controlLayers(Array.from({length:count},(_,index)=>({pattern:state['banner_pattern_'+index]===undefined?(previous[index]?.pattern??BANNER_PATTERNS[0]):state['banner_pattern_'+index],color:state['banner_color_'+index]===undefined?(previous[index]?.color??'black'):state['banner_color_'+index]})));
  const move=state.banner_move===undefined?'none':state.banner_move;
  if(move!=='none'){
   const match=typeof move==='string'?/^(0|[1-9]\d*)_(up|down|remove)$/.exec(move):null;
@@ -150,7 +143,5 @@ function bannerControlState(plan,state){
  for(const key of Object.keys(state))if(/^banner_(?:layers|move|pattern_\d+|color_\d+)$/.test(key))delete state[key];
  state.patterns=selected;
 }
-return {bannerControlSpec, bannerControlState};
-})();
 
 export {BANNER_COLORS, prepareBannerPlan, composeBannerPixels, composeBannerCanvases, bannerControlSpec, bannerControlState};
