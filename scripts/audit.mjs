@@ -1,9 +1,8 @@
 /* Read-only audit of catalog inputs: where texture alternatives, states and files are lost before compilation. */
+import {own, dictionary} from '../shared/guards.mjs';
 import {normalizeBlock} from '../catalog/lookup.mjs';
 import {attachDependencies, declaredDependencies} from '../catalog/rules-identity.mjs';
 const FACES = ['up', 'down', 'north', 'south', 'east', 'west'];
-const own = (object, key) => Object.hasOwn(object, key);
-const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const STATE_PREFIXES = ['lit_', 'unlit_', 'powered_', 'unpowered_', 'active_', 'inactive_'];
 export function atlasPaths(entry) {
   const out = [];
