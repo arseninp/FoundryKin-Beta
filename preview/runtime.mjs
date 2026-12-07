@@ -1,11 +1,10 @@
 /* preview/runtime.mjs — prepared preview, preview and vanilla images. Sources: prepared-preview, preview-images, vanilla-images. Map: docs/index.md */
+import {own, dictionary} from '../shared/guards.mjs';
 import {createModelMaterials, createModelTextures} from '../builder/core.mjs';
 import {prepareBannerPlan, composeBannerCanvases} from './banner.mjs';
 
 /* ── prepared-preview (was catalog/prepared-preview.mjs) ── */
-const {withPreparedPreview} = (() => {
 /* Explicit instance lifecycle for resolved previews. Texture loading remains caller-owned. */
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 function materialRequest(catalog,registry,plan) {
  const sources=plan.parts===undefined?[{model:plan.model,bindings:plan.mode==='sprite'?{sprite:plan.slot}:plan.bindings}]:Object.values(plan.parts).map(part=>{
   const record=catalog.records[part.object.id];
@@ -96,14 +95,9 @@ function withPreparedPreview(catalog,registry,Three,resolve) {
   };
  };
 }
-return {withPreparedPreview};
-})();
 
 /* ── preview-images (was preview-images.mjs) ── */
-const {activePack, imageFrames, frameCanvas, createImageSource} = (() => {
 /* Read-only texture sources and manual frame helpers. No playback or pack writes. */
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 function activePack(storage) {
  const raw=storage.getItem('fk070_packs');if(!raw)throw new Error('No saved packs');
  const data=JSON.parse(raw),pack=data?.packs?.find(pack=>pack.id===data.active);
@@ -168,11 +162,8 @@ function createImageSource(loadVanilla,decodePNG,options={}) {
   cache.set(path,item);trim();return item.promise;
  };
 }
-return {activePack, imageFrames, frameCanvas, createImageSource};
-})();
 
 /* ── vanilla-images (was catalog/vanilla-images.mjs) ── */
-const {decodeTga, loadVanillaImage} = (() => {
 /* Pinned vanilla PNG/TGA transport. Catalog compilation and GPU ownership stay elsewhere. */
 const PIN='46ba6ea985fb5a92d79a9419198f10dda14c199d';
 const RAW='https://raw.githubusercontent.com/Mojang/bedrock-samples/'+PIN+'/resource_pack/';
@@ -221,7 +212,5 @@ function loadTga(url){
 function loadVanillaImage(path){
  return loadImage(RAW+path+'.png').then(image=>image||loadImage(CDN+path+'.png')).then(image=>image||loadTga(RAW+path+'.tga')).then(image=>image||loadTga(CDN+path+'.tga'));
 }
-return {decodeTga, loadVanillaImage};
-})();
 
 export {withPreparedPreview, activePack, imageFrames, frameCanvas, createImageSource, decodeTga, loadVanillaImage};
