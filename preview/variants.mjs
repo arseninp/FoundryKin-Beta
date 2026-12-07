@@ -1,32 +1,30 @@
 /* preview/variants.mjs — leaf, sign, fruit-stem and budding-amethyst variants. Sources: leaf-preview, sign-preview, fruit-stem-preview, fruit-stem-selection, budding-amethyst-selection. Map: docs/index.md */
+import {own, dictionary} from '../shared/guards.mjs';
 import {createCatalogAccess} from '../catalog/lookup.mjs';
 import {buddingAmethystResources} from '../catalog/rules-parts.mjs';
 
 /* ── leaf-preview (was catalog/leaf-preview.mjs) ── */
-const {leafPreviewSelection, leafControlState, leafPreviewField, leafPreviewLabel} = (() => {
 /* Explicit pinned leaf texture states. No biome tint, model building or source mutation. */
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const FACES=Object.freeze(['up','down','north','south','east','west']);
-const TEXTURES=Object.freeze({
+const LEAF_TEXTURES=Object.freeze({
  oak_leaves:'leaves_oak',spruce_leaves:'leaves_spruce',birch_leaves:'leaves_birch',jungle_leaves:'leaves_jungle',
  acacia_leaves:'leaves_acacia',dark_oak_leaves:'leaves_big_oak',cherry_leaves:'cherry_leaves',
  pale_oak_leaves:'pale_oak_leaves',mangrove_leaves:'mangrove_leaves',
  azalea_leaves:'azalea_leaves',azalea_leaves_flowered:'azalea_leaves_flowers',
  orange_poplar_leaves:'orange_poplar_leaves',red_poplar_leaves:'red_poplar_leaves',yellow_poplar_leaves:'yellow_poplar_leaves'
 });
-const VALUES=Object.freeze(['cutout','opaque']);
-const LABELS=Object.freeze({foliage:Object.freeze(['Leaf texture','Текстура листвы']),foliage_cutout:Object.freeze(['Cutout','С прозрачными участками']),foliage_opaque:Object.freeze(['Opaque','Непрозрачная'])});
-const matches=plan=>plan?.model==='cube'&&own(TEXTURES,plan.object?.id);
+const LEAF_VALUES=Object.freeze(['cutout','opaque']);
+const LEAF_LABELS=Object.freeze({foliage:Object.freeze(['Leaf texture','Текстура листвы']),foliage_cutout:Object.freeze(['Cutout','С прозрачными участками']),foliage_opaque:Object.freeze(['Opaque','Непрозрачная'])});
+const leafMatches=plan=>plan?.model==='cube'&&own(LEAF_TEXTURES,plan.object?.id);
 function foliageState(state) {
  if(!dictionary(state))throw new Error('Invalid leaf preview state');
  const value=state.foliage===undefined?'cutout':state.foliage;
- if(!VALUES.includes(value))throw new Error('Invalid leaf preview state: foliage');
+ if(!LEAF_VALUES.includes(value))throw new Error('Invalid leaf preview state: foliage');
  return value;
 }
 function leafPreviewSelection(record,state={}) {
- if(record?.model!=='cube'||!own(TEXTURES,record.id))return null;
- const foliage=foliageState(state),index=VALUES.indexOf(foliage),stem='textures/blocks/'+TEXTURES[record.id];
+ if(record?.model!=='cube'||!own(LEAF_TEXTURES,record.id))return null;
+ const foliage=foliageState(state),index=LEAF_VALUES.indexOf(foliage),stem='textures/blocks/'+LEAF_TEXTURES[record.id];
  if(!Array.isArray(record.paths))throw new Error('Missing leaf source resources');
  const expected=[stem,stem+'_opaque'],bindings={};
  for(const face of FACES) {
@@ -37,51 +35,42 @@ function leafPreviewSelection(record,state={}) {
  return {bindings,state:{...state,foliage}};
 }
 function leafControlState(plan,state) {
- return matches(plan)?{foliage:foliageState(state)}:null;
+ return leafMatches(plan)?{foliage:foliageState(state)}:null;
 }
 function leafPreviewField(plan) {
- if(!matches(plan))return null;
+ if(!leafMatches(plan))return null;
  foliageState(plan.state);
- return ['foliage',VALUES.map(value=>[value,value]),'cutout'];
+ return ['foliage',LEAF_VALUES.map(value=>[value,value]),'cutout'];
 }
 function leafPreviewLabel(plan,key) {
- return matches(plan)&&own(LABELS,key)?[...LABELS[key]]:null;
+ return leafMatches(plan)&&own(LEAF_LABELS,key)?[...LEAF_LABELS[key]]:null;
 }
-return {leafPreviewSelection, leafControlState, leafPreviewField, leafPreviewLabel};
-})();
 
 /* ── sign-preview (was catalog/sign-preview.mjs) ── */
-const {signControlState, signPreviewField, signPreviewLabel} = (() => {
 /* Pure controls for existing hanging-sign placements; no geometry, catalog state or DOM. */
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const MOUNTINGS=Object.freeze(['ceiling','attached','wall']);
-const LABELS=Object.freeze({mounting:['Mounting','Крепление'],mounting_ceiling:['Ceiling','Потолочное'],mounting_attached:['Attached','Закреплённое'],mounting_wall:['Wall bracket','Настенный кронштейн']});
-const matches=plan=>plan?.model==='sign'&&typeof plan.object?.id==='string'&&/(^|_)hanging_sign$/.test(plan.object.id);
+const SIGN_LABELS=Object.freeze({mounting:['Mounting','Крепление'],mounting_ceiling:['Ceiling','Потолочное'],mounting_attached:['Attached','Закреплённое'],mounting_wall:['Wall bracket','Настенный кронштейн']});
+const signMatches=plan=>plan?.model==='sign'&&typeof plan.object?.id==='string'&&/(^|_)hanging_sign$/.test(plan.object.id);
 function signControlState(plan,state) {
- if(!matches(plan))return null;
+ if(!signMatches(plan))return null;
  if(!dictionary(state))throw new Error('Invalid hanging sign control state');
  const mounting=state.mounting===undefined?'ceiling':state.mounting;
  if(!MOUNTINGS.includes(mounting))throw new Error('Invalid hanging sign control: mounting');
  return {mounting};
 }
 function signPreviewField(plan) {
- if(!matches(plan))return null;
+ if(!signMatches(plan))return null;
  signControlState(plan,plan.state);
  return ['mounting',MOUNTINGS.map(value=>[value,value]),'ceiling'];
 }
 function signPreviewLabel(plan,key) {
- return matches(plan)&&own(LABELS,key)?[...LABELS[key]]:null;
+ return signMatches(plan)&&own(SIGN_LABELS,key)?[...SIGN_LABELS[key]]:null;
 }
-return {signControlState, signPreviewField, signPreviewLabel};
-})();
 
 /* ── fruit-stem-preview (was catalog/fruit-stem-preview.mjs) ── */
-const {createFruitStemPreview} = (() => {
 /* Compose resolved fruit/stem previews without changing records, owned slots or builders. */
 const FRUITS=Object.freeze({pumpkin:['pumpkin','pumpkin_stem'],carved_pumpkin:['pumpkin','pumpkin_stem'],lit_pumpkin:['pumpkin','pumpkin_stem'],melon_block:['cube','melon_stem']});
 const OFFSETS=Object.freeze({west:[1,0,0],east:[-1,0,0],north:[0,0,1],south:[0,0,-1]});
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 function validPreview(plan) {
  return dictionary(plan)&&dictionary(plan.object)&&plan.object.kind==='block'&&plan.mode==='volume'&&typeof plan.build==='function'&&Number.isFinite(plan.scale)&&plan.scale>0;
 }
@@ -120,20 +109,16 @@ function createFruitStemPreview(Three,fruit,stem=null) {
   }
  });
 }
-return {createFruitStemPreview};
-})();
 
 /* ── fruit-stem-selection (was catalog/fruit-stem-selection.mjs) ── */
-const {withFruitStemSelection} = (() => {
 /* Family navigation and edited slots remain separate from the composed model view. */
-const PAIRS=Object.freeze({pumpkin:'pumpkin_stem',melon_block:'melon_stem'});
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const FRUIT_STEM_PAIRS=Object.freeze({pumpkin:'pumpkin_stem',melon_block:'melon_stem'});
 function withFruitStemSelection(catalog,resolve,Three) {
  const access=createCatalogAccess(catalog);
  return function(request) {
   if(!dictionary(request)||(request.kind??'block')!=='block'||(request.view??'model')!=='model')return resolve(request);
   const initial=access.describe(request.id,'block',request.form),family=initial?catalog.families[initial.card]:null;
-  if(!initial||!Object.hasOwn(PAIRS,initial.card)||family?.stem!==PAIRS[initial.card])return resolve(request);
+  if(!initial||!Object.hasOwn(FRUIT_STEM_PAIRS,initial.card)||family?.stem!==FRUIT_STEM_PAIRS[initial.card])return resolve(request);
   const state=request.state??{},choices=request.faceChoices??{};
   if(!dictionary(state)||!dictionary(choices))throw new Error('Invalid preview parameters');
   const stemId=family.stem,fruitId=initial.form==='stem'?initial.card:initial.id;
@@ -159,15 +144,11 @@ function withFruitStemSelection(catalog,resolve,Three) {
   };
  };
 }
-return {withFruitStemSelection};
-})();
 
 /* ── budding-amethyst-selection (was catalog/budding-amethyst-selection.mjs) ── */
-const {withBuddingAmethystSelection} = (() => {
 /* Additional budding-amethyst view; source cards and owned edit slots stay unchanged. */
-const STAGES=Object.freeze({small:'small_amethyst_bud',medium:'medium_amethyst_bud',large:'large_amethyst_bud',cluster:'amethyst_cluster'});
-const PLACEMENTS=Object.freeze({up:[0,1,0,0,0],down:[0,-1,0,0,Math.PI],east:[1,0,0,0,-Math.PI/2],west:[-1,0,0,0,Math.PI/2],north:[0,0,-1,-Math.PI/2,0],south:[0,0,1,Math.PI/2,0]});
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const AMETHYST_STAGES=Object.freeze({small:'small_amethyst_bud',medium:'medium_amethyst_bud',large:'large_amethyst_bud',cluster:'amethyst_cluster'});
+const AMETHYST_PLACEMENTS=Object.freeze({up:[0,1,0,0,0],down:[0,-1,0,0,Math.PI],east:[1,0,0,0,-Math.PI/2],west:[-1,0,0,0,Math.PI/2],north:[0,0,-1,-Math.PI/2,0],south:[0,0,1,Math.PI/2,0]});
 function release(group) {
  const geometries=new Set(),errors=[];
  function visit(node){if(node.geometry)geometries.add(node.geometry);for(const child of node.children??[])visit(child);}
@@ -181,15 +162,15 @@ function withBuddingAmethystSelection(catalog,resolve,Three) {
   const state=request.state??{};
   if(!dictionary(state))throw new Error('Invalid budding amethyst state');
   const crystals=state.crystals===undefined?false:state.crystals,growth=state.growth===undefined?'cluster':state.growth,face=state.face===undefined?'up':state.face;
-  if(typeof crystals!=='boolean'||typeof growth!=='string'||!Object.hasOwn(STAGES,growth)||typeof face!=='string'||!Object.hasOwn(PLACEMENTS,face))throw new Error('Invalid budding amethyst view');
+  if(typeof crystals!=='boolean'||typeof growth!=='string'||!Object.hasOwn(AMETHYST_STAGES,growth)||typeof face!=='string'||!Object.hasOwn(AMETHYST_PLACEMENTS,face))throw new Error('Invalid budding amethyst view');
   const block=resolve({...request,state:{...state,crystals,growth,face}});
   if(block.object.id!=='budding_amethyst'||block.model!=='cube'||block.mode!=='volume')throw new Error('Invalid budding amethyst base');
   if(!crystals)return block;
   if(!Three||typeof Three.Group!=='function')throw new Error('Budding amethyst view requires Three.Group');
-  const crystal=resolve({id:STAGES[growth]}),role='crystal_'+growth,declared=catalog.records.budding_amethyst.dependencies?.[role],expected=buddingAmethystResources[role];
+  const crystal=resolve({id:AMETHYST_STAGES[growth]}),role='crystal_'+growth,declared=catalog.records.budding_amethyst.dependencies?.[role],expected=buddingAmethystResources[role];
   const paths=[...new Set(Object.values(crystal.bindings))];
-  if(crystal.object.id!==STAGES[growth]||crystal.model!=='amethyst'||crystal.mode!=='volume'||!Array.isArray(declared)||declared.length!==1||declared[0]!==expected||paths.length!==1||paths[0]!==expected)throw new Error('Missing or mismatched budding amethyst dependency');
-  const [x,y,z,rx,rz]=PLACEMENTS[face];
+  if(crystal.object.id!==AMETHYST_STAGES[growth]||crystal.model!=='amethyst'||crystal.mode!=='volume'||!Array.isArray(declared)||declared.length!==1||declared[0]!==expected||paths.length!==1||paths[0]!==expected)throw new Error('Missing or mismatched budding amethyst dependency');
+  const [x,y,z,rx,rz]=AMETHYST_PLACEMENTS[face];
   return {...block,shared:[...new Set([...block.shared,expected])],scale:Math.max(block.scale,1.4),
    parts:{block:{object:block.object,bindings:{...block.bindings}},crystal:{object:crystal.object,bindings:{...crystal.bindings}}},
    build(environment) {
@@ -205,7 +186,5 @@ function withBuddingAmethystSelection(catalog,resolve,Three) {
   };
  };
 }
-return {withBuddingAmethystSelection};
-})();
 
 export {leafPreviewSelection, leafControlState, leafPreviewField, leafPreviewLabel, signControlState, signPreviewField, signPreviewLabel, createFruitStemPreview, withFruitStemSelection, withBuddingAmethystSelection};
