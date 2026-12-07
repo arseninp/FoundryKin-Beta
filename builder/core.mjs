@@ -1,9 +1,8 @@
 /* builder/core.mjs — shapes, materials, textures. Sources: shapes, primitives, planar, materials, textures. Map: docs/index.md */
+import {own, dictionary} from '../shared/guards.mjs';
 
-/* Shared by every builder file: full texture rect, quarter turn, own-key and plain-object checks. */
+/* Shared by every builder file: full texture rect and quarter turn. */
 const FULL = [0, 0, 16, 16], Q = Math.PI / 2;
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 
 /* ── shapes (was models/shapes.mjs) ── */
 /* Guard shared by builders that compose planes and boxes; label names the model family. */
