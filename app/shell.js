@@ -256,16 +256,13 @@ function report(){
   var L=['FoundryKin diagnostics'],editorLog='not loaded';
   function clean(value,limit){try{var log=window.FKLog;return log&&log.text?log.text(value,limit):'[redaction unavailable]'}catch(e){return '[redaction unavailable]'}}
   function logText(value){return String(value||'not loaded').split('\n').slice(0,61).map(function(line){return clean(line,900)}).join('\n')}
-  L.push('app.html: '+V);
-  L.push('app/shell.js: '+APP_V);
-  var cv='?';
-  try{var lk=document.querySelector('link[rel=stylesheet]'),cm=/[?&]v=([^&#]+)/.exec(String(lk&&lk.href||''));if(cm)cv=cm[1]}catch(e){}
-  L.push('app/app.css: '+cv);
+  L.push('version: '+V+(APP_V===V?'':' - MISMATCH app/shell.js: '+APP_V));
   L.push('language: '+FK.lang()+' (setting: '+FK.setting()+')');
   L.push('logs: memory only; no automatic upload; header rejection is not full PNG validation');
   if(hasFke())try{
     var i=FKE.info();
-    L.push('app/editor-bridge.js: '+clean(i.version,24)+', editor document: '+(i.ready?clean(i.editor,24):'not loaded'));
+    var bv=clean(i.version,24),ev=i.ready?clean(i.editor,24):'not loaded';
+    if(bv!==V||ev!==V)L.push('MISMATCH app/editor-bridge.js: '+bv+', editor document: '+ev);
     L.push('editor mode: '+clean(i.mode,24)+', busy: '+(i.busy?'yes':'no')+', webgl: '+i.webgl+', frames: '+i.frames);
     L.push('catalog: '+clean(i.status||'-',40)+(i.source?' ('+clean(i.source,40)+')':'')+', blocks: '+i.count);
     L.push('fonts shell: '+clean(fontsOf(document),300));
