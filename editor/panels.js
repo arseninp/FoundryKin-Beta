@@ -30,7 +30,8 @@ function packData(){try{var d=JSON.parse(localStorage.getItem('fk070_packs'));re
 function packMap(){var p=packData(),m={};if(p)p.textures.forEach(function(t){if(t.data)m['textures/'+t.path]=t.data});return m}
 function samePack(a,b){var ka=Object.keys(a);if(ka.length!==Object.keys(b).length)return false;for(var i=0;i<ka.length;i++)if(a[ka[i]]!==b[ka[i]])return false;return true}
 function applyPack(){var c=A.grid(),m=packMap();if(lastPack&&samePack(m,lastPack))return false;invalidatePreviews();lastPack=m;c.setPack(m);pv={};return true}
-function discardEdits(){invalidatePreviews();var c=A.grid();c.discard();var m=packMap();lastPack=m;c.setPack(m);pv={}}
+/* Returning from the editor keeps the preview cache: paint() makes a card again only when its edited state or the edit count it was made at has changed, so only cards with changed textures (and their families) are redrawn. A pack changed from outside the editor still clears the cache in applyPack. */
+function discardEdits(){invalidatePreviews();var c=A.grid();c.discard();var m=packMap();lastPack=m;c.setPack(m)}
 /* Previews are prepared about twelve rows ahead of the screen (2000px), in document order, so scrolling finds them ready. */
 var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&A.state.mode==='search'&&!document.hidden){obs.unobserve(e.target);paint(e.target)}})},{rootMargin:'2000px 0px'});
 var mobs=new IntersectionObserver(function(es){if(A.state.mode==='search'&&!document.hidden&&es[0].isIntersecting&&shown<ids.length){addPage();mobs.unobserve(more);mobs.observe(more)}},{rootMargin:'400px'});
