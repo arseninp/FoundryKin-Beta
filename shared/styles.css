@@ -3,7 +3,7 @@
    New sections use fk-header, fk-header-back and fk-header-bubble, not copied dimensions. */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500..800&display=swap');
 /* Tokens: change a value here and every component that uses it follows. Tones step by equal lightness. */
-:root{--fk-tone-1:#e6e3dc;--fk-tone-2:#d5d0ca;--fk-tone-3:#c4bdb8;--bg:var(--fk-tone-1);--panel:var(--fk-tone-2);--ink:#2a2826;--mute:#7e7973;--line:#b2ada7;--acc:#718198;--accink:#fff;--find:var(--acc);--red:#a4757b;--stage:var(--panel);--fk-acc-line:color-mix(in srgb,var(--acc) 70%,var(--ink));--fk-font:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--fk-radius:10px;--fk-border:2px;--fk-radius-in:calc(var(--fk-radius) - var(--fk-border));--fk-space:6px;--fk-page-side:12px;--fk-page-max:460px;--fk-t1-size:12px;--fk-t1-weight:500;--fk-t2-size:14px;--fk-t2-weight:500;--fk-t3-size:15px;--fk-t3-weight:700;--fk-t4-size:17px;--fk-t4-weight:800;--fk-header-height:40px;--fk-header-back-width:48px;--fk-header-icon:22px;--fk-header-gap:8px;--fk-header-side:var(--fk-page-side);--fk-header-start:24px;--fk-header-radius:var(--fk-radius);--fk-header-reserve:76px}
+:root{--fk-tone-1:#e6e3dc;--fk-tone-2:#d5d0ca;--fk-tone-3:#c4bdb8;--bg:var(--fk-tone-1);--panel:var(--fk-tone-2);--ink:#2a2826;--mute:#7e7973;--line:#b2ada7;--acc:#718198;--accink:#fff;--find:var(--acc);--red:#a4757b;--stage:var(--panel);--fk-acc-line:color-mix(in srgb,var(--acc) 70%,var(--ink));--fk-red-line:color-mix(in srgb,var(--red) 70%,var(--ink));--fk-font:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--fk-radius:10px;--fk-border:2px;--fk-radius-in:calc(var(--fk-radius) - var(--fk-border));--fk-space:6px;--fk-page-side:12px;--fk-page-max:460px;--fk-z-header:50;--fk-z-sheet:100;--fk-z-menu:120;--fk-z-toast:200;--fk-t1-size:12px;--fk-t1-weight:500;--fk-t2-size:14px;--fk-t2-weight:500;--fk-t3-size:15px;--fk-t3-weight:700;--fk-t4-size:17px;--fk-t4-weight:800;--fk-header-height:40px;--fk-header-back-width:48px;--fk-header-icon:22px;--fk-header-gap:8px;--fk-header-side:var(--fk-page-side);--fk-header-start:24px;--fk-header-radius:var(--fk-radius);--fk-header-reserve:76px}
 :root[data-theme=dark]{--fk-tone-1:#262625;--fk-tone-2:#383836;--fk-tone-3:#494948;--ink:#e8e5df;--mute:#989590;--line:#63625f;--acc:#6d7791;--accink:#fff;--red:#a47c7c}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){--fk-tone-1:#262625;--fk-tone-2:#383836;--fk-tone-3:#494948;--ink:#e8e5df;--mute:#989590;--line:#63625f;--acc:#6d7791;--accink:#fff;--red:#a47c7c}}
 *{box-sizing:border-box}
@@ -16,7 +16,7 @@ button,input,select,textarea{font-family:inherit}
 [data-status=accent]{--fk-status:var(--acc)}
 [data-status=danger]{--fk-status:var(--red)}
 /* Shared header geometry. Page edges come from --fk-page-side and --fk-page-max, the same tokens the content uses. */
-.fk-header{display:flex;align-items:center;gap:var(--fk-header-gap);height:var(--fk-header-height);min-height:var(--fk-header-height);margin:0;background:transparent;border:0;z-index:50}
+.fk-header{display:flex;align-items:center;gap:var(--fk-header-gap);height:var(--fk-header-height);min-height:var(--fk-header-height);margin:0;background:transparent;border:0;z-index:var(--fk-z-header)}
 .fk-header--shell{position:absolute;top:calc(var(--fk-header-start) + env(safe-area-inset-top,0px));left:0;right:0;max-width:var(--fk-page-max);margin:0 auto;padding:0 var(--fk-page-side)}
 .fk-header--find{position:sticky;top:calc(var(--fk-header-start) + env(safe-area-inset-top,0px));margin:0;padding:0}
 .fk-header>.fk-header-bubble,.fk-header .fk-header-back,.fk-header .fkHelpBtn,.fk-header .fk-header-action,.fk-header .fk-header-field input{box-sizing:border-box;height:var(--fk-header-height);min-height:var(--fk-header-height);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--ink);font-family:var(--fk-font)}
@@ -35,7 +35,7 @@ button,input,select,textarea{font-family:inherit}
 .fk-header button:disabled{opacity:.45}
 /* ===== section: fk-menu.css ===== */
 /* Shared sheet layout, extracted from the editor without changing its geometry. */
-.fkBack{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}.fkBack.on{display:flex}
+.fkBack{position:fixed;left:0;top:0;right:0;bottom:0;z-index:var(--fk-z-sheet);background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}.fkBack.on{display:flex}
 .fkSheet{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:var(--fk-border) solid var(--line);border-bottom:0;border-radius:var(--fk-radius) var(--fk-radius) 0 0;padding:12px 14px 18px}
 .fkHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fkOk{min-width:44px;font-size:20px;color:var(--acc);border:var(--fk-border) solid var(--line);background:transparent}
 /* ===== section: fk-model-state.css ===== */

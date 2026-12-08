@@ -55,13 +55,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:10px var(--fk-page-side) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
 .bar.on{display:block}
 .bar .btn{width:100%;max-width:calc(var(--fk-page-max) - 2 * var(--fk-page-side));margin:0 auto;display:flex;min-height:52px;font-size:16px}
-#msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;font-size:13px;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:8px 10px;display:none;z-index:60}
+/* Toast: one reused element on the top layer; it never blocks taps and is cleared by its timer. */
+#msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;font-size:13px;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:8px 10px;display:none;z-index:var(--fk-z-toast);pointer-events:none}
 /* ===== section: fk-pack-actions.css ===== */
 /* Create screen: neutral creation/import group, using existing theme tones. */
 #s-create>h2[data-i18n="packs.new"]{display:none}
 #s-create>.col{padding:12px;background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius)}
 #s-create>.col>.btn{background:var(--fk-tone-3);border-color:var(--line);color:var(--ink)}
-.fkBackupWarning{border:var(--fk-border) solid var(--red)}
+.fkBackupWarning{border:var(--fk-border) solid var(--fk-red-line)}
 .fkBackupPack{font-weight:800;color:var(--ink);margin:10px 0}
 .fkBackupName{display:block}
 .fkBackupActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -74,7 +75,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .fkRecovery .row{margin-bottom:0}
 .fkRecovery .lbl{color:var(--ink);font-size:15px;line-height:1.45}
 .fkRecovery #fkPackRecoveryError:empty{display:none}
-.fkError{background:var(--panel);border:var(--fk-border) solid var(--red);border-radius:var(--fk-radius);padding:12px;color:var(--ink)}
+.fkError{background:var(--panel);border:var(--fk-border) solid var(--fk-red-line);border-radius:var(--fk-radius);padding:12px;color:var(--ink)}
 /* ===== section: settings groups (was inline in app.html) ===== */
 /* Settings groups reuse existing shell controls and handlers. */
 .fkSettingsBubble{background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:12px;margin:8px 0}
@@ -93,9 +94,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .fkSettingsBody .btn,.fkSettingsBody input,.fkSettingsBody select{background:var(--fk-tone-3)}
 .fkSettingsBody>.lbl:last-child{margin-bottom:0}
 .fkSettingsBody h2{margin-top:12px}
-.fkSettingsDanger{border:var(--fk-border) solid var(--red);border-radius:var(--fk-radius);padding:10px;margin-top:12px}
+.fkSettingsDanger{border:var(--fk-border) solid var(--fk-red-line);border-radius:var(--fk-radius);padding:10px;margin-top:12px}
 .fkSettingsDanger .lbl{margin:0 0 10px}
-.fkSettingsDanger>.btn{width:100%;border-color:var(--red)}
+.fkSettingsDanger>.btn{width:100%;border-color:var(--fk-red-line)}
 :root[lang=ru] .fkSettingsEn,:root:not([lang=ru]) .fkSettingsRu{display:none}
 .fkPaletteCard{padding:10px}
 .fkPaletteCard h3{font-size:15px;margin:0 0 10px;overflow-wrap:anywhere}
