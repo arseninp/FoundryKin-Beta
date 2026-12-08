@@ -64,14 +64,13 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkFld input{width:100%;min-height:36px;text-align:center;padding:4px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 #fkHex{width:100%;min-height:40px;margin-top:10px;text-align:center;padding:6px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 /* ===== section: fk-png-viewport.css ===== */
-/* PNG viewport uses existing theme tones and the custom-card outline colour. */
+/* PNG viewport uses existing theme tones. The panel is a tone-2 bubble. The drawing window has its own outline like every other element; it turns burgundy (--fk-red-line) in set-position mode, in Before mode and while the player plays. */
 .fkPngPanel{padding:8px;background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius)}
-.fkPngPanel.fkPngFree{border-color:var(--fk-red-line)}
-#stage:has(#fCompare[aria-pressed=true],#fPlay[aria-pressed=true])~.fkPngPanel{border-color:var(--fk-red-line)}
 .fkPngControls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .fkPngControls button{flex:1 1 140px;min-height:var(--fk-header-height);padding:8px;background:var(--fk-tone-3);color:var(--ink);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);font:inherit;font-weight:800}
 .fkPngControls button[aria-pressed=true]{border-color:var(--fk-red-line)}
-.fkPngClip{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;touch-action:none;border-radius:var(--fk-radius);background:var(--fk-tone-2)}
+.fkPngClip{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;touch-action:none;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-2)}
+.fkPngFree .fkPngClip,#stage:has(#fCompare[aria-pressed=true],#fPlay[aria-pressed=true])~.fkPngPanel .fkPngClip{border-color:var(--fk-red-line)}
 .fkPngClip:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 .fkPngFree .fkPngClip{cursor:grab}
 .fkPngSurface{position:absolute;left:0;top:0;transform-origin:0 0}
