@@ -5,8 +5,8 @@
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FoundryKin</title>
-<link rel="stylesheet" href="app/app.css?v=0.9.45">
-<link rel="stylesheet" href="shared/styles.css?v=0.9.45">
+<link rel="stylesheet" href="app/app.css?v=0.9.46">
+<link rel="stylesheet" href="shared/styles.css?v=0.9.46">
 </head>
 <body>
 <div id="top" class="fk-header fk-header--shell"><button class="fk-header-back" id="back" hidden data-i18n-attr="aria-label:ui.back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><div class="t fk-header-bubble" id="title"></div><button class="fk-header-action" id="ok" hidden data-i18n="ui.add"></button></div>
@@ -93,13 +93,13 @@
 </div>
 <div class="bar" id="bar"><button class="btn find" id="addBtn"><span data-i18n="ui.find"></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
 <div id="msg" role="status"></div>
-<script src="shared/version.js?v=0.9.45"></script>
+<script src="shared/version.js?v=0.9.46"></script>
 <script>document.querySelectorAll('[data-fk-version]').forEach(function(node){node.textContent=window.FK_V});</script>
-<script src="shared/base.js?v=0.9.45"></script>
-<script src="shared/i18n.js?v=0.9.45"></script>
-<script src="app/editor-bridge.js?v=0.9.45"></script>
-<script src="app/shell.js?v=0.9.45"></script>
-<script src="app/settings.js?v=0.9.45"></script>
+<script src="shared/base.js?v=0.9.46"></script>
+<script src="shared/i18n.js?v=0.9.46"></script>
+<script src="app/editor-bridge.js?v=0.9.46"></script>
+<script src="app/shell.js?v=0.9.46"></script>
+<script src="app/settings.js?v=0.9.46"></script>
 <script>
 import('./shared/palettes.mjs?v='+window.FK_V).then(function(module){module.mountPaletteSettings(document.getElementById('paletteSettings'))}).catch(function(){document.getElementById('paletteSettings').textContent=FK.lang()==='ru'?'Не удалось загрузить палитры. Данные не изменены.':'Could not load palettes. No data was changed.'});
 </script>
