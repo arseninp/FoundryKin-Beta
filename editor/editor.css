@@ -64,10 +64,9 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkFld input{width:100%;min-height:36px;text-align:center;padding:4px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 #fkHex{width:100%;min-height:40px;margin-top:10px;text-align:center;padding:6px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 /* ===== section: fk-png-viewport.css ===== */
-/* PNG viewport uses existing theme tones. The panel is a tone-2 bubble and the drawing window has its own outline. Its burgundy states (lock, Before, player) and the pressed button are drawn by the status template in shared/styles.css, not here. */
-.fkPngPanel{padding:8px;background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius)}
+/* PNG viewport: the panel is a .fkBubble and its two buttons are .fkBtn (templates in shared/styles.css), so only layout is here. The drawing window has its own outline. Its burgundy states (lock, Before, player) and the pressed button are drawn by the status template in shared/styles.css, not here. */
 .fkPngControls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.fkPngControls button{flex:1 1 140px;min-height:var(--fk-header-height);padding:8px;background:var(--fk-tone-3);color:var(--ink);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);font:inherit;font-weight:800}
+.fkPngControls>.fkBtn{flex:1 1 140px}
 .fkPngClip{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;touch-action:none;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-2)}
 .fkPngClip:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 .fkPngFree .fkPngClip{cursor:grab}

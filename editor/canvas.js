@@ -59,9 +59,9 @@ function create(canvas,api){
  var doc=canvas.ownerDocument,panel=canvas.parentNode,C=api.ctx,ru=root.FK.lang()==='ru';
  if(mounted.has(canvas)||panel.id==='fkPngPanel')throw new Error('PNG viewport already mounted');
  mounted.add(canvas);
- panel.id='fkPngPanel';panel.classList.add('fkPngPanel');
+ panel.id='fkPngPanel';panel.classList.add('fkPngPanel','fkBubble');
  function element(tag,cls){var e=doc.createElement(tag);if(cls)e.className=cls;return e}
- var controls=element('div','fkPngControls'),freeButton=element('button'),resetButton=element('button'),view=element('div','fkPngClip'),surface=element('div','fkPngSurface');
+ var controls=element('div','fkPngControls'),freeButton=element('button','fkBtn'),resetButton=element('button','fkBtn'),view=element('div','fkPngClip'),surface=element('div','fkPngSurface');
  var setLabel=ru?'Задать позицию':'Set position',lockLabel=ru?'Зафиксировать':'Lock position';
  freeButton.type=resetButton.type='button';freeButton.textContent=setLabel;resetButton.textContent=ru?'Начальная позиция':'Initial position';
  freeButton.setAttribute('aria-pressed','false');view.tabIndex=0;view.setAttribute('aria-label',ru?'Поле рисования. В режиме «Задать позицию»: перетаскивание и масштаб двумя пальцами.':'Drawing field. In "Set position" mode: drag and pinch to zoom.');
