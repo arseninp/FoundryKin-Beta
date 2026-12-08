@@ -7,7 +7,7 @@ button,.btn,h2,#top .t,.big{font-weight:800}
 body.findSearch #top{display:none}
 .fkHead{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
 .fkTn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fkTf{flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 9px;border:1px solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font-size:11px;font-weight:500;line-height:1.5}
+.fkTf{flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 9px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font-size:11px;font-weight:500;line-height:1.5}
 .fkFind{display:inline-flex;align-items:center;gap:8px}
 .fkFind svg,#addBtn svg{display:block;width:1.2em;height:1.2em;flex:none}
 #addBtn svg{margin-left:8px}
@@ -21,15 +21,15 @@ body.findSearch #top{display:none}
 #addErr{display:none;position:absolute;left:12px;right:12px;top:calc(var(--fk-header-reserve) + env(safe-area-inset-top,0px));z-index:3}
 h2{font-size:16px;margin:14px 0 8px}
 .lbl{font-size:13px;color:var(--mute);margin:10px 0 4px}
-input[type=text],select,textarea{width:100%;min-height:40px;padding:8px 10px;border-radius:var(--fk-radius);border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+input[type=text],select,textarea{width:100%;min-height:40px;padding:8px 10px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 textarea{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:150px}
-pre.rep{white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:var(--fk-radius);padding:10px;margin:8px 0}
+pre.rep{white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:10px;margin:8px 0}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .col{display:flex;flex-direction:column;gap:8px;margin:10px 0}.col>.btn{width:100%}
 
 /* buttons */
-.btn{font:inherit;font-weight:800;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--fk-radius);padding:9px 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:filter .1s}
+.btn{font:inherit;font-weight:800;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:9px 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:filter .1s}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .btn.find{background:var(--find);color:var(--accink);border-color:var(--find)}
@@ -37,31 +37,31 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .big{display:flex;width:100%;min-height:72px;font-size:19px;margin:12px 0}
 
 /* cards */
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--fk-radius);padding:0;margin:8px 0;overflow:hidden}
+.card{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:0;margin:8px 0;overflow:hidden}
 .pk{display:flex;gap:12px;align-items:center;padding:12px}
-.pk img,.ico{width:56px;height:56px;image-rendering:pixelated;border:1px solid var(--line);border-radius:var(--fk-radius);background:#bbb;flex:none;object-fit:cover}
+.pk img,.ico{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:#bbb;flex:none;object-fit:cover}
 .pk .n{flex:1;min-width:0}
 .pk .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
-.acts button{flex:1 1 0;min-height:var(--fk-header-height);padding:0 8px;border:1px solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font:inherit;cursor:pointer}
+.acts button{flex:1 1 0;min-height:var(--fk-header-height);padding:0 8px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font:inherit;cursor:pointer}
 .acts button[data-variant=accent]{flex:1 1 100%;min-height:calc(var(--fk-header-height) + 8px);background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:800}
 .acts button:active{filter:brightness(.9)}
-.tcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--fk-radius);padding:12px;margin:8px 0}
+.tcard{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:12px;margin:8px 0}
 .tx{display:flex;gap:10px;align-items:center}
-.tx img{width:56px;height:56px;image-rendering:pixelated;border:1px solid var(--line);border-radius:var(--fk-radius);background:#bbb;flex:none}
+.tx img{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:#bbb;flex:none}
 .tx div{flex:1;min-width:0;word-break:break-all}
 
 /* bottom bar and messages */
-.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
 .bar.on{display:block}
 .bar .btn{width:100%;max-width:492px;margin:0 auto;display:flex;min-height:52px;font-size:16px}
-#msg{position:fixed;left:14px;right:14px;bottom:80px;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--fk-radius);padding:8px 10px;display:none;z-index:60}
+#msg{position:fixed;left:14px;right:14px;bottom:80px;font-size:13px;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:8px 10px;display:none;z-index:60}
 /* ===== section: fk-pack-actions.css ===== */
 /* Create screen: neutral creation/import group, using existing theme tones. */
 #s-create>h2[data-i18n="packs.new"]{display:none}
-#s-create>.col{padding:12px;background:var(--fk-tone-2);border:1px solid var(--line);border-radius:var(--fk-radius)}
+#s-create>.col{padding:12px;background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius)}
 #s-create>.col>.btn{background:var(--fk-tone-3);border-color:var(--line);color:var(--ink)}
-.fkBackupWarning{border:2px solid var(--red)}
+.fkBackupWarning{border:var(--fk-border) solid var(--red)}
 .fkBackupPack{font-weight:800;color:var(--ink);margin:10px 0}
 .fkBackupName{display:block}
 .fkBackupActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -74,4 +74,37 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .fkRecovery .row{margin-bottom:0}
 .fkRecovery .lbl{color:var(--ink);font-size:15px;line-height:1.45}
 .fkRecovery #fkPackRecoveryError:empty{display:none}
-.fkError{background:var(--panel);border:2px solid var(--red);border-radius:var(--fk-radius);padding:12px;color:var(--ink)}
+.fkError{background:var(--panel);border:var(--fk-border) solid var(--red);border-radius:var(--fk-radius);padding:12px;color:var(--ink)}
+/* ===== section: settings groups (was inline in app.html) ===== */
+/* Settings groups reuse existing shell controls and handlers. */
+.fkSettingsBubble{background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:12px;margin:8px 0}
+.fkSettingsDesc{font-size:13px;font-weight:400;line-height:1.5;margin:0 0 10px;overflow-wrap:anywhere}
+.fkSettingsBubble summary.btn{display:flex;justify-content:space-between;gap:8px;width:100%;background:var(--fk-tone-3);list-style:none;text-align:left}
+.fkSettingsBubble summary::-webkit-details-marker{display:none}
+.fkSettingsBubble summary::after{content:'▾';flex:none}
+.fkSettingsBubble details[open]>summary::after{content:'▴'}
+.fkSettingsBody{padding-top:4px;overflow-wrap:anywhere}
+.fkSettingsBody label.lbl{display:block}
+.fkSettingsChoice{display:flex;width:100%;justify-content:space-between;text-align:left}
+#top .fkHead{margin-bottom:0}
+#fkSettingsChoiceDialog .fkHead{margin-bottom:10px}
+#fkSettingsChoiceDialog .fkTitle{font-size:17px;font-weight:800}
+#fkSettingsChoiceDialog button:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
+.fkSettingsBody .btn,.fkSettingsBody input,.fkSettingsBody select{background:var(--fk-tone-3)}
+.fkSettingsBody>.lbl:last-child{margin-bottom:0}
+.fkSettingsBody h2{margin-top:12px}
+.fkSettingsDanger{border:var(--fk-border) solid var(--red);border-radius:var(--fk-radius);padding:10px;margin-top:12px}
+.fkSettingsDanger .lbl{margin:0 0 10px}
+.fkSettingsDanger>.btn{width:100%;border-color:var(--red)}
+:root[lang=ru] .fkSettingsEn,:root:not([lang=ru]) .fkSettingsRu{display:none}
+.fkPaletteCard{padding:10px}
+.fkPaletteCard h3{font-size:15px;margin:0 0 10px;overflow-wrap:anywhere}
+.fkPaletteColors{display:flex;flex-wrap:wrap;gap:8px}
+.fkPaletteSwatch{flex:none;width:36px;height:36px;min-height:0;padding:0;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);overflow:hidden;cursor:pointer;background:var(--fk-tone-3)}
+.fkPaletteSwatch canvas{display:block;width:100%;height:100%;pointer-events:none;border-radius:inherit}
+.fkPaletteChannels{display:flex;gap:8px}
+.fkPaletteChannels label{flex:1;min-width:0}
+.fkPaletteChannels input{width:100%;min-width:0;min-height:40px;padding:6px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink);background:var(--fk-tone-3);font:inherit}
+#paletteSettings .row>.btn{flex:1 1 120px}
+#paletteSettings canvas{border-radius:var(--fk-radius)}
+#paletteSettings button:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
