@@ -1,4 +1,5 @@
 /* app/backups.mjs — pack backups: store, host and screens. Map: docs/index.md */
+import {own, dictionary} from '../shared/guards.mjs';
 /* ===== section: fk-backup-store.mjs ===== */
 const {createPackBackupStore}=(()=>{
 /* One local checkpoint per pack. The shell owns live packs, navigation and notifications. */
@@ -11,10 +12,9 @@ function complete(result,value){
   function accepted(result){if(result===false)throw new Error('Backup storage refused the write');return value;}
   return result&&typeof result.then==='function'?Promise.resolve(result).then(accepted):accepted(result);
 }
-function object(value){return value!==null&&typeof value==='object'&&!Array.isArray(value);}
 function packId(id){if(typeof id!=='string'||!id.trim()||id.length>128)throw new Error('Invalid backup pack ID');return id;}
 function validatePack(pack){
-  if(!object(pack))throw new Error('Invalid backup pack');
+  if(!dictionary(pack))throw new Error('Invalid backup pack');
   packId(pack.id);
   for(const key of ['name','desc','version','game','author','icon','mod']){
     if(pack[key]!==undefined&&typeof pack[key]!=='string')throw new Error('Invalid backup pack field: '+key);
@@ -23,7 +23,7 @@ function validatePack(pack){
   if(pack.keep!==undefined&&typeof pack.keep!=='boolean')throw new Error('Invalid backup pack keep flag');
   const paths=new Set();
   for(const texture of pack.textures){
-    if(!object(texture)||typeof texture.path!=='string'||!texture.path||paths.has(texture.path)||typeof texture.data!=='string'||!texture.data.startsWith('data:image/png;base64,'))throw new Error('Invalid backup texture');
+    if(!dictionary(texture)||typeof texture.path!=='string'||!texture.path||paths.has(texture.path)||typeof texture.data!=='string'||!texture.data.startsWith('data:image/png;base64,'))throw new Error('Invalid backup texture');
     if(texture.obj!==undefined&&typeof texture.obj!=='string')throw new Error('Invalid backup texture owner');
     if(texture.all!==undefined&&(!Array.isArray(texture.all)||texture.all.some(path=>typeof path!=='string')))throw new Error('Invalid backup texture paths');
     paths.add(texture.path);
@@ -32,7 +32,7 @@ function validatePack(pack){
 }
 function decode(raw,id){
   const entry=JSON.parse(raw);
-  if(!object(entry)||entry.schema!==1||entry.packId!==id||typeof entry.name!=='string'||typeof entry.createdAt!=='string'||!Number.isFinite(Date.parse(entry.createdAt)))throw new Error('Invalid or unsupported pack backup');
+  if(!dictionary(entry)||entry.schema!==1||entry.packId!==id||typeof entry.name!=='string'||typeof entry.createdAt!=='string'||!Number.isFinite(Date.parse(entry.createdAt)))throw new Error('Invalid or unsupported pack backup');
   validatePack(entry.pack);
   if(entry.pack.id!==id)throw new Error('Backup pack ID mismatch');
   return entry;
@@ -208,12 +208,12 @@ function createPackBackupHost(options){
  function entries(){
   const value=root().backupEntries;
   if(value===undefined)return {};
-  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Invalid saved backup entries');
+  if(!dictionary(value))throw new Error('Invalid saved backup entries');
   return value;
  }
  function commit(next,writeOptions){if(staged){staged=next;return;}return options.commitData(next,writeOptions);}
  const storage={
-  getItem(key){const map=entries();return Object.hasOwn(map,key)?map[key]:null;},
+  getItem(key){const map=entries();return own(map,key)?map[key]:null;},
   setItem(key,value,writeOptions){return commit({...root(),backupEntries:{...entries(),[key]:value}},writeOptions);},
   removeItem(key,writeOptions){const map={...entries()};delete map[key];return commit({...root(),backupEntries:map},writeOptions);}
  };
