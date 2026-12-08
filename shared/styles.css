@@ -1,15 +1,20 @@
 /* shared/styles.css — shared foundation, menu sheet and state picker styles. Map: docs/index.md */
 /* Shared FoundryKin foundation. Load this file in every document after local styles.
    New sections use fk-header, fk-header-back and fk-header-bubble, not copied dimensions. */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;800&display=swap');
-:root{--fk-tone-1:#e6e3dc;--fk-tone-2:#d5d0ca;--fk-tone-3:#c4bdb8;--bg:var(--fk-tone-1);--panel:var(--fk-tone-2);--ink:#2a2826;--mute:#7e7973;--line:#b2ada7;--acc:#718198;--accink:#fff;--find:var(--acc);--red:#a4757b;--stage:var(--panel);--fk-font:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--fk-header-height:40px;--fk-header-back-width:48px;--fk-header-icon:22px;--fk-header-gap:8px;--fk-header-side:12px;--fk-header-start:24px;--fk-header-radius:8px;--fk-header-reserve:76px}
-:root[data-theme=dark]{--fk-tone-1:#262625;--fk-tone-2:#383733;--fk-tone-3:#383733;--ink:#e8e5df;--mute:#989590;--line:#51504e;--acc:#6d7791;--accink:#fff;--red:#a47c7c}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){--fk-tone-1:#262625;--fk-tone-2:#383733;--fk-tone-3:#383733;--ink:#e8e5df;--mute:#989590;--line:#51504e;--acc:#6d7791;--accink:#fff;--red:#a47c7c}}
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500..800&display=swap');
+/* Tokens: change a value here and every component that uses it follows. Tones step by equal lightness. */
+:root{--fk-tone-1:#e6e3dc;--fk-tone-2:#d5d0ca;--fk-tone-3:#c4bdb8;--bg:var(--fk-tone-1);--panel:var(--fk-tone-2);--ink:#2a2826;--mute:#7e7973;--line:#b2ada7;--acc:#718198;--accink:#fff;--find:var(--acc);--red:#a4757b;--stage:var(--panel);--fk-font:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--fk-radius:10px;--fk-border:2px;--fk-radius-in:calc(var(--fk-radius) - var(--fk-border));--fk-space:6px;--fk-t1-size:12px;--fk-t1-weight:500;--fk-t2-size:14px;--fk-t2-weight:500;--fk-t3-size:15px;--fk-t3-weight:700;--fk-t4-size:17px;--fk-t4-weight:800;--fk-header-height:40px;--fk-header-back-width:48px;--fk-header-icon:22px;--fk-header-gap:8px;--fk-header-side:12px;--fk-header-start:24px;--fk-header-radius:var(--fk-radius);--fk-header-reserve:76px}
+:root[data-theme=dark]{--fk-tone-1:#262625;--fk-tone-2:#383836;--fk-tone-3:#494948;--ink:#e8e5df;--mute:#989590;--line:#63625f;--acc:#6d7791;--accink:#fff;--red:#a47c7c}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--fk-tone-1:#262625;--fk-tone-2:#383836;--fk-tone-3:#494948;--ink:#e8e5df;--mute:#989590;--line:#63625f;--acc:#6d7791;--accink:#fff;--red:#a47c7c}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-tap-highlight-color:transparent;font-family:var(--fk-font)}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 var(--fk-font)}
 button,input,select,textarea{font-family:inherit}
+/* Status template: set data-status on any element; the fill follows the colour, the border keeps its own. */
+[data-status]{--fk-fill:color-mix(in srgb,var(--fk-status) 35%,var(--panel));background:var(--fk-fill);color:var(--ink)}
+[data-status=accent]{--fk-status:var(--acc)}
+[data-status=danger]{--fk-status:var(--red)}
 /* Shared header geometry. Both modes retain the same top offset during scrolling. */
 .fk-header{display:flex;align-items:center;gap:var(--fk-header-gap);height:var(--fk-header-height);min-height:var(--fk-header-height);margin:0;background:transparent;border:0;z-index:50}
 .fk-header--shell{position:absolute;top:calc(var(--fk-header-start) + env(safe-area-inset-top,0px));left:0;right:0;padding:0 var(--fk-header-side)}
