@@ -11,12 +11,19 @@
 html{-webkit-tap-highlight-color:transparent;font-family:var(--fk-font);background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 var(--fk-font)}
 button,input,select,textarea{font-family:inherit}
-/* Motion: one template for everything that appears late (--fk-anim). Any element shown after the page is built fades in, however it is shown (class, hidden, display), so a new component only needs to be added to the list below. Fill mode is backwards only, so no stacking context stays after it ends. Users who reduce motion get none. Exit animations are a separate step. */
+/* ===== section: motion ===== */
+/* One template for everything that appears or disappears (--fk-anim). Users who reduce motion get none; the hidden and shown states below stay the same, only without the transition. A new component is added to the lists in this section and nowhere else.
+   Appear: elements created or shown by display fade in with a keyframe (backwards fill only, so no stacking context stays after it ends).
+   Appear and disappear: elements that stay in the page and are switched by a class (.fkBack.on), by an inline display:none (popup menus, the message toast) or by an inline visibility:hidden (editor panels while an object loads) are faded with opacity and visibility, which works in every browser. */
 @keyframes fk-in{from{opacity:0}to{opacity:1}}
-@keyframes fk-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* Shown-by-display elements: an inline display:none is turned into an invisible but present state, so it can fade out. */
+.fkMenu[style*="display: none"],#msg[style*="display: none"]{display:block!important;opacity:0;visibility:hidden}
+/* Editor panels hidden while an object loads (inline visibility:hidden) are also transparent, so they fade. */
+#resourceInfo[style*="visibility: hidden"],#ed[style*="visibility: hidden"],#slots[style*="visibility: hidden"],#shapesRow[style*="visibility: hidden"],#frames[style*="visibility: hidden"],#toolsPanel[style*="visibility: hidden"]{opacity:0}
 @media(prefers-reduced-motion:no-preference){
- .screen.on,.card,.tcard,.fkMenu,#msg,.fkBack.on,.fk-edit-part,.fk-header--find,.fkc:has(img[src]){animation:fk-in var(--fk-anim) ease-out backwards}
- .fkBack.on .fkSheet{animation:fk-up var(--fk-anim) ease-out backwards}
+ .screen.on,.card,.tcard,.fkMenu,#msg,.fk-edit-part,.fk-header--find,.fkc:has(img[src]){animation:fk-in var(--fk-anim) ease-out backwards}
+ .fkBack,.fkMenu,#msg,#resourceInfo,#ed,#slots,#shapesRow,#frames,#toolsPanel{transition:opacity var(--fk-anim) ease-out,visibility var(--fk-anim) ease-out}
+ .fkSheet{transition:transform var(--fk-anim) ease-out}
 }
 /* Edge fades: content scrolling under the floating header or the bottom edge fades into the page colour. They sit under the header and the bottom bar and never take taps. */
 body::before,body::after{content:'';position:fixed;left:0;right:0;pointer-events:none;z-index:var(--fk-z-fade)}
@@ -45,9 +52,9 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .fk-header button:active:not(:disabled){filter:brightness(.9)}
 .fk-header button:disabled{opacity:.45}
 /* ===== section: fk-menu.css ===== */
-/* Shared sheet layout, extracted from the editor without changing its geometry. */
-.fkBack{position:fixed;left:0;top:0;right:0;bottom:0;z-index:var(--fk-z-sheet);background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}.fkBack.on{display:flex}
-.fkSheet{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:var(--fk-border) solid var(--line);border-bottom:0;border-radius:var(--fk-radius) var(--fk-radius) 0 0;padding:12px 14px 18px}
+/* Shared sheet layout, extracted from the editor without changing its geometry. The backdrop is always present and is shown or hidden with opacity and visibility, so it fades both ways (see section: motion); a hidden backdrop takes no taps. */
+.fkBack{position:fixed;left:0;top:0;right:0;bottom:0;z-index:var(--fk-z-sheet);background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;visibility:hidden;opacity:0}.fkBack.on{visibility:visible;opacity:1}
+.fkSheet{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:var(--fk-border) solid var(--line);border-bottom:0;border-radius:var(--fk-radius) var(--fk-radius) 0 0;padding:12px 14px 18px;transform:translateY(12px)}.fkBack.on .fkSheet{transform:none}
 .fkHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fkOk{min-width:44px;font-size:20px;color:var(--acc);border:var(--fk-border) solid var(--line);background:transparent}
 /* ===== section: fk-model-state.css ===== */
 /* State controls reuse the editor's sheet, backdrop, buttons and theme variables. */
