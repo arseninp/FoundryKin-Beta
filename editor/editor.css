@@ -30,8 +30,9 @@
  #fkPaletteChoice{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
  #fkSwatches{margin-left:-24px;padding-left:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 }
-#fkPaletteHold{position:fixed;z-index:120;display:none;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.4)}
-#fkPaletteHold button{display:block;width:100%;min-height:40px;padding:8px 16px;text-align:left;white-space:normal}
+/* Popup menus (palette hold, search categories) share one look; callers set position and size. */
+.fkMenu{position:fixed;z-index:120;display:none;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.fkMenu button{display:block;width:100%;min-height:40px;padding:8px 16px;text-align:left;white-space:normal}
 #fkPaletteDialog .fkTitle{font-size:17px;font-weight:800}
 .fkPalettePreview{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .fkPalettePreview canvas{width:32px;height:32px;border:1px solid var(--line);border-radius:8px}
