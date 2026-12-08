@@ -3,6 +3,8 @@ html{height:100%;overflow:hidden}
 body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 button,.btn,h2,#top .t,.big{font-weight:800}
 .lbl,small,#msg{font-weight:400}
+/* The editor frame draws its own edge fades, so the shell's are off while it is shown. */
+body:has(#s-add.on)::before,body:has(#s-add.on)::after{display:none}
 
 body.findSearch #top{display:none}
 .fkHead{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
@@ -52,7 +54,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .tx div{flex:1;min-width:0;word-break:break-all}
 
 /* bottom bar and messages */
-.bar{position:fixed;left:0;right:0;bottom:0;padding:10px var(--fk-page-side) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:var(--fk-z-bar);padding:10px var(--fk-page-side) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
 .bar.on{display:block}
 .bar .btn{width:100%;max-width:calc(var(--fk-page-max) - 2 * var(--fk-page-side));margin:0 auto;display:flex;min-height:52px;font-size:16px}
 /* Toast: one reused element on the top layer; it never blocks taps and is cleared by its timer. */
