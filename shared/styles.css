@@ -3,7 +3,7 @@
    New sections use fk-header, fk-header-back and fk-header-bubble, not copied dimensions. */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500..800&display=swap');
 /* Tokens: change a value here and every component that uses it follows. Tones step by equal lightness. */
-:root{--fk-tone-1:#e6e3dc;--fk-tone-2:#d5d0ca;--fk-tone-3:#c4bdb8;--bg:var(--fk-tone-1);--panel:var(--fk-tone-2);--ink:#2a2826;--mute:#7e7973;--line:#b2ada7;--acc:#718198;--accink:#fff;--find:var(--acc);--red:#a4757b;--stage:var(--panel);--fk-font:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--fk-radius:10px;--fk-border:2px;--fk-radius-in:calc(var(--fk-radius) - var(--fk-border));--fk-space:6px;--fk-t1-size:12px;--fk-t1-weight:500;--fk-t2-size:14px;--fk-t2-weight:500;--fk-t3-size:15px;--fk-t3-weight:700;--fk-t4-size:17px;--fk-t4-weight:800;--fk-header-height:40px;--fk-header-back-width:48px;--fk-header-icon:22px;--fk-header-gap:8px;--fk-header-side:12px;--fk-header-start:24px;--fk-header-radius:var(--fk-radius);--fk-header-reserve:76px}
+:root{--fk-tone-1:#e6e3dc;--fk-tone-2:#d5d0ca;--fk-tone-3:#c4bdb8;--bg:var(--fk-tone-1);--panel:var(--fk-tone-2);--ink:#2a2826;--mute:#7e7973;--line:#b2ada7;--acc:#718198;--accink:#fff;--find:var(--acc);--red:#a4757b;--stage:var(--panel);--fk-acc-line:color-mix(in srgb,var(--acc) 70%,var(--ink));--fk-font:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--fk-radius:10px;--fk-border:2px;--fk-radius-in:calc(var(--fk-radius) - var(--fk-border));--fk-space:6px;--fk-page-side:12px;--fk-page-max:460px;--fk-t1-size:12px;--fk-t1-weight:500;--fk-t2-size:14px;--fk-t2-weight:500;--fk-t3-size:15px;--fk-t3-weight:700;--fk-t4-size:17px;--fk-t4-weight:800;--fk-header-height:40px;--fk-header-back-width:48px;--fk-header-icon:22px;--fk-header-gap:8px;--fk-header-side:var(--fk-page-side);--fk-header-start:24px;--fk-header-radius:var(--fk-radius);--fk-header-reserve:76px}
 :root[data-theme=dark]{--fk-tone-1:#262625;--fk-tone-2:#383836;--fk-tone-3:#494948;--ink:#e8e5df;--mute:#989590;--line:#63625f;--acc:#6d7791;--accink:#fff;--red:#a47c7c}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){--fk-tone-1:#262625;--fk-tone-2:#383836;--fk-tone-3:#494948;--ink:#e8e5df;--mute:#989590;--line:#63625f;--acc:#6d7791;--accink:#fff;--red:#a47c7c}}
 *{box-sizing:border-box}
@@ -15,10 +15,10 @@ button,input,select,textarea{font-family:inherit}
 [data-status]{--fk-fill:color-mix(in srgb,var(--fk-status) 35%,var(--panel));background:var(--fk-fill);color:var(--ink)}
 [data-status=accent]{--fk-status:var(--acc)}
 [data-status=danger]{--fk-status:var(--red)}
-/* Shared header geometry. Both modes retain the same top offset during scrolling. */
+/* Shared header geometry. Page edges come from --fk-page-side and --fk-page-max, the same tokens the content uses. */
 .fk-header{display:flex;align-items:center;gap:var(--fk-header-gap);height:var(--fk-header-height);min-height:var(--fk-header-height);margin:0;background:transparent;border:0;z-index:50}
-.fk-header--shell{position:absolute;top:calc(var(--fk-header-start) + env(safe-area-inset-top,0px));left:0;right:0;padding:0 var(--fk-header-side)}
-.fk-header--find{position:sticky;top:calc(var(--fk-header-start) + env(safe-area-inset-top,0px));width:calc(100vw - 2 * var(--fk-header-side));margin-left:calc((100% - 100vw)/2 + var(--fk-header-side));padding:0}
+.fk-header--shell{position:absolute;top:calc(var(--fk-header-start) + env(safe-area-inset-top,0px));left:0;right:0;max-width:var(--fk-page-max);margin:0 auto;padding:0 var(--fk-page-side)}
+.fk-header--find{position:sticky;top:calc(var(--fk-header-start) + env(safe-area-inset-top,0px));margin:0;padding:0}
 .fk-header>.fk-header-bubble,.fk-header .fk-header-back,.fk-header .fkHelpBtn,.fk-header .fk-header-action,.fk-header .fk-header-field input{box-sizing:border-box;height:var(--fk-header-height);min-height:var(--fk-header-height);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--ink);font-family:var(--fk-font)}
 .fk-header .fk-header-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 var(--fk-header-back-width);width:var(--fk-header-back-width);min-width:var(--fk-header-back-width);padding:0;line-height:1;cursor:pointer}
 .fk-header .fk-header-back svg{display:block;flex:none;width:var(--fk-header-icon);height:var(--fk-header-icon);margin:0;pointer-events:none}
@@ -30,7 +30,7 @@ button,input,select,textarea{font-family:inherit}
 .fk-header>.fk-header-help{display:flex;align-items:center;flex:0 0 auto;height:var(--fk-header-height)}
 .fk-header .fkHelpBtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-width:44px;padding:0;line-height:1;cursor:pointer}
 .fk-header .fkHelpBtn svg{display:block;flex:none;width:var(--fk-header-icon);height:var(--fk-header-icon);margin:0;pointer-events:none}
-.fk-header .fk-header-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 12px;font-size:15px;font-weight:800;background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.fk-header .fk-header-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 12px;font-size:15px;font-weight:800;background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
 .fk-header button:active:not(:disabled){filter:brightness(.9)}
 .fk-header button:disabled{opacity:.45}
 /* ===== section: fk-menu.css ===== */
@@ -54,7 +54,7 @@ button,input,select,textarea{font-family:inherit}
 .fkStateValue{font-weight:500;color:var(--mute);text-align:right;overflow-wrap:anywhere}
 .fkStateOptions{display:flex;flex-direction:column;gap:6px}
 .fkStateOptions .fkStateOption{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--fk-header-height);padding:10px 12px;font:inherit;text-align:left;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
-.fkStateOptions .fkStateOption.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.fkStateOptions .fkStateOption.on{background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
 .fkStatePanel .fkStateRow,.fkStateOptions .fkStateOption{font-size:17px;font-weight:800}
 /* Read-only information sits above the preview, separate from resource controls. */
 #resourceInfo{margin:0 0 12px;padding:10px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--mute);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
@@ -76,7 +76,7 @@ button,input,select,textarea{font-family:inherit}
 .fkStateThumbnail canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 /* Resource names and icon-only badges stay within the existing selection button. */
 #slots button{display:flex;align-items:center;gap:8px;flex:1 1 auto;width:100%;min-width:0;max-width:100%;min-height:var(--fk-header-height);margin:0;padding:8px 10px;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink);font-size:13px;font-weight:500;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere}
-#slots button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+#slots button.on{background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
 #slots .seg{margin-top:6px;padding:0;border:0;background:none;gap:6px;flex-direction:column;flex-wrap:nowrap}
 #slots .fkResourceName{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
 #slots .fkResourceIconBadge{flex:none;white-space:nowrap;padding:2px 7px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--mute);font-size:11px;font-weight:500;line-height:1.3}
