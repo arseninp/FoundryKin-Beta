@@ -12,7 +12,7 @@ var pages={
   styles:['shared/styles.css','editor/editor.css'],
   scripts:['shared/base.js','shared/i18n.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','catalog/loader.js','editor/view.js','editor/core.js','editor/canvas.js','editor/tools.js','editor/panels.js'],
   modules:['editor/session.mjs','preview/controls-core.mjs','catalog/build.mjs','catalog/lookup.mjs','preview/resolver.mjs','builder/registry.mjs','preview/runtime.mjs','catalog/rules-sources.mjs','builder/wild.mjs','builder/creatures.mjs','builder/machines.mjs','builder/core.mjs','shared/guards.mjs'],
-  aliases:{'./editor/palettes.mjs?v=0.9.21':'editor/palettes.mjs'}
+  aliases:{'./editor/palettes.mjs?v=0.9.21':'editor/palettes.mjs','./shared/palettes.mjs?v=0.9.20':'shared/palettes.mjs'}
  }
 };
 var script=document.currentScript,name=script&&script.getAttribute('data-page'),page=pages[name];

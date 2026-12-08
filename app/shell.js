@@ -1,7 +1,7 @@
 /* app/shell.js — app shell: navigation, packs, settings and diagnostics. Map: docs/index.md */
 (function(){
 var src='';try{src=String(document.currentScript.src||'')}catch(e){}
-var MODULE_V='0.9.40-p6';
+var MODULE_V=window.FK_V||'?';
 var am=/[?&]v=([^&#]+)/.exec(src),APP_V=am?am[1]:'?',V=window.FK_V||'?';
 var KEY='fk070_packs',SKEY='fk070_settings',DEF_URL='index.html';
 var $=function(s){return document.querySelector(s)};
