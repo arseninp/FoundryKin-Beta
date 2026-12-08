@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
+import {dictionary} from '../../shared/guards.mjs';
 import {createModelMaterials} from '../../builder/core.mjs';
 import {createModelRegistry} from '../../builder/registry.mjs';
 const sheet='textures/entity/piglin/piglin',other='textures/blocks/glass';
@@ -16,9 +17,9 @@ const registry=createModelRegistry();
 registry.register([...rigid,'cube','water','lava','fire','slime','honey_block'].map(id=>({id,mode:'volume',build(){}})));
 registry.register([{id:'sprite',mode:'sprite',build(){}}]);registry.seal();
 async function requestFor(plan,catalog={records:{}}){
- const source=await readFile(new URL('../../preview/runtime.mjs',import.meta.url),'utf8'),start=source.indexOf('const dictionary='),end=source.indexOf('\nfunction release(',start);
+ const source=await readFile(new URL('../../preview/runtime.mjs',import.meta.url),'utf8'),start=source.indexOf('function materialRequest('),end=source.indexOf('\nfunction release(',start);
  assert.ok(start>=0&&end>start,'Prepared material policy boundary changed');
- const context={plan,catalog,registry};
+ const context={plan,catalog,registry,dictionary};
  vm.runInNewContext(source.slice(start,end)+'\nresult=materialRequest(catalog,registry,plan);',context,{timeout:1000});
  return context.result;
 }
