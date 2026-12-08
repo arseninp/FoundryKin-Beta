@@ -5,7 +5,7 @@ button,.btn,h2,#top .t,.big{font-weight:800}
 .lbl,small,#msg{font-weight:400}
 /* The editor frame draws its own edge fades, so the shell's are off while it is shown. */
 body:has(#s-add.on)::before,body:has(#s-add.on)::after{display:none}
-/* Loading screen: covers the app while the editor is prepared in a hidden frame. It leaves by itself after 12 seconds even if scripts fail (the script ends it after 10). */
+/* Loading screen: covers the app until the editor, opened in its real frame at start, is ready. It leaves by itself after 12 seconds even if scripts fail (the script ends it after 10). */
 #fkSplash{position:fixed;inset:0;z-index:var(--fk-z-splash);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--ink);transition:opacity .35s ease-out;animation:fkSplashOut .35s ease-out 12s forwards}
 #fkSplash.done{opacity:0;pointer-events:none}
 .fkSplashMark{font-size:28px;font-weight:800;letter-spacing:.02em}
@@ -14,7 +14,6 @@ body:has(#s-add.on)::before,body:has(#s-add.on)::after{display:none}
 @keyframes fkSplashRun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @keyframes fkSplashOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.fkSplashBar i{animation:none;width:100%}}
-.fkPreload{position:fixed;left:-9999px;top:0;width:390px;height:700px;border:0;visibility:hidden;pointer-events:none}
 
 body.findSearch #top{display:none}
 .fkHead{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
@@ -28,8 +27,10 @@ body.findSearch #top{display:none}
 #screens{flex:1 1 0;min-height:0;position:relative;overflow:hidden}
 .screen{display:none;position:absolute;inset:0;overflow:auto;padding:calc(var(--fk-header-reserve) + env(safe-area-inset-top,0px)) var(--fk-page-side) 90px;max-width:var(--fk-page-max);margin:0 auto;width:100%}
 .screen.on{display:block}
+/* The editor screen is always laid out at full size and only hidden, because its document is loaded once at app start and keeps its layout and catalog ready. */
 #s-add{padding:0;max-width:none;overflow:hidden}
-#s-add iframe{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;display:block;background:var(--bg)}
+#s-add:not(.on){display:block;visibility:hidden;pointer-events:none}
+#s-add iframe{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;display:block}
 #addErr{display:none;position:absolute;left:var(--fk-page-side);right:var(--fk-page-side);top:calc(var(--fk-header-reserve) + env(safe-area-inset-top,0px));z-index:3}
 h2{font-size:16px;margin:14px 0 8px}
 .lbl{font-size:13px;color:var(--mute);margin:10px 0 4px}

@@ -216,10 +216,9 @@ function onMode(m){
   if(edit){lastTitle='';setTitle(editTitle())}
   else setTitle(screenTitle('add'));
 }
-function loadEditor(){
+/* The editor document is opened once when the app starts, in its real frame, and stays loaded; opening Find only shows it (FKE.open reuses a loaded document). */
+function openEditor(){
   var err=$('#addErr');
-  err.style.display='none';
-  if(!hasFke()){err.innerHTML='<b>'+esc(T('editor.no_fke'))+'</b><br>'+esc(T('editor.no_fke_hint'));err.style.display='block';return}
   FKE.open($('#editor'),settings.url||DEF_URL,{
     onMode:onMode,
     onState:refreshTitle,
@@ -229,6 +228,18 @@ function loadEditor(){
       err.style.display='block';
     }
   });
+}
+function loadEditor(){
+  var err=$('#addErr');
+  err.style.display='none';
+  if(!hasFke()){err.innerHTML='<b>'+esc(T('editor.no_fke'))+'</b><br>'+esc(T('editor.no_fke_hint'));err.style.display='block';return}
+  openEditor();
+}
+/* After the address, language or a restore changes, the editor document is loaded again at once in the background, so the next Find opens ready. */
+function resetEditor(){
+  if(!hasFke())return;
+  FKE.reset();
+  if(top()!=='add')openEditor();
 }
 $('#ok').onclick=function(){if(!editorSave){say('msg.editor_not_ready');return}editorSave.save()};
 
@@ -298,13 +309,13 @@ $('#dCopy').onclick=function(){
     navigator.clipboard.writeText(t).then(function(){say('msg.report_copied')},fallback);
   }else fallback();
 };
-$('#sUrlSave').onclick=function(){var next={...settings,url:$('#sUrl').value.trim()||DEF_URL};if(!save(SKEY,next))return;settings=next;if(hasFke())FKE.reset();say('msg.address_saved')};
+$('#sUrlSave').onclick=function(){var next={...settings,url:$('#sUrl').value.trim()||DEF_URL};if(!save(SKEY,next))return;settings=next;resetEditor();say('msg.address_saved')};
 $('#sTheme').onchange=function(){var next={...settings,theme:this.value};if(!save(SKEY,next)){this.value=settings.theme;return}settings=next;applyTheme()};
 function applyLang(){
   document.documentElement.lang=FK.lang();
   document.title='FoundryKin '+V;
   FK.apply(document);
-  if(hasFke())FKE.reset();
+  resetEditor();
   render();
 }
 $('#sLang').onchange=function(){var next={...settings,lang:this.value};if(!save(SKEY,next)){this.value=settings.lang||'auto';return}settings=next;FK.refresh();applyLang()};
@@ -341,7 +352,7 @@ import('./packs-storage.mjs?v='+MODULE_V).then(function(module){
 import('./backups.mjs?v='+MODULE_V).then(function(module){
   backupHost=module.createPackBackupHost({document:document,lang:function(){return FK.lang()},getData:function(){return data},commitData:commitData,getPack:byId,
     isCurrent:function(id,mode){return (mode==='create'||data.active===id)&&top()===mode&&!document.hidden},openScreen:function(mode,id){if(byId(id))data.active=id;go(mode)},back:function(){stack.pop();render()},notice:showMessage,
-    afterRestore:function(){if(hasFke())FKE.reset();renderPacks()}});
+    afterRestore:function(){resetEditor();renderPacks()}});
   backups=backupHost.ui;if(top()==='create')backups.renderCards();
 }).catch(function(error){say('msg.save_failed',{detail:error.message})});
 
@@ -358,6 +369,7 @@ Promise.all([import('./packs-storage.mjs?v='+MODULE_V),import('./packs-storage.m
     data=packCommitter.initial;
   }catch(error){unreadable[KEY]=true;data={active:null,packs:[]}}
   packsReady=true;render();document.body.inert=false;
+  if(hasFke())openEditor();
   try{var st=navigator.storage;if(st&&st.persist)st.persisted().then(function(p){return p||st.persist()}).catch(function(){})}catch(ignored){}
-}).catch(function(){unreadable[KEY]=true;render();document.body.inert=false;});
+}).catch(function(){unreadable[KEY]=true;render();document.body.inert=false;if(hasFke())openEditor()});
 })();

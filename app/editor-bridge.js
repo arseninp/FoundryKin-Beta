@@ -38,6 +38,8 @@ function open(f,url,c){
   cb=c||{};frame=f;url=editorUrl(url);
   var a=api();
   if(loaded===url&&a){attach(a);a.setMode('search');if(cb.onReady)cb.onReady();return}
+  /* The same address is already loading (it is opened once when the app starts): wait for it instead of restarting it. Its load handler uses the callbacks set above. */
+  if(loaded===url&&f.getAttribute('src'))return;
   loaded=url;attached=null;diagnostic('info','Editor document loading',{stage:'iframe'});
   f.onload=function(){
     var a2=api();

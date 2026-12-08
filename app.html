@@ -5,12 +5,11 @@
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FoundryKin</title>
-<style>html{background:#e6e3dc}@media(prefers-color-scheme:dark){html{background:#262625}}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500..800&amp;display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app/app.css?v=0.9.53">
-<link rel="stylesheet" href="shared/styles.css?v=0.9.53">
+<link rel="stylesheet" href="app/app.css?v=0.9.54">
+<link rel="stylesheet" href="shared/styles.css?v=0.9.54">
 </head>
 <body>
 <div id="fkSplash" role="status" aria-live="polite"><div class="fkSplashMark">FoundryKin</div><div class="fkSplashBar"><i></i></div></div>
@@ -98,13 +97,13 @@
 </div>
 <div class="bar" id="bar"><button class="btn find" id="addBtn"><span data-i18n="ui.find"></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
 <div id="msg" role="status"></div>
-<script src="shared/version.js?v=0.9.53"></script>
+<script src="shared/version.js?v=0.9.54"></script>
 <script>document.querySelectorAll('[data-fk-version]').forEach(function(node){node.textContent=window.FK_V});</script>
-<script src="shared/base.js?v=0.9.53"></script>
-<script src="shared/i18n.js?v=0.9.53"></script>
-<script src="app/editor-bridge.js?v=0.9.53"></script>
-<script src="app/shell.js?v=0.9.53"></script>
-<script src="app/settings.js?v=0.9.53"></script>
+<script src="shared/base.js?v=0.9.54"></script>
+<script src="shared/i18n.js?v=0.9.54"></script>
+<script src="app/editor-bridge.js?v=0.9.54"></script>
+<script src="app/shell.js?v=0.9.54"></script>
+<script src="app/settings.js?v=0.9.54"></script>
 <script>
 import('./shared/palettes.mjs?v='+window.FK_V).then(function(module){module.mountPaletteSettings(document.getElementById('paletteSettings'))}).catch(function(){document.getElementById('paletteSettings').textContent=FK.lang()==='ru'?'Не удалось загрузить палитры. Данные не изменены.':'Could not load palettes. No data was changed.'});
 </script>
@@ -117,13 +116,12 @@ new MutationObserver(function(){if(toast.style.display==='none')return;toast.sty
 })();
 </script>
 <script>
-/* Loading screen: the editor opens in a hidden frame so its files and catalog are ready before the first tap on Find. The frame is removed once the catalog reports a final state, or after 10 seconds. */
+/* Loading screen: the shell opens the editor once, in its real frame (#editor), when the app starts. The screen leaves when the editor catalog reports a final state, or after 10 seconds. */
 (function(){
-var splash=document.getElementById('fkSplash'),frame=document.createElement('iframe'),start=Date.now(),over=false;
-function leave(){if(over)return;over=true;if(splash){splash.classList.add('done');setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash)},500)}setTimeout(function(){if(frame.parentNode)frame.parentNode.removeChild(frame)},400)}
+var splash=document.getElementById('fkSplash'),frame=document.getElementById('editor'),start=Date.now(),over=false;
+function leave(){if(over)return;over=true;if(splash){splash.classList.add('done');setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash)},500)}}
 function ready(){try{var api=frame.contentWindow&&frame.contentWindow.FKAPI,status=api&&api.state&&api.state.status;return status==='ready'||status==='failed'||status==='empty'}catch(e){return false}}
 function poll(){if(ready()||Date.now()-start>10000){leave();return}setTimeout(poll,120)}
-try{var url=new URL('index.html',document.baseURI);url.searchParams.set('v',window.FK_V);url.searchParams.set('catalog','unified');frame.className='fkPreload';frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');frame.src=url.href;document.body.appendChild(frame)}catch(e){}
 poll();
 })();
 </script>
