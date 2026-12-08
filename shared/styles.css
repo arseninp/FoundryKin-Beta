@@ -11,11 +11,11 @@
 html{-webkit-tap-highlight-color:transparent;font-family:var(--fk-font);background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 var(--fk-font)}
 button,input,select,textarea{font-family:inherit}
-/* Motion: one fade-in for everything that appears late (--fk-anim). Fill mode is backwards only, so no stacking context stays after it ends. Users who reduce motion get none. */
+/* Motion: one template for everything that appears late (--fk-anim). Any element shown after the page is built fades in, however it is shown (class, hidden, display), so a new component only needs to be added to the list below. Fill mode is backwards only, so no stacking context stays after it ends. Users who reduce motion get none. Exit animations are a separate step. */
 @keyframes fk-in{from{opacity:0}to{opacity:1}}
 @keyframes fk-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
- .screen.on,.card,.tcard,.fkMenu,#msg,.fkBack.on{animation:fk-in var(--fk-anim) ease-out backwards}
+ .screen.on,.card,.tcard,.fkMenu,#msg,.fkBack.on,.fk-edit-part,.fk-header--find,.fkc:has(img[src]){animation:fk-in var(--fk-anim) ease-out backwards}
  .fkBack.on .fkSheet{animation:fk-up var(--fk-anim) ease-out backwards}
 }
 /* Edge fades: content scrolling under the floating header or the bottom edge fades into the page colour. They sit under the header and the bottom bar and never take taps. */

@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500..800&amp;display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app/app.css?v=0.9.51">
-<link rel="stylesheet" href="shared/styles.css?v=0.9.51">
+<link rel="stylesheet" href="app/app.css?v=0.9.52">
+<link rel="stylesheet" href="shared/styles.css?v=0.9.52">
 </head>
 <body>
 <div id="fkSplash" role="status" aria-live="polite"><div class="fkSplashMark">FoundryKin</div><div class="fkSplashBar"><i></i></div></div>
@@ -98,15 +98,23 @@
 </div>
 <div class="bar" id="bar"><button class="btn find" id="addBtn"><span data-i18n="ui.find"></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
 <div id="msg" role="status"></div>
-<script src="shared/version.js?v=0.9.51"></script>
+<script src="shared/version.js?v=0.9.52"></script>
 <script>document.querySelectorAll('[data-fk-version]').forEach(function(node){node.textContent=window.FK_V});</script>
-<script src="shared/base.js?v=0.9.51"></script>
-<script src="shared/i18n.js?v=0.9.51"></script>
-<script src="app/editor-bridge.js?v=0.9.51"></script>
-<script src="app/shell.js?v=0.9.51"></script>
-<script src="app/settings.js?v=0.9.51"></script>
+<script src="shared/base.js?v=0.9.52"></script>
+<script src="shared/i18n.js?v=0.9.52"></script>
+<script src="app/editor-bridge.js?v=0.9.52"></script>
+<script src="app/shell.js?v=0.9.52"></script>
+<script src="app/settings.js?v=0.9.52"></script>
 <script>
 import('./shared/palettes.mjs?v='+window.FK_V).then(function(module){module.mountPaletteSettings(document.getElementById('paletteSettings'))}).catch(function(){document.getElementById('paletteSettings').textContent=FK.lang()==='ru'?'Не удалось загрузить палитры. Данные не изменены.':'Could not load palettes. No data was changed.'});
+</script>
+<script>
+/* Message toast: when the text is replaced while the toast is still shown, its fade-in starts again, so every new message appears the same way. */
+(function(){
+var toast=document.getElementById('msg');
+if(!toast||!window.MutationObserver)return;
+new MutationObserver(function(){if(toast.style.display==='none')return;toast.style.animation='none';void toast.offsetWidth;toast.style.animation=''}).observe(toast,{childList:true,characterData:true,subtree:true});
+})();
 </script>
 <script>
 /* Loading screen: the editor opens in a hidden frame so its files and catalog are ready before the first tap on Find. The frame is removed once the catalog reports a final state, or after 10 seconds. */
