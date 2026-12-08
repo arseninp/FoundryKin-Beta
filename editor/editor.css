@@ -41,9 +41,9 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 #fkGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .fkc{display:flex;flex-direction:column;gap:6px;padding:0;min-height:0;text-align:center}
 .fkp{position:relative;aspect-ratio:1/1;border-radius:var(--fk-radius);background:var(--panel);border:var(--fk-border) solid var(--line);overflow:hidden}
-/* The preview image has no src until it is ready; hide it then so no browser placeholder box shows inside the rounded frame. */
+/* A card frame is drawn only once its preview image has an address: until then the slot keeps its size but paints nothing, so no empty frame or browser placeholder flashes while loading. */
+.fkp:not(:has(img[src])){visibility:hidden}
 .fkp img{display:block;width:100%;height:100%;object-fit:contain;border:0;outline:0;background:transparent;border-radius:var(--fk-radius-in)}
-.fkp img:not([src]){visibility:hidden}
 .fkn{display:flex;flex:1 1 auto;align-items:center;justify-content:center;font-size:12px;font-weight:800;line-height:1.25;border-radius:var(--fk-radius);background:var(--panel);border:var(--fk-border) solid var(--line);padding:3px 6px;overflow-wrap:anywhere}
 .fkc.fk-edited .fkp,.fkc.fk-edited .fkn{border-color:var(--acc)}
 #fkEmpty{grid-column:1/-1;color:var(--mute);font-size:13px;font-weight:400;padding:12px 4px}
