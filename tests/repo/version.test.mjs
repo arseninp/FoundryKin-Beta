@@ -18,7 +18,7 @@ test('shared/version.js defines a plain dotted version', () => {
 test('html pages hold no version numbers and start the boot script', () => {
   for (const [file, page] of [['app.html', 'app'], ['index.html', 'editor']]) {
     const source = readFileSync(file, 'utf8');
-    assert.doesNotMatch(source, /\?v=/, file + ' must not contain ?v=');
+    assert.doesNotMatch(source, /\?v=\d/, file + ' must not contain a literal ?v=<number>; build it from window.FK_V');
     assert.ok(source.includes('<script src="shared/version.js"></script>'), file + ' must load shared/version.js');
     assert.ok(source.includes('<script src="shared/boot.js" data-page="' + page + '"></script>'), file + ' must load shared/boot.js for page ' + page);
     assert.ok(source.includes('<script>FKBoot.scripts()</script>'), file + ' must call FKBoot.scripts()');
