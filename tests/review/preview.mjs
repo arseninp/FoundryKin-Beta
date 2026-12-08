@@ -1,4 +1,5 @@
 /* Read-only compiled preview. */
+import {own, dictionary} from '../../shared/guards.mjs';
 import {compileModelCatalog} from '../../builder/registry.mjs';
 import {createPreviewControls} from '../../preview/controls-core.mjs';
 import {REVIEW_IDS as BASE_REVIEW_IDS,TEXT as BASE_TEXT} from './review-ids.mjs';
@@ -92,8 +93,6 @@ const TEXT=Object.fromEntries(Object.entries(BASE_TEXT).map(([lang,labels])=>[la
 ...labels,powered:lang==='ru'?'Сигнал':'Power',powered_off:lang==='ru'?'Нет':'Off',powered_on:lang==='ru'?'Есть':'On',...Object.fromEntries(ADDITIONAL_REVIEW_BLOCKS.map(([id,en,ru])=>['card_'+id,lang==='ru'?ru:en]))
 }]));
 export {REVIEW_IDS};
-const own=(object,key)=>Object.hasOwn(object,key);
-const dictionary=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export function compileReview(input,Three) {
  if(!dictionary(input)||!dictionary(input.blocks))throw new Error('Missing pinned catalog data');
  const blocks=Object.fromEntries(REVIEW_IDS.map(id=>{
