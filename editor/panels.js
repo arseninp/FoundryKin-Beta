@@ -31,7 +31,8 @@ function packMap(){var p=packData(),m={};if(p)p.textures.forEach(function(t){if(
 function samePack(a,b){var ka=Object.keys(a);if(ka.length!==Object.keys(b).length)return false;for(var i=0;i<ka.length;i++)if(a[ka[i]]!==b[ka[i]])return false;return true}
 function applyPack(){var c=A.grid(),m=packMap();if(lastPack&&samePack(m,lastPack))return false;invalidatePreviews();lastPack=m;c.setPack(m);pv={};return true}
 function discardEdits(){invalidatePreviews();var c=A.grid();c.discard();var m=packMap();lastPack=m;c.setPack(m);pv={}}
-var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&A.state.mode==='search'&&!document.hidden){obs.unobserve(e.target);paint(e.target)}})},{rootMargin:'250px'});
+/* Previews are prepared about twelve rows ahead of the screen (2000px), in document order, so scrolling finds them ready. */
+var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&A.state.mode==='search'&&!document.hidden){obs.unobserve(e.target);paint(e.target)}})},{rootMargin:'2000px 0px'});
 var mobs=new IntersectionObserver(function(es){if(A.state.mode==='search'&&!document.hidden&&es[0].isIntersecting&&shown<ids.length){addPage();mobs.unobserve(more);mobs.observe(more)}},{rootMargin:'400px'});
 function paint(card){
   var c=A.grid();if(!c.catalog||A.state.mode!=='search'||document.hidden)return;
