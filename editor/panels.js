@@ -35,8 +35,12 @@ function discardEdits(){invalidatePreviews();var c=A.grid();c.discard();var m=pa
 /* Previews are prepared about twelve rows ahead of the screen (2000px), in document order, so scrolling finds them ready. */
 var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&A.state.mode==='search'&&!document.hidden){obs.unobserve(e.target);paint(e.target)}})},{rootMargin:'2000px 0px'});
 var mobs=new IntersectionObserver(function(es){if(A.state.mode==='search'&&!document.hidden&&es[0].isIntersecting&&shown<ids.length){addPage();mobs.unobserve(more);mobs.observe(more)}},{rootMargin:'400px'});
+/* While the loading screen of the shell is still in the page, previews wait: they are heavy and not needed on the home screen, and they would make its fade-out stutter. The wait ends when the screen is gone (or after 13 seconds, in case it was never removed); then every card is observed again and the background preparation starts. */
+function splashUp(){try{return !!parent.document.getElementById('fkSplash')&&performance.now()<13000}catch(e){return false}}
+var holdTimer=null;
+function hold(){if(holdTimer)return true;if(!splashUp())return false;holdTimer=setTimeout(function(){holdTimer=null;if(splashUp()){hold();return}Array.prototype.forEach.call(box.querySelectorAll('.fkc'),function(k){obs.unobserve(k);obs.observe(k)});warm()},200);return true}
 function paint(card){
-  var c=A.grid();if(!c.catalog||A.state.mode!=='search'||document.hidden)return;
+  var c=A.grid();if(!c.catalog||A.state.mode!=='search'||document.hidden||hold())return;
   var id=card.getAttribute('data-id'),ed=!!c.edited(id),edits=A.edits||0,e=pv[id],gen=generation;
   if(e&&e.ed===ed&&(!ed||e.e===edits)){setImg(card,e.u);return}if(card.fkPending===gen)return;card.fkPending=gen;
   function current(){return valid(gen)&&card.isConnected&&A.grid().catalog===c.catalog}
@@ -50,7 +54,7 @@ function warm(){
   if(warmTimer)return;
   warmTimer=idle(function(){
     warmTimer=null;
-    if(A.state.mode!=='search'||document.hidden||!A.grid().catalog)return;
+    if(A.state.mode!=='search'||document.hidden||!A.grid().catalog||hold())return;
     var cards=box.querySelectorAll('.fkc'),n=cards.length,first=0;
     while(first<n&&cards[first].getBoundingClientRect().bottom<0)first++;
     if(shown<ids.length&&n-first<AHEAD){addPage();warm();return}
