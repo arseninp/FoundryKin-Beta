@@ -1,4 +1,4 @@
-/* editor/editor.css — editor page, controls, find grid, tools, PNG viewport and palette styles. Map: docs/index.md */
+/* editor/editor.css — editor page, controls, find grid, tools, PNG viewport and palette styles. Text sizes are set only in the typography section of shared/styles.css. Map: docs/index.md */
 /* ===== section: editor page and controls (was inline in index.html) ===== */
 body{padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
 main{max-width:var(--fk-page-max);margin:0 auto;padding:14px var(--fk-page-side) 28px}
@@ -17,7 +17,7 @@ body.fk-search main{padding:var(--fk-header-start) var(--fk-page-side) 28px}
 #shapes button svg{display:block;flex:none;width:24px;height:24px;margin:0;pointer-events:none}
 #frames{display:none;align-items:center;gap:8px;margin-top:8px;padding:4px}
 #frames button{flex:0 0 48px}
-#frames span{flex:1 1 auto;text-align:center;font-size:var(--fk-t1-size);font-weight:500}
+#frames span{flex:1 1 auto;text-align:center;font-weight:500}
 #shapesRow{margin:12px 0}
 button{font:inherit;font-weight:800;color:var(--ink);background:transparent;border:0;border-radius:var(--fk-radius);padding:9px 10px;min-height:40px;cursor:pointer}
 button.on{background:var(--acc);color:var(--accink);border:var(--fk-border) solid var(--fk-acc-line)}
@@ -44,7 +44,7 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkc:not(:has(img[src])){visibility:hidden}
 .fkp{position:relative;aspect-ratio:1/1;background:transparent;border:0;border-radius:0;overflow:hidden}
 .fkp img{display:block;width:100%;height:100%;object-fit:contain;border:0;outline:0;background:transparent}
-.fkn{display:flex;flex:1 1 auto;align-items:center;justify-content:center;font-size:var(--fk-t1-size);font-weight:800;line-height:1.25;background:transparent;border:0;border-radius:0;padding:4px 6px 6px;overflow-wrap:anywhere}
+.fkn{display:flex;flex:1 1 auto;align-items:center;justify-content:center;font-weight:800;line-height:1.25;background:transparent;border:0;border-radius:0;padding:4px 6px 6px;overflow-wrap:anywhere}
 .fkc.fk-edited{border-color:var(--acc)}
 #fkEmpty{grid-column:1/-1;color:var(--mute);font-weight:400;padding:12px 4px}
 #fkMore{height:1px}
@@ -54,14 +54,14 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 #tools{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0}#tools .seg{flex:1 1 auto;min-width:0;background:var(--fk-ctl-fill)}#tools .seg button{flex:1 1 0;min-width:0;padding:8px 0}
 #fkPngPanel>#tools{margin-bottom:0}
 .fkPick{flex:0 0 auto;width:48px;margin-right:8px;padding:0;background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line)}
-#fkSvc{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0}#fkSvc>button,#fkSvc>label{flex:1 1 auto;min-width:0;min-height:40px;padding:9px 2px;font-size:var(--fk-t1-size);white-space:nowrap;justify-content:center}
+#fkSvc{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0}#fkSvc>button,#fkSvc>label{flex:1 1 auto;min-width:0;min-height:40px;padding:9px 2px;white-space:nowrap;justify-content:center}
 .fkSvW{position:relative;border-radius:var(--fk-radius);box-shadow:0 0 0 var(--fk-border) var(--line)}#fkSV{display:block;width:100%;height:170px;border-radius:var(--fk-radius);touch-action:none}
 .fkMark{position:absolute;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000;transform:translate(-50%,-50%);pointer-events:none}
 .fkRow{display:flex;gap:10px;align-items:center;margin:12px 0}.fkPrev{flex:0 0 44px;width:44px;height:44px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line)}.fkSl{flex:1 1 auto;display:flex;flex-direction:column;gap:8px}
 .fkR{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;outline:none}
 .fkR::-webkit-slider-runnable-track{height:16px;border-radius:var(--fk-radius);background:var(--fkT)}.fkR::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-4px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #444}
 .fkR::-moz-range-track{height:16px;border-radius:var(--fk-radius);background:var(--fkT)}.fkR::-moz-range-thumb{width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #444}
-.fkFld{display:flex;gap:8px}.fkFld label{flex:1 1 0;display:flex;flex-direction:column;align-items:center;font-size:var(--fk-t1-size);font-weight:400;color:var(--mute);gap:4px}
+.fkFld{display:flex;gap:8px}.fkFld label{flex:1 1 0;display:flex;flex-direction:column;align-items:center;font-weight:400;color:var(--mute);gap:4px}
 .fkFld input{width:100%;min-height:36px;text-align:center;padding:4px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 #fkHex{width:100%;min-height:40px;margin-top:10px;text-align:center;padding:6px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 /* ===== section: fk-png-viewport.css ===== */

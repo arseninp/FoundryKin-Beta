@@ -1,4 +1,4 @@
-/* Shell layout and screen-specific components. Shared foundation is in shared/styles.css. */
+/* Shell layout and screen-specific components. Shared foundation is in shared/styles.css; text sizes are set only in its typography section. */
 html{height:100%;overflow:hidden}
 body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 button,.btn,h2,#top .t,.big{font-weight:800}
@@ -18,7 +18,7 @@ body:has(#s-add.on)::before,body:has(#s-add.on)::after{display:none}
 body.findSearch #top{display:none}
 .fkHead{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
 .fkTn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fkTf{flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 9px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font-size:var(--fk-t1-size);font-weight:500;line-height:1.5}
+.fkTf{flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 9px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font-weight:500;line-height:1.5}
 .fkFind{display:inline-flex;align-items:center;gap:8px}
 .fkFind svg,#addBtn svg{display:block;width:1.2em;height:1.2em;flex:none}
 #addBtn svg{margin-left:8px}
@@ -35,8 +35,8 @@ body.findSearch #top{display:none}
 h2{margin:14px 0 8px}
 .lbl{color:var(--mute);margin:10px 0 4px}
 input[type=text],select,textarea{width:100%;min-height:40px;padding:8px 10px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
-textarea{font:var(--fk-t1-size)/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:150px}
-pre.rep{white-space:pre-wrap;word-break:break-word;font:var(--fk-t1-size)/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:10px;margin:8px 0}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.4;min-height:150px}
+pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.45;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:10px;margin:8px 0}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .col{display:flex;flex-direction:column;gap:8px;margin:10px 0}.col>.btn{width:100%}
@@ -47,7 +47,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .btn.pri{background:var(--acc);color:var(--accink);border-color:var(--fk-acc-line)}
 .btn.find{background:var(--find);color:var(--accink);border-color:var(--fk-acc-line)}
 .btn:active:not(:disabled),label.btn:active{filter:brightness(.9)}
-.big{display:flex;width:100%;min-height:72px;font-size:var(--fk-t4-size);margin:12px 0}
+.big{display:flex;width:100%;min-height:72px;margin:12px 0}
 
 /* cards */
 .card{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:0;margin:8px 0;overflow:hidden}
@@ -56,20 +56,20 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .pk .n{flex:1;min-width:0}
 .pk .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
-.acts button{flex:1 1 0;min-height:var(--fk-header-height);padding:0 8px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font-size:var(--fk-t2-size);font-weight:800;cursor:pointer}
+.acts button{flex:1 1 0;min-height:var(--fk-header-height);padding:0 8px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font-weight:800;cursor:pointer}
 .acts button[data-variant=accent]{flex:1 1 100%;min-height:calc(var(--fk-header-height) + 8px);background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink);font-weight:800}
 .acts button:active{filter:brightness(.9)}
 .tcard{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:12px;margin:8px 0}
 .tx{display:flex;gap:10px;align-items:center}
 .tx img{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:#bbb;flex:none}
 .tx div{flex:1;min-width:0;word-break:break-all}
-/* File names in the texture list are a .lbl by markup but are read as normal text (t2), so they stand above the small reference text. */
-.tcard .row>.lbl{font-size:var(--fk-t2-size)}
+/* File names in the texture list look like the resource names in the editor (normal text, ink colour, same weight); the size is in the typography list. */
+.tcard .row>.lbl{color:var(--ink);font-weight:500}
 
 /* bottom bar and messages */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:var(--fk-z-bar);padding:10px var(--fk-page-side) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
 .bar.on{display:block}
-.bar .btn{width:100%;max-width:calc(var(--fk-page-max) - 2 * var(--fk-page-side));margin:0 auto;display:flex;min-height:52px;font-size:var(--fk-t3-size)}
+.bar .btn{width:100%;max-width:calc(var(--fk-page-max) - 2 * var(--fk-page-side));margin:0 auto;display:flex;min-height:52px}
 /* Toast: one reused element on the top layer; it never blocks taps and is cleared by its timer. */
 #msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:8px 10px;display:none;z-index:var(--fk-z-toast);pointer-events:none}
 /* ===== section: fk-pack-actions.css ===== */
@@ -88,7 +88,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .fkRecovery{width:calc(100% - 2 * var(--fk-page-side));max-width:var(--fk-page-max);max-height:calc(100dvh - 28px);overflow:auto;margin:auto;color:var(--ink)}
 .fkRecovery h2{margin-top:0}
 .fkRecovery .row{margin-bottom:0}
-.fkRecovery .lbl{color:var(--ink);font-size:var(--fk-t2-size);line-height:1.45}
+.fkRecovery .lbl{color:var(--ink);line-height:1.45}
 .fkRecovery #fkPackRecoveryError:empty{display:none}
 .fkError{background:var(--panel);border:var(--fk-border) solid var(--fk-red-line);border-radius:var(--fk-radius);padding:12px;color:var(--ink)}
 /* ===== section: settings groups (was inline in app.html) ===== */

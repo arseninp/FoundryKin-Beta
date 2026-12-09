@@ -2,7 +2,7 @@
 /* Shared FoundryKin foundation. Load this file in every document after local styles.
    New sections use fk-header, fk-header-back and fk-header-bubble, not copied dimensions.
    The Montserrat stylesheet is linked non-blocking from each html head, not imported here, so styles never wait for the font. */
-/* Tokens: change a value here and every component that uses it follows. Tones step by equal lightness. Text has four sizes: t1 small (reference text), t2 normal, t3 large (card and window titles), t4 largest (screen and section titles). Components take the size from these tokens and write no pixel sizes of their own. */
+/* Tokens: change a value here and every component that uses it follows. Tones step by equal lightness. Text has four sizes: t1 small (reference text), t2 normal, t3 large (card and window titles), t4 largest (screen and section titles). Sizes are applied only in section: typography at the end of this file. */
 :root{--fk-tone-1:#e6e3dc;--fk-tone-2:#d5d0ca;--fk-tone-3:#c4bdb8;--bg:var(--fk-tone-1);--panel:var(--fk-tone-2);--ink:#2a2826;--mute:#7e7973;--line:#b2ada7;--acc:#718198;--accink:#fff;--find:var(--acc);--red:#a3434f;--redink:#fff;--stage:var(--panel);--fk-acc-line:color-mix(in srgb,var(--acc) 70%,var(--ink));--fk-red-line:color-mix(in srgb,var(--red) 70%,var(--ink));--fk-acc-fill:color-mix(in srgb,var(--acc) 80%,var(--panel));--fk-red-fill:color-mix(in srgb,var(--red) 80%,var(--panel));--fk-font:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;--fk-radius:10px;--fk-border:2px;--fk-radius-in:calc(var(--fk-radius) - var(--fk-border));--fk-space:6px;--fk-pad:8px;--fk-page-side:12px;--fk-page-max:460px;--fk-fade:28px;--fk-anim:.22s;--fk-z-fade:40;--fk-z-bar:45;--fk-z-header:50;--fk-z-sheet:100;--fk-z-menu:120;--fk-z-toast:200;--fk-z-splash:300;--fk-t1-size:12px;--fk-t1-weight:400;--fk-t2-size:15px;--fk-t2-weight:500;--fk-t3-size:17px;--fk-t3-weight:700;--fk-t4-size:20px;--fk-t4-weight:800;--fk-header-height:40px;--fk-header-back-width:48px;--fk-header-icon:22px;--fk-header-gap:8px;--fk-header-side:var(--fk-page-side);--fk-header-start:24px;--fk-header-radius:var(--fk-radius);--fk-header-reserve:76px;--fk-ctl-fill:var(--fk-tone-2)}
 :root[data-theme=dark]{--fk-tone-1:#262625;--fk-tone-2:#383836;--fk-tone-3:#494948;--ink:#e8e5df;--mute:#989590;--line:#63625f;--acc:#6d7791;--accink:#fff;--red:#a24a54}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){--fk-tone-1:#262625;--fk-tone-2:#383836;--fk-tone-3:#494948;--ink:#e8e5df;--mute:#989590;--line:#63625f;--acc:#6d7791;--accink:#fff;--red:#a24a54}}
@@ -11,10 +11,6 @@
 html{-webkit-tap-highlight-color:transparent;font-family:var(--fk-font);background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fk-t2-weight) var(--fk-t2-size)/1.4 var(--fk-font)}
 button,input,select,textarea{font-family:inherit}
-/* ===== section: typography ===== */
-/* Four text roles. Sizes are the tokens --fk-t1..t4 in :root and nowhere else: tests/repo/typography.test.mjs fails on a pixel font size in any stylesheet. Normal text (t2) is the default of body and needs no rule: paragraphs, buttons, fields, dialog text. Small (t1): help, hints, labels, captions, the toast, empty-list notes. Large (t3): titles of cards, blocks and windows; the tags h1, h2, h3, b and strong are titles by default. Largest (t4): screen and section titles (the shared header and the big start buttons, set in their own sections). A new element gets its role from its tag or from one of the two lists below; a component with its own role adds its selector to a list instead of writing a size. Weights stay with the component. */
-.lbl,small,#msg,#fkEmpty,.fkSettingsDesc{font-size:var(--fk-t1-size)}
-h1,h2,h3,b,strong,.fkTitle,.fkBackupPack{font-size:var(--fk-t3-size)}
 /* ===== section: motion ===== */
 /* One template for everything that appears or disappears (--fk-anim). Users who reduce motion get none; the hidden and shown states below stay the same, only without the transition. A new component is added to the lists in this section and nowhere else.
    Appear: elements created or shown by display fade in with a keyframe (backwards fill only, so no stacking context stays after it ends).
@@ -57,22 +53,22 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .fk-header>.fk-header-bubble,.fk-header .fk-header-back,.fk-header .fkHelpBtn,.fk-header .fk-header-action,.fk-header .fk-header-field input{box-sizing:border-box;height:var(--fk-header-height);min-height:var(--fk-header-height);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--ink);font-family:var(--fk-font)}
 .fk-header .fk-header-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 var(--fk-header-back-width);width:var(--fk-header-back-width);min-width:var(--fk-header-back-width);padding:0;line-height:1;cursor:pointer}
 .fk-header .fk-header-back svg{display:block;flex:none;width:var(--fk-header-icon);height:var(--fk-header-icon);margin:0;pointer-events:none}
-.fk-header>.fk-header-bubble{display:flex;align-items:center;flex:1 1 0;min-width:0;padding:0 10px;font-size:var(--fk-t4-size);font-weight:var(--fk-t4-weight);overflow:hidden;white-space:nowrap}
+.fk-header>.fk-header-bubble{display:flex;align-items:center;flex:1 1 0;min-width:0;padding:0 10px;font-weight:var(--fk-t4-weight);overflow:hidden;white-space:nowrap}
 .fk-header>.fk-header-field{position:relative;display:flex;align-items:center;flex:1 1 0;min-width:0;height:var(--fk-header-height)}
-.fk-header .fk-header-field input{display:block;width:100%;min-width:0;margin:0;padding:0 40px 0 10px;font-size:var(--fk-t4-size);line-height:normal;font-weight:500}
-.fk-header .fk-header-field input::placeholder{font-size:var(--fk-t4-size);font-weight:var(--fk-t4-weight);color:var(--ink);opacity:1}
+.fk-header .fk-header-field input{display:block;width:100%;min-width:0;margin:0;padding:0 40px 0 10px;line-height:normal;font-weight:500}
+.fk-header .fk-header-field input::placeholder{font-weight:var(--fk-t4-weight);color:var(--ink);opacity:1}
 .fk-header .fk-header-field svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);display:block;width:20px;height:20px;margin:0;pointer-events:none}
 .fk-header>.fk-header-help{display:flex;align-items:center;flex:0 0 auto;height:var(--fk-header-height)}
 .fk-header .fkHelpBtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-width:44px;padding:0;line-height:1;cursor:pointer}
 .fk-header .fkHelpBtn svg{display:block;flex:none;width:var(--fk-header-icon);height:var(--fk-header-icon);margin:0;pointer-events:none}
-.fk-header .fk-header-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 12px;font-size:var(--fk-t2-size);font-weight:800;background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
+.fk-header .fk-header-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 12px;font-weight:800;background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
 .fk-header button:active:not(:disabled){filter:brightness(.9)}
 .fk-header button:disabled{opacity:.45}
 /* ===== section: fk-menu.css ===== */
 /* Shared sheet layout, extracted from the editor without changing its geometry. The backdrop is always present and is shown or hidden with opacity and visibility, so it fades both ways (see section: motion); a hidden backdrop takes no taps. */
 .fkBack{position:fixed;left:0;top:0;right:0;bottom:0;z-index:var(--fk-z-sheet);background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;visibility:hidden;opacity:0}.fkBack.on{visibility:visible;opacity:1}
 .fkSheet{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:var(--fk-border) solid var(--line);border-bottom:0;border-radius:var(--fk-radius) var(--fk-radius) 0 0;padding:12px 14px 18px;transform:translateY(12px)}.fkBack.on .fkSheet{transform:none}
-.fkHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fkOk{min-width:44px;font-size:var(--fk-t4-size);color:var(--acc);border:var(--fk-border) solid var(--line);background:transparent}
+.fkHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fkOk{min-width:44px;color:var(--acc);border:var(--fk-border) solid var(--line);background:transparent}
 /* ===== section: fk-model-state.css ===== */
 /* State controls reuse the editor's sheet, backdrop, buttons and theme variables. */
 .fkStatePanel,#slots{margin:12px 0;padding:8px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-2)}
@@ -90,15 +86,15 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .fkStateOptions{display:flex;flex-direction:column;gap:6px}
 .fkStateOptions .fkStateOption{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--fk-header-height);padding:10px 12px;font:inherit;text-align:left;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
 .fkStateOptions .fkStateOption.on{background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
-.fkStatePanel .fkStateRow,.fkStateOptions .fkStateOption{font-size:var(--fk-t3-size);font-weight:800}
+.fkStatePanel .fkStateRow,.fkStateOptions .fkStateOption{font-weight:800}
 /* Read-only information sits above the preview, separate from resource controls. */
-#resourceInfo{margin:0 0 12px;padding:10px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--mute);font-size:var(--fk-t1-size);line-height:1.45;overflow-wrap:anywhere}
+#resourceInfo{margin:0 0 12px;padding:10px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--mute);line-height:1.45;overflow-wrap:anywhere}
 #resourceInfo[hidden]{display:none}
 #resourceInfo .fkResourceRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:0;list-style:none;cursor:pointer;color:var(--ink);font-weight:400}
 #resourceInfo .fkResourceRow>span:first-child{flex:1 1 auto;min-width:0;text-align:left;overflow-wrap:anywhere}
 #resourceInfo .fkResourceRow::-webkit-details-marker{display:none}
 #resourceInfo .fkResourceRow:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-#resourceInfo .fkStateValue{flex:none;font-size:var(--fk-t1-size);font-weight:400;white-space:nowrap}
+#resourceInfo .fkStateValue{flex:none;font-weight:400;white-space:nowrap}
 #resourceInfo p{margin:8px 0 0}
 #resourceInfo>p:first-child{margin-top:0}
 #resourceInfo>p+details{margin-top:10px;padding-top:8px;border-top:var(--fk-border) solid var(--line)}
@@ -110,12 +106,19 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .fkStateThumbnail[hidden]{display:none}
 .fkStateThumbnail canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 /* Resource names and icon-only badges stay within the existing selection button. */
-#slots button{display:flex;align-items:center;gap:8px;flex:1 1 auto;width:100%;min-width:0;max-width:100%;min-height:var(--fk-header-height);margin:0;padding:8px 10px;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink);font-size:var(--fk-t2-size);font-weight:500;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#slots button{display:flex;align-items:center;gap:8px;flex:1 1 auto;width:100%;min-width:0;max-width:100%;min-height:var(--fk-header-height);margin:0;padding:8px 10px;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink);font-weight:500;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere}
 #slots button.on{background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
 #slots .seg{margin-top:6px;padding:0;border:0;background:none;gap:6px;flex-direction:column;flex-wrap:nowrap}
 #slots .fkResourceName{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
-#slots .fkResourceIconBadge{flex:none;white-space:nowrap;padding:2px 7px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--mute);font-size:var(--fk-t1-size);font-weight:500;line-height:1.3}
-
+#slots .fkResourceIconBadge{flex:none;white-space:nowrap;padding:2px 7px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--mute);font-weight:500;line-height:1.3}
+/* ===== section: typography ===== */
+/* The only place that sets a text size (tests/repo/typography.test.mjs fails on a size anywhere else). Four roles, four tokens from :root; every other element inherits the normal size from body. Small t1: help, hints, labels, captions, the toast, empty-list notes, card names, file buttons, reports. Normal t2: body text, buttons, fields, dialog text and file names; the default. Large t3: titles of cards, blocks and windows (the tags h1, h2, h3, b and strong are titles by default), state rows and the bottom Find button. Largest t4: screen and section titles, the Find field and the big start buttons. A new element gets its role from its tag or by adding its selector to one list below; keep the selector as specific as the component rule it replaces. This section stays last, after the component rules, so a font reset above never wins. Weights stay with the component. */
+.lbl,small,#msg,#fkEmpty,.fkSettingsDesc,.fkTf,.fkn,.fkFld label,#frames span,#fkSvc>button,#fkSvc>label,#resourceInfo,#resourceInfo .fkStateValue,#slots .fkResourceIconBadge,textarea,pre.rep{font-size:var(--fk-t1-size)}
+.fk-header .fk-header-action,.acts button,#slots button,.fkRecovery .lbl,.tcard .row>.lbl{font-size:var(--fk-t2-size)}
+h1,h2,h3,b,strong,.fkTitle,.fkBackupPack,.fkStatePanel .fkStateRow,.fkStateOptions .fkStateOption,.bar .btn{font-size:var(--fk-t3-size)}
+.fk-header>.fk-header-bubble,.fk-header .fk-header-field input,.fkOk,.big{font-size:var(--fk-t4-size)}
+.fk-header .fk-header-field input::placeholder{font-size:var(--fk-t4-size)}
+/* ===== section: focus and scrollbars ===== */
 /* UI foundation (package 8): one focus ring; no scrollbars on touch screens, scrolling is kept. */
 :focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 @media(pointer:coarse){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}}
