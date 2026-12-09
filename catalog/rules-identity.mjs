@@ -76,7 +76,9 @@ const ICON_LINKS = {
   frame: 'item_frame', glow_frame: 'glow_item_frame', iron_chain: 'chain', reeds: 'reeds', kelp: 'kelp', nether_wart: 'nether_wart', hanging_roots: 'hanging_roots', nether_sprouts: 'nether_sprouts',
   redstone_wire: 'redstone_dust', trip_wire: 'string', unpowered_repeater: 'repeater', powered_repeater: 'repeater', unpowered_comparator: 'comparator', powered_comparator: 'comparator',
   pitcher_plant: 'pitcher_pod', torchflower_crop: 'torchflower_seeds', wheat: 'seeds_wheat', beetroot: 'seeds_beetroot', carrots: 'carrot', potatoes: 'potato', pumpkin_stem: 'seeds_pumpkin', melon_stem: 'seeds_melon',
-  sweet_berry_bush: 'sweet_berries', cave_vines: 'glow_berries', standing_sign: 'sign', wall_sign: 'sign'
+  sweet_berry_bush: 'sweet_berries', cave_vines: 'glow_berries', standing_sign: 'sign', wall_sign: 'sign',
+  /* Cocoa beans are the brown_new variant of the shared dye item (index 17 of dye_powder). */
+  cocoa: {item: 'dye_powder', variant: 17}
 };
 const SIGN_ICON_KEYS = {oak: 'sign', darkoak: 'sign_darkoak', dark_oak: 'sign_darkoak', crimson: 'crimson_sign_item', warped: 'warped_sign_item', mangrove: 'mangrove_sign', bamboo: 'bamboo_sign', cherry: 'cherry_sign', pale_oak: 'pale_oak_sign', poplar: 'poplar_sign'};
 function blockIconLinks(blocks, atlas) {

@@ -175,7 +175,9 @@ function normalizeBlock(id, definition, atlas, options = {}) {
   const carriedVariants = definition.carried_textures === undefined ? null : resolveFaces(definition.carried_textures, atlas, id);
   const modelFaces = uniqueFaces(variants), carriedFaces = carriedVariants === null ? null : uniqueFaces(carriedVariants);
   const icons = [...new Set((options.icons ?? []).flatMap(resourcePaths))].sort();
-  const paths = [...new Set([...Object.values(modelFaces).flat(), ...Object.values(carriedFaces ?? {}).flat(), ...icons])].sort();
+  /* Tall plants bind only their two halves. Their side faces point at the sunflower's shared atlas entry, so they stay in faces as provenance but are not owned (or editable) resources. */
+  const owned = options.model === 'flower' ? {up: modelFaces.up, down: modelFaces.down} : modelFaces;
+  const paths = [...new Set([...Object.values(owned).flat(), ...Object.values(carriedFaces ?? {}).flat(), ...icons])].sort();
   const record = attachMaterialMaps({id, model: options.model ?? null, states: options.states ?? null, faces: modelFaces, carried: carriedFaces, variants, carriedVariants, icons, paths});
   if (options.existing) for (const path of record.paths) if (!own(options.existing, path)) throw new Error('Missing resource file: ' + path);
   const bindings = modelPartBindings(record);
