@@ -29,7 +29,6 @@ function loadingUi(on,quiet){stateUi.busy(on);stage.setAttribute('aria-busy',Str
 function shownCanvases(){return comparison?comparison.canvases(cv,fi):cv}
 function editable(){return !API.busy&&S.mode==='edit'&&!!cv[slot]&&frameTimer===null&&(!comparison||!comparison.isBefore())}
 function refreshTex(){if(gl&&view.instance)V.update(view,shownCanvases());requestRender()}
-function rebuildTextures(){refreshTex()}
 function clearModel(){if(view)V.clear(view)}
 function isFlat(){return !!choice&&choice.plan.mode==='sprite'}
 function build(){if(!gl)return;if(choice)V.build(view,{plan:choice.plan,canvases:shownCanvases(),count:stateUi.value().preview_count},resetView);else clearModel();resetView=false;requestRender()}
@@ -96,7 +95,7 @@ function buildSlotUi(){
  });else paths.forEach(function(id){appendSlot(boxEl,id)});
  boxEl.style.display=paths.length?'flex':'none';frameUi();
 }
-function setSlot(id){if(choice&&!API.busy)selectCompiled({id:cur,slot:id,form:choice.plan.forms?choice.plan.object.form:undefined,state:choice.plan.state})}
+function setSlot(id){if(choice&&!API.busy)selectCompiled({id:cur,slot:id,form:choice.plan.forms?choice.plan.object.form:undefined,state:choice.plan.state,view:stateUi.value().view})}
 function frameUi(){
  var f=fr[slot],n=f?f.length:0,playing=frameTimer!==null;
  $('#frames').style.display=n>1?'flex':'none';
@@ -118,7 +117,7 @@ function updHist(){if(ctx.onHistory)ctx.onHistory(editable()&&!!(undoS[slot]&&un
 function resetHist(){slots.forEach(function(s){undoS[s.id]=[];redoS[s.id]=[];hs[s.id]=[]});updHist()}
 function drawEd(){var c=shownCanvases()[slot],w=c?c.width:16,h=c?c.height:16;res=w;ed.width=w;ed.height=h;ed.style.aspectRatio=w+' / '+h;ed.style.backgroundSize=(200/w)+'% '+(200/h)+'%';ectx.clearRect(0,0,w,h);if(c)ectx.drawImage(c,0,0);if(ctx.onRes)ctx.onRes(res);updHist()}
 function touched(){dirty[slot]=true;delete ph[slot];delete encoded[slot];API.edits++;refreshTex(slot);drawEd()}
-function setRes(n){if(!editable()||n===res||[16,32,64].indexOf(n)<0)return;stopPlayback();var old={};slots.forEach(function(s){old[s.id]=fr[s.id].map(function(f){var c=document.createElement('canvas');c.width=f.width;c.height=f.height;c.getContext('2d').drawImage(f,0,0);return c})});res=n;slots.forEach(function(s){fr[s.id].forEach(function(f,k){var src=old[s.id][k];f.width=n;f.height=Math.max(1,Math.round(src.height*n/src.width));var g=f.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,f.width,f.height)})});resetHist();rebuildTextures();drawEd();slots.forEach(function(s){dirty[s.id]=true;delete ph[s.id];delete encoded[s.id]});API.edits++}
+function setRes(n){if(!editable()||n===res||[16,32,64].indexOf(n)<0)return;stopPlayback();var old={};slots.forEach(function(s){old[s.id]=fr[s.id].map(function(f){var c=document.createElement('canvas');c.width=f.width;c.height=f.height;c.getContext('2d').drawImage(f,0,0);return c})});res=n;slots.forEach(function(s){fr[s.id].forEach(function(f,k){var src=old[s.id][k];f.width=n;f.height=Math.max(1,Math.round(src.height*n/src.width));var g=f.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,f.width,f.height)})});resetHist();refreshTex();drawEd();slots.forEach(function(s){dirty[s.id]=true;delete ph[s.id];delete encoded[s.id]});API.edits++}
 function packCur(onlyDirty){slots.forEach(function(s){if(ph[s.id]||!cv[s.id]||(onlyDirty&&!dirty[s.id])||(encoded[s.id]&&files[s.id]))return;var fs=fr[s.id],n=fs.length,w=fs[0].width,h=fs[0].height,d;if(n>1){var c=document.createElement('canvas');c.width=w;c.height=h*n;var g=c.getContext('2d');fs.forEach(function(f,k){g.drawImage(f,0,k*h)});d=c.toDataURL('image/png')}else d=fs[0].toDataURL('image/png');files[s.id]={res:w,data:d,frames:n,aspect:h/w};encoded[s.id]=true})}
 function familyPaths(id){return selection.compiledFamilyPaths(unified,id)}
 function isEdited(id){return familyPaths(id).some(function(p){return dirty[p]})}
@@ -185,14 +184,14 @@ async function selectCompiled(request,reopened){
   comparison.remember(Object.fromEntries(Object.entries(cv).map(([path,canvas])=>[path,fr[path]||[canvas]])));
   choice=next;cur=next.sourceId;slot=next.plan.slot;resetView=!same;
   $('#shapes').innerHTML='';$('#shapesRow').style.display='none';
-  const spec=controlTools.previewControlSpec(catalog,next.plan);stateUi.select('compiled:'+next.plan.object.card,spec.schema,spec.state);
+  const spec=controlTools.previewMenuSpec(catalog,next.plan);stateUi.select('compiled:'+next.plan.object.card,spec.schema,spec.state);
   phase='build';buildSlotUi();drawEd();build();S.info=selection.compiledInfo(unified,cur);API.loaded(cur);
   diagnostic('info','selection','Selection completed',{...context,stage:'ready',duration:Date.now()-begin});
  }catch(error){
   if(token!==selTok){diagnostic('info','selection','Selection superseded',{...context,stage:phase,duration:Date.now()-begin});return}
   diagnostic('error','selection','Selection failed',{...context,stage:phase,duration:Date.now()-begin},error);
   const keep=phase!=='commit'&&choice;
-  try{if(keep){const s=controlTools.previewControlSpec(catalog,choice.plan);stateUi.select('compiled:'+choice.plan.object.card,s.schema,s.state)}else try{packCur(true)}finally{clearModel()}}catch(cleanup){error=new AggregateError([error,cleanup],'Editor cleanup failed')}
+  try{if(keep){const s=controlTools.previewMenuSpec(catalog,choice.plan);stateUi.select('compiled:'+choice.plan.object.card,s.schema,s.state)}else try{packCur(true)}finally{clearModel()}}catch(cleanup){error=new AggregateError([error,cleanup],'Editor cleanup failed')}
   if(!keep){comparison.reset();choice=null;cur='';slot=null;slots=[];cv={};S.info=null;buildSlotUi();stateUi.select('',null)}
   API.loaded(keep?cur:'');
   showErr('block_load',request.id+': '+error.message);

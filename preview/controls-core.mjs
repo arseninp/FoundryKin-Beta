@@ -81,10 +81,25 @@ function previewControlSpec(catalog,plan) {
  }
  return {schema:schema.length?schema:null,state};
 }
-/* Translate flat picker fields into the resolver's model state; PNG and form stay separate. */
+/* The display menu (block or icon) is offered only for cards that declare icons. It is added here, outside previewControlSpec, so model schemas stay unchanged. */
+function iconPaths(catalog,plan) {
+ const record=catalog.records?.[plan.object.id];
+ if(!record||record.model==='sprite')return [];
+ const route=catalog.stateRoutes?.[plan.object.id],group=route?catalog.stateGroups?.[route.card]:null;
+ const ids=plan.forms?Object.values(plan.forms).flatMap(id=>Object.values(catalog.stateGroups?.[id]?.variants??{native:id})):group?Object.values(group.variants):[plan.object.id];
+ return ids.flatMap(id=>catalog.records?.[id]?.icons??[]);
+}
+function previewMenuSpec(catalog,plan) {
+ const base=previewControlSpec(catalog,plan);
+ if(!iconPaths(catalog,plan).length)return base;
+ const schema=base.schema?[...base.schema]:[];
+ schema.splice(schema[0]?.key==='form'?1:0,0,{key:'view',label:['Display','Вид'],values:[{value:'model',label:['Block','Блок']},{value:'sprite',label:['Icon','Иконка']}]});
+ return {schema,state:{...base.state,view:plan.mode==='sprite'?'sprite':'model'}};
+}
+/* Translate flat picker fields into the resolver's model state; PNG, form and view stay separate. */
 function previewControlSelection(plan,values) {
  if(!dictionary(values))throw new Error('Invalid preview control values');
- const {form,texture,...chosen}=values,state={...plan.state,...chosen};
+ const {form,texture,view,...chosen}=values,state={...plan.state,...chosen};
  cauldronFormState(plan,form,state);
  bannerControlState(plan,state);
  if(plan.model==='candle')state.lit=candleControlLit(state);
@@ -109,12 +124,12 @@ function previewControlSelection(plan,values) {
   }
   state.patterns=patterns;
  }
- return {form,slot:texture,state};
+ return view===undefined?{form,slot:texture,state}:{form,slot:texture,state,view};
 }
 /* Texture selection belongs to the view, not to model state. */
 function previewTextureField(plan) {
  if(!Array.isArray(plan.paths)||!plan.paths.length||plan.paths.some(path=>typeof path!=='string')||!plan.paths.includes(plan.slot))throw new Error('Invalid preview texture controls');
  return {key:'texture',label:[TEXT.en.texture,TEXT.ru.texture],values:plan.paths.map(path=>({value:path,label:[path,path]}))};
 }
- return Object.freeze({previewFields,previewControlSpec,previewControlSelection,previewTextureField});
+ return Object.freeze({previewFields,previewControlSpec,previewMenuSpec,previewControlSelection,previewTextureField});
 }

@@ -80,8 +80,10 @@ export function compiledResourceGroups(runtime,id,paths){
 }
 export function compiledSelection(runtime,request){
  const {catalog}=runtime,initial=compiledObject(runtime,request.id);
- const icon=request.view===undefined&&typeof request.slot==='string'&&familySources(runtime,request.id).some(source=>catalog.records[source]?.icons?.includes(request.slot));
- const plan=runtime.resolve(icon?{...request,view:'sprite'}:request);
+ /* The view (model or icon) is chosen only through the display menu; a request never switches it. The icon view needs an icon texture, so any other texture becomes the first declared icon. */
+ let asked=request;
+ if(request.view==='sprite'){const icons=familySources(runtime,request.id).flatMap(source=>catalog.records[source]?.icons??[]);if(icons.length&&!icons.includes(request.slot))asked={...request,slot:icons[0]};}
+ const plan=runtime.resolve(asked);
  if(!Array.isArray(plan.modelResourcePaths))throw new Error('Missing explicit editor model resources');
  const sourceId=Object.hasOwn(catalog.records,request.id)&&initial.id===plan.object.id?request.id:plan.object.id;
  const owned=compiledFamilyPaths(runtime,sourceId),owners=new Set(owned);

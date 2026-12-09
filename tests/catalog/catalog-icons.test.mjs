@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {indexItems, resolveIcons} from '../../catalog/build.mjs';
 import {blockIconLinks} from '../../catalog/rules-identity.mjs';
 import {compiledSelection} from '../../editor/session.mjs';
+import {createPreviewControls} from '../../preview/controls-core.mjs';
 const P = 'textures/items/';
 function index(atlas) {
   function paths(v) {return typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(paths) : paths(v.path);}
@@ -50,9 +51,9 @@ function editorRuntime(){
  }};
  return {runtime,requests,lower,icon,upper,stateIcon};
 }
-test('editor icon intent follows declared roles, including family states and aliases',()=>{
+test('the icon view follows the explicit request, including family states and aliases',()=>{
  const f=editorRuntime();
- for(const request of [{id:'door',slot:f.icon},{id:'door_alias',slot:f.icon},{id:'door',form:'wall',state:{powered:'on'},slot:f.stateIcon}]){
+ for(const request of [{id:'door',slot:f.icon,view:'sprite'},{id:'door_alias',slot:f.icon,view:'sprite'},{id:'door',form:'wall',state:{powered:'on'},slot:f.stateIcon,view:'sprite'}]){
   const before=JSON.stringify(request),selected=compiledSelection(f.runtime,request);
   assert.equal(f.requests.at(-1).view,'sprite');assert.equal(selected.plan.mode,'sprite');
   assert.deepEqual(selected.required,[request.slot]);assert.deepEqual(selected.editable,[request.slot]);assert.deepEqual(selected.borrowed,[]);
@@ -60,13 +61,26 @@ test('editor icon intent follows declared roles, including family states and ali
   if(request.id==='door_alias')assert.equal(selected.sourceId,'door_alias');
  }
 });
-test('editor selection returns to the model and never guesses icon roles from directories',()=>{
- const f=editorRuntime();compiledSelection(f.runtime,{id:'door',slot:f.icon});
- for(const request of [{id:'door'},{id:'door',slot:f.lower},{id:'door',slot:f.upper}]){
-  const selected=compiledSelection(f.runtime,request);assert.equal(f.requests.at(-1).view,undefined);assert.equal(selected.plan.mode,'volume');
+test('an icon texture opens in the model view unless the icon view is requested',()=>{
+ const f=editorRuntime();
+ for(const request of [{id:'door'},{id:'door',slot:f.lower},{id:'door',slot:f.upper},{id:'door',slot:f.icon},{id:'door',slot:f.icon,view:'model'}]){
+  const selected=compiledSelection(f.runtime,request);assert.equal(f.requests.at(-1).view,request.view);assert.equal(selected.plan.mode,'volume');
  }
- const request={id:'door',slot:f.icon,view:'model'},selected=compiledSelection(f.runtime,request);
- assert.equal(f.requests.at(-1).view,'model');assert.deepEqual(selected.required,[f.lower,f.icon]);
+ const model=compiledSelection(f.runtime,{id:'door',slot:f.icon});assert.deepEqual(model.required,[f.lower,f.icon]);
+ const moved=compiledSelection(f.runtime,{id:'door',slot:f.lower,view:'sprite'});
+ assert.equal(f.requests.at(-1).slot,f.icon);assert.equal(moved.plan.slot,f.icon);assert.equal(moved.plan.mode,'sprite');
+ assert.equal(compiledSelection(f.runtime,{id:'door',view:'sprite'}).plan.slot,f.icon);
  assert.throws(()=>compiledSelection(f.runtime,{id:'door',slot:'textures/items/unowned'}),/outside the selected editor family/);
  assert.throws(()=>compiledSelection(f.runtime,{id:'missing',slot:f.icon}),/Unknown editor object/);
+});
+test('the display menu is offered only for cards with declared icons and returns the chosen view',()=>{
+ const controls=createPreviewControls({en:{},ru:{}}),plan=(id,mode)=>({object:{id,card:id,form:'native'},model:'cube',mode,forms:null,state:{},paths:[],slot:'x'});
+ const catalog={records:{icon_block:{model:'cube',icons:[P+'i']},plain:{model:'cube',icons:[]}},stateRoutes:{},stateGroups:{},families:{}};
+ const spec=controls.previewMenuSpec(catalog,plan('icon_block','volume'));
+ assert.deepEqual(spec.schema.map(item=>item.key),['view']);assert.deepEqual(spec.schema[0].values.map(item=>item.value),['model','sprite']);assert.equal(spec.state.view,'model');
+ assert.equal(controls.previewMenuSpec(catalog,plan('icon_block','sprite')).state.view,'sprite');
+ assert.equal(controls.previewMenuSpec(catalog,plan('plain','volume')).schema,null);
+ const selected=controls.previewControlSelection(plan('icon_block','volume'),{view:'sprite',texture:'x'});
+ assert.equal(selected.view,'sprite');assert.equal(selected.slot,'x');assert.equal('view' in selected.state,false);
+ assert.equal('view' in controls.previewControlSelection(plan('plain','volume'),{texture:'x'}),false);
 });
