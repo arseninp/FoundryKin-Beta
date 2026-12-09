@@ -48,12 +48,13 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkc.fk-edited{border-color:var(--acc)}
 #fkEmpty{grid-column:1/-1;color:var(--mute);font-size:13px;font-weight:400;padding:12px 4px}
 #fkMore{height:1px}
-/* tools panel */
+/* tools panel. The three tool rows (#fkTop, #fkColors, #tools) sit inside the drawing bubble #fkPngPanel (tools.js moves them there), so their fill is --fk-ctl-fill: tone 3 inside the bubble. #toolsPanel itself keeps only the file row #fkSvc. */
 #toolsPanel{margin-top:10px}
-#fkTop{display:flex;gap:6px;margin:8px 0}#fkTop button{flex:1 1 0;min-width:0;min-height:40px;padding:4px 0;background:var(--panel);border:var(--fk-border) solid var(--line)}#fkTop .fkGap{margin-left:8px}
-#tools{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0}#tools .seg{flex:1 1 auto;min-width:0}#tools .seg button{flex:1 1 0;min-width:0;padding:8px 0}
-.fkPick{flex:0 0 auto;width:48px;margin-right:8px;padding:0;background:var(--panel);border:var(--fk-border) solid var(--line)}
-#fkSvc{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0}#fkSvc>button,#fkSvc>label{flex:1 1 auto;min-width:0;min-height:40px;padding:9px 2px;font-size:12px;white-space:nowrap;justify-content:center}#fkSvc>.fkIconBtn{flex:0 0 auto;min-width:44px;padding:0 6px}
+#fkTop{display:flex;gap:6px;margin:8px 0}#fkTop button{flex:1 1 0;min-width:0;min-height:40px;padding:4px 0;background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line)}#fkTop .fkGap{margin-left:8px}
+#tools{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0}#tools .seg{flex:1 1 auto;min-width:0;background:var(--fk-ctl-fill)}#tools .seg button{flex:1 1 0;min-width:0;padding:8px 0}
+#fkPngPanel>#tools{margin-bottom:0}
+.fkPick{flex:0 0 auto;width:48px;margin-right:8px;padding:0;background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line)}
+#fkSvc{display:flex;flex-wrap:nowrap;gap:6px;margin:8px 0}#fkSvc>button,#fkSvc>label{flex:1 1 auto;min-width:0;min-height:40px;padding:9px 2px;font-size:12px;white-space:nowrap;justify-content:center}
 .fkSvW{position:relative;border-radius:var(--fk-radius);box-shadow:0 0 0 var(--fk-border) var(--line)}#fkSV{display:block;width:100%;height:170px;border-radius:var(--fk-radius);touch-action:none}
 .fkMark{position:absolute;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000;transform:translate(-50%,-50%);pointer-events:none}
 .fkRow{display:flex;gap:10px;align-items:center;margin:12px 0}.fkPrev{flex:0 0 44px;width:44px;height:44px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line)}.fkSl{flex:1 1 auto;display:flex;flex-direction:column;gap:8px}
@@ -76,9 +77,9 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 /* ===== section: fk-editor-palettes.css ===== */
 /* Palette layout has one source. Masks shape the controls themselves, not overlay elements. */
 #fkColors{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:0;min-width:0;min-height:48px;margin:8px 0;padding:2px;overflow:hidden;isolation:isolate}
-#fkPaletteChoice{position:relative;z-index:1;display:flex;align-items:stretch;min-width:max-content;height:44px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);overflow:hidden;background:var(--panel)}
-#fkPaletteChoice #fkPalBtn{flex:none;width:40px;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:var(--panel)}
-#fkPalSets{display:flex;align-items:center;flex:none;gap:6px;min-width:max-content;padding:6px 24px 6px 8px;border:0;border-radius:0;background:var(--panel);color:var(--ink)}
+#fkPaletteChoice{position:relative;z-index:1;display:flex;align-items:stretch;min-width:max-content;height:44px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);overflow:hidden;background:var(--fk-ctl-fill)}
+#fkPaletteChoice #fkPalBtn{flex:none;width:40px;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:var(--fk-ctl-fill)}
+#fkPalSets{display:flex;align-items:center;flex:none;gap:6px;min-width:max-content;padding:6px 24px 6px 8px;border:0;border-radius:0;background:var(--fk-ctl-fill);color:var(--ink)}
 #fkPalSets span{flex:none;white-space:nowrap}
 #fkPaletteChoice button:focus-visible{outline-offset:-3px}
 #fkSwatches{position:relative;z-index:0;display:flex;align-items:center;gap:6px;min-width:0;min-height:38px;padding:2px 26px 2px 2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}

@@ -192,11 +192,12 @@ function markBrush(){UI.brushBtns.forEach(function(b){b.classList.toggle('on',+b
 function markRes(n){UI.resBtns.forEach(function(b){b.classList.toggle('on',+b.dataset.r===n)})}
 
 function build(root){
-  var undo=btn('','undo',T('ui.undo')),redo=btn('','redo',T('ui.redo')),top=mk('div',''),rotations=[];top.id='fkTop';
+  var undo=btn('','undo',T('ui.undo')),redo=btn('','redo',T('ui.redo')),gear=btn('fkGap','gear',T('set.title')),top=mk('div',''),rotations=[];top.id='fkTop';
   top.appendChild(undo);top.appendChild(redo);
   [['l','rotl','xform.rotl'],['r','rotr','xform.rotr'],['v','flipv','xform.flipv'],['h','fliph','xform.fliph']].forEach(function(d,i){
     var b=btn(i===0?'fkGap':'',d[1],T(d[2]));b.addEventListener('click',function(){transform(d[0])});if(d[0]==='l'||d[0]==='r')rotations.push(b);top.appendChild(b);
   });
+  top.appendChild(gear);
   undo.addEventListener('click',C.undo);redo.addEventListener('click',C.redo);
   C.onHistory=function(u,r){undo.disabled=!u;redo.disabled=!r;var square=C.ready()&&C.g().canvas.width===C.g().canvas.height;rotations.forEach(function(b){b.disabled=!square})};
 
@@ -219,9 +220,10 @@ function build(root){
   var file=mk('input','');file.type='file';file.id='file';file.accept='image/png,image/*';
   var dl=mk('button','ghost',T('ui.download'));dl.type='button';
   var clr=mk('button','ghost',T('ui.clear'));clr.type='button';
-  var gear=btn('ghost fkIconBtn','gear',T('set.title'));
-  [rep,dl,clr,gear].forEach(function(e){svc.appendChild(e)});svc.appendChild(file);
-  [top,colors,tools,svc].forEach(function(e){root.appendChild(e)});
+  [rep,dl,clr].forEach(function(e){svc.appendChild(e)});svc.appendChild(file);
+  /* The drawing bubble (#fkPngPanel, made by canvas.js) holds the window and the three tool rows; the file row stays below it. */
+  var drawing=document.getElementById('fkPngPanel')||root;
+  [top,colors,tools].forEach(function(e){drawing.appendChild(e)});root.appendChild(svc);
 
   /* settings sheet: brush size, texture resolution and optional pixel grid */
   var sg=sheet(T('set.title')),bs=mk('div','seg');UI.brushBtns=[];UI.resBtns=[];
