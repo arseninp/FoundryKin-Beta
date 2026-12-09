@@ -22,7 +22,7 @@ body.fk-search main{padding:var(--fk-header-start) var(--fk-page-side) 28px}
 button{font:inherit;font-weight:800;color:var(--ink);background:transparent;border:0;border-radius:var(--fk-radius);padding:9px 10px;min-height:40px;cursor:pointer}
 button.on{background:var(--acc);color:var(--accink);border:var(--fk-border) solid var(--fk-acc-line)}
 button.ghost,label.ghost{background:var(--panel);border:var(--fk-border) solid var(--line)}
-button:disabled{opacity:.4}
+button:disabled{opacity:.45}
 button:active:not(:disabled),label.btn:active{filter:brightness(.9)}
 button:focus-visible,input:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 button svg{display:block;width:22px;height:22px;margin:0 auto;pointer-events:none}
