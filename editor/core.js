@@ -25,7 +25,7 @@ if(gl){try{view=V.createStage();group=view.group;V.mount(stage)}catch(err){gl=fa
 function requestRender(){if(!gl||S.mode!=='edit'||document.hidden||renderFrame!==null)return;renderFrame=requestAnimationFrame(function(){renderFrame=null;if(!gl||S.mode!=='edit'||document.hidden)return;if(!isFinite(group.rotation.x)||!isFinite(group.rotation.y))group.rotation.set(0,0,0);try{V.render(view,W,Math.min(devicePixelRatio,2));frames++}catch(err){showErr('render',err.message)}})}
 function cancelRender(){if(renderFrame!==null){cancelAnimationFrame(renderFrame);renderFrame=null}}
 function resizeStage(){if(!gl||S.mode!=='edit'||document.hidden)return;var w=stage.clientWidth;if(w)W=w;requestRender()}
-function loadingUi(on,quiet){stateUi.busy(on);stage.setAttribute('aria-busy',String(on));['#resourceInfo','#ed','#slots','#shapesRow','#frames','#toolsPanel'].forEach(function(sel){var el=$(sel);el.inert=on;el.style.visibility=on&&!quiet?'hidden':''})}
+function loadingUi(on,quiet){stateUi.busy(on,quiet);stage.setAttribute('aria-busy',String(on));['#resourceInfo','#ed','#slots','#shapesRow','#frames','#toolsPanel'].forEach(function(sel){var el=$(sel);el.inert=on;el.style.visibility=on&&!quiet?'hidden':''})}
 function shownCanvases(){return comparison?comparison.canvases(cv,fi):cv}
 function editable(){return !API.busy&&S.mode==='edit'&&!!cv[slot]&&frameTimer===null&&(!comparison||!comparison.isBefore())}
 function refreshTex(){if(gl&&view.instance)V.update(view,shownCanvases());requestRender()}

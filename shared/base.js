@@ -128,7 +128,7 @@ function create(anchor,changed,options){
  ['language','doneLabel','manager','preview'].forEach(function(key){if(own(options,key)&&typeof options[key]!=='function')throw new Error('Invalid preview picker dependency: '+key)});
  if(own(options,'copies')&&typeof options.copies!=='boolean')throw new Error('Invalid preview copies option');
  var language=options.language||function(){return root.FK.lang()},getManager=options.manager||function(){return root.FKM};
- var doc=anchor.ownerDocument,values=Object.create(null),current='',schema=null,blocked=false,opened=null,disposed=false,previewRunning=0,previewPump=null;
+ var doc=anchor.ownerDocument,values=Object.create(null),current='',schema=null,blocked=false,calm=false,opened=null,disposed=false,previewRunning=0,previewPump=null;
  function mk(tag,cls,text){var el=doc.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
  function text(pair){return pair[language()==='ru'?1:0]}
  var host=mk('div','fk-edit-part fkStatePanel');anchor.parentNode.insertBefore(host,anchor.nextSibling);
@@ -137,7 +137,7 @@ function create(anchor,changed,options){
  sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby',title.id);
  choices.setAttribute('role','radiogroup');
  head.appendChild(title);sheet.appendChild(head);sheet.appendChild(choices);panel.appendChild(sheet);doc.body.appendChild(panel);
- function visible(){host.hidden=blocked||!schema;host.inert=blocked}
+ function visible(){host.hidden=(blocked&&!calm)||!schema;host.inert=blocked}
  function close(restore){
   if(opened&&restore===false)opened.restore=false;
   var manager=getManager();if(manager&&manager.cur===menu)manager.close();else if(opened)menu.hide();
@@ -237,7 +237,7 @@ function create(anchor,changed,options){
  }
  visible();
  return {select:select,
-  busy:function(on){if(disposed)return;blocked=!!on;if(blocked)close(false);visible()},
+  busy:function(on,quiet){if(disposed)return;blocked=!!on;calm=blocked&&!!quiet;if(blocked)close(false);visible()},
   value:function(){var result={};if(!disposed&&schema)schema.forEach(function(item){result[item.key]=values[current][item.key]});return result},
   dispose:function(){if(disposed)return;close(false);disposed=true;schema=null;values=Object.create(null);menu.triggers=[];if(host.parentNode)host.parentNode.removeChild(host);if(panel.parentNode)panel.parentNode.removeChild(panel)}
  };
