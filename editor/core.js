@@ -25,7 +25,7 @@ if(gl){try{view=V.createStage();group=view.group;V.mount(stage)}catch(err){gl=fa
 function requestRender(){if(!gl||S.mode!=='edit'||document.hidden||renderFrame!==null)return;renderFrame=requestAnimationFrame(function(){renderFrame=null;if(!gl||S.mode!=='edit'||document.hidden)return;if(!isFinite(group.rotation.x)||!isFinite(group.rotation.y))group.rotation.set(0,0,0);try{V.render(view,W,Math.min(devicePixelRatio,2));frames++}catch(err){showErr('render',err.message)}})}
 function cancelRender(){if(renderFrame!==null){cancelAnimationFrame(renderFrame);renderFrame=null}}
 function resizeStage(){if(!gl||S.mode!=='edit'||document.hidden)return;var w=stage.clientWidth;if(w)W=w;requestRender()}
-function loadingUi(on){stateUi.busy(on);stage.setAttribute('aria-busy',String(on));['#resourceInfo','#ed','#slots','#shapesRow','#frames','#toolsPanel'].forEach(function(sel){var el=$(sel);el.inert=on;el.style.visibility=on?'hidden':''})}
+function loadingUi(on,quiet){stateUi.busy(on);stage.setAttribute('aria-busy',String(on));['#resourceInfo','#ed','#slots','#shapesRow','#frames','#toolsPanel'].forEach(function(sel){var el=$(sel);el.inert=on;el.style.visibility=on&&!quiet?'hidden':''})}
 function shownCanvases(){return comparison?comparison.canvases(cv,fi):cv}
 function editable(){return !API.busy&&S.mode==='edit'&&!!cv[slot]&&frameTimer===null&&(!comparison||!comparison.isBefore())}
 function refreshTex(){if(gl&&view.instance)V.update(view,shownCanvases());requestRender()}
@@ -170,7 +170,7 @@ async function selectCompiled(request,reopened){
   context={id:request.id,model:next.plan.model,form:next.plan.object.form,slot:next.plan.slot};phase='prepare';
   if(!API.busy&&!same)packCur(true);
   if(reopened){files[reopened.key]=selection.mkFile(reopened.data,reopened.key);delete rejected[reopened.key];dirty[reopened.key]=true}
-  API.pending=request.id;API.loading();endDrag();
+  API.pending=request.id;API.loading(same);endDrag();
   const required=same?next.required.filter(path=>!next.editable.includes(path)||!fr[path]):next.required;
   phase='images';
   const images=await selection.prepareEditorImages({...next,required},readCompiled,makeCanvas);
@@ -233,7 +233,7 @@ var API={
  version:(function(){try{return parent.FK_V||'?'}catch(e){return '?'}})(),subscribe:function(f){listeners.push(f)},
  setMode:function(m){S.mode=m;document.body.classList.toggle('fk-search',m==='search');document.body.classList.toggle('fk-edit',m==='edit');try{scrollTo(0,0)}catch(e){}if(m==='edit')resizeStage();else{stopPlayback();endDrag();cancelRender()}emit()},
  cur:function(){return cur},files:function(){return cur?familyFiles():[]},
- loading:function(){API.busy=true;stopPlayback();loadingUi(true);emit()},
+ loading:function(quiet){API.busy=true;stopPlayback();loadingUi(true,quiet);emit()},
  loaded:function(m){API.busy=false;API.pending='';API.block=m;loadingUi(false);var w=API.want;API.want=null;if(w&&cv[w])setSlot(w);frameUi();updHist();emit()},
  openTexture:function(path,data,preferredId){
   if(!catalog)return null;if(typeof path!=='string')return false;
