@@ -63,6 +63,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .tx{display:flex;gap:10px;align-items:center}
 .tx img{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:#bbb;flex:none}
 .tx div{flex:1;min-width:0;word-break:break-all}
+/* File names in the texture list are a .lbl by markup but are read as normal text (t2), so they stand above the small reference text. */
+.tcard .row>.lbl{font-size:var(--fk-t2-size)}
 
 /* bottom bar and messages */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:var(--fk-z-bar);padding:10px var(--fk-page-side) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
