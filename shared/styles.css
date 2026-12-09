@@ -11,6 +11,10 @@
 html{-webkit-tap-highlight-color:transparent;font-family:var(--fk-font);background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fk-t2-weight) var(--fk-t2-size)/1.4 var(--fk-font)}
 button,input,select,textarea{font-family:inherit}
+/* ===== section: typography ===== */
+/* Four text roles. Sizes are the tokens --fk-t1..t4 in :root and nowhere else: tests/repo/typography.test.mjs fails on a pixel font size in any stylesheet. Normal text (t2) is the default of body and needs no rule: paragraphs, buttons, fields, dialog text. Small (t1): help, hints, labels, captions, the toast, empty-list notes. Large (t3): titles of cards, blocks and windows; the tags h1, h2, h3, b and strong are titles by default. Largest (t4): screen and section titles (the shared header and the big start buttons, set in their own sections). A new element gets its role from its tag or from one of the two lists below; a component with its own role adds its selector to a list instead of writing a size. Weights stay with the component. */
+.lbl,small,#msg,#fkEmpty,.fkSettingsDesc{font-size:var(--fk-t1-size)}
+h1,h2,h3,b,strong,.fkTitle,.fkBackupPack{font-size:var(--fk-t3-size)}
 /* ===== section: motion ===== */
 /* One template for everything that appears or disappears (--fk-anim). Users who reduce motion get none; the hidden and shown states below stay the same, only without the transition. A new component is added to the lists in this section and nowhere else.
    Appear: elements created or shown by display fade in with a keyframe (backwards fill only, so no stacking context stays after it ends).

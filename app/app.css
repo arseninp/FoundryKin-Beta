@@ -32,8 +32,8 @@ body.findSearch #top{display:none}
 #s-add:not(.on){display:block;visibility:hidden;pointer-events:none}
 #s-add iframe{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;display:block}
 #addErr{display:none;position:absolute;left:var(--fk-page-side);right:var(--fk-page-side);top:calc(var(--fk-header-reserve) + env(safe-area-inset-top,0px));z-index:3}
-h2{font-size:var(--fk-t3-size);margin:14px 0 8px}
-.lbl{font-size:var(--fk-t1-size);color:var(--mute);margin:10px 0 4px}
+h2{margin:14px 0 8px}
+.lbl{color:var(--mute);margin:10px 0 4px}
 input[type=text],select,textarea{width:100%;min-height:40px;padding:8px 10px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 textarea{font:var(--fk-t1-size)/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:150px}
 pre.rep{white-space:pre-wrap;word-break:break-word;font:var(--fk-t1-size)/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:10px;margin:8px 0}
@@ -54,7 +54,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .pk{display:flex;gap:12px;align-items:center;padding:12px}
 .pk img,.ico{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:#bbb;flex:none;object-fit:cover}
 .pk .n{flex:1;min-width:0}
-.pk .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fk-t3-size)}
+.pk .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
 .acts button{flex:1 1 0;min-height:var(--fk-header-height);padding:0 8px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);font-size:var(--fk-t2-size);font-weight:800;cursor:pointer}
 .acts button[data-variant=accent]{flex:1 1 100%;min-height:calc(var(--fk-header-height) + 8px);background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink);font-weight:800}
@@ -69,7 +69,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .bar.on{display:block}
 .bar .btn{width:100%;max-width:calc(var(--fk-page-max) - 2 * var(--fk-page-side));margin:0 auto;display:flex;min-height:52px;font-size:var(--fk-t3-size)}
 /* Toast: one reused element on the top layer; it never blocks taps and is cleared by its timer. */
-#msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;font-size:var(--fk-t1-size);color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:8px 10px;display:none;z-index:var(--fk-z-toast);pointer-events:none}
+#msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:8px 10px;display:none;z-index:var(--fk-z-toast);pointer-events:none}
 /* ===== section: fk-pack-actions.css ===== */
 /* Create screen: neutral creation/import group, using existing theme tones. */
 #s-create>h2[data-i18n="packs.new"]{display:none}
@@ -92,7 +92,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 /* ===== section: settings groups (was inline in app.html) ===== */
 /* Settings groups reuse existing shell controls and handlers. */
 .fkSettingsBubble{background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:12px;margin:8px 0}
-.fkSettingsDesc{font-size:var(--fk-t1-size);font-weight:400;line-height:1.5;margin:0 0 10px;overflow-wrap:anywhere}
+.fkSettingsDesc{font-weight:400;line-height:1.5;margin:0 0 10px;overflow-wrap:anywhere}
 .fkSettingsBubble summary.btn{display:flex;justify-content:space-between;gap:8px;width:100%;background:var(--fk-tone-3);list-style:none;text-align:left}
 .fkSettingsBubble summary::-webkit-details-marker{display:none}
 .fkSettingsBubble summary::after{content:'▾';flex:none}
@@ -102,7 +102,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .fkSettingsChoice{display:flex;width:100%;justify-content:space-between;text-align:left}
 #top .fkHead{margin-bottom:0}
 #fkSettingsChoiceDialog .fkHead{margin-bottom:10px}
-#fkSettingsChoiceDialog .fkTitle{font-size:var(--fk-t3-size);font-weight:800}
+#fkSettingsChoiceDialog .fkTitle{font-weight:800}
 #fkSettingsChoiceDialog button:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 .fkSettingsBody .btn,.fkSettingsBody input,.fkSettingsBody select{background:var(--fk-tone-3)}
 .fkSettingsBody>.lbl:last-child{margin-bottom:0}
@@ -112,7 +112,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .fkSettingsDanger>.btn{width:100%;border-color:var(--fk-red-line)}
 :root[lang=ru] .fkSettingsEn,:root:not([lang=ru]) .fkSettingsRu{display:none}
 .fkPaletteCard{padding:10px}
-.fkPaletteCard h3{font-size:var(--fk-t3-size);margin:0 0 10px;overflow-wrap:anywhere}
+.fkPaletteCard h3{margin:0 0 10px;overflow-wrap:anywhere}
 .fkPaletteColors{display:flex;flex-wrap:wrap;gap:8px}
 .fkPaletteSwatch{flex:none;width:36px;height:36px;min-height:0;padding:0;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);overflow:hidden;cursor:pointer;background:var(--fk-tone-3)}
 .fkPaletteSwatch canvas{display:block;width:100%;height:100%;pointer-events:none;border-radius:inherit}
