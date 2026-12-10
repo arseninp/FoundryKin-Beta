@@ -77,6 +77,8 @@ const ICON_LINKS = {
   redstone_wire: 'redstone_dust', trip_wire: 'string', unpowered_repeater: 'repeater', powered_repeater: 'repeater', unpowered_comparator: 'comparator', powered_comparator: 'comparator',
   pitcher_plant: 'pitcher_pod', torchflower_crop: 'torchflower_seeds', wheat: 'seeds_wheat', beetroot: 'seeds_beetroot', carrots: 'carrot', potatoes: 'potato', pumpkin_stem: 'seeds_pumpkin', melon_stem: 'seeds_melon',
   sweet_berry_bush: 'sweet_berries', cave_vines: 'glow_berries', standing_sign: 'sign', wall_sign: 'sign',
+  /* Cocoa beans are the legacy dye:3 item. The index of a dye_powder entry is its dye data value, so 3 is cocoa beans (brown dye is 17, the _new brown). */
+  cocoa: {item: 'dye_powder', variant: 3},
   /* These items have a PNG in textures/items but no item_texture.json entry; see ITEM_FILE_ICONS. */
   firefly_bush: 'firefly_bush', mangrove_propagule: 'mangrove_propagule', pink_petals: 'pink_petals', sea_pickle: 'sea_pickle', sniffer_egg: 'sniffer_egg', turtle_egg: 'turtle_egg', wildflowers: 'wildflowers'
 };

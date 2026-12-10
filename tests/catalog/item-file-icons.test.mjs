@@ -16,8 +16,12 @@ test('blocks without an item_texture.json key link to their file icon',()=>{
 test('a linked block whose file is missing still fails loudly',()=>{
  assert.throws(()=>blockIconLinks({sea_pickle:{}},withFileIcons(atlas,[])),/Missing item-atlas link: sea_pickle -> sea_pickle/);
 });
-test('an atlas that already owns the key, and cocoa, are not silently linked',()=>{
+test('an atlas that already owns the key is not overridden, and bad input fails',()=>{
  assert.throws(()=>withFileIcons({sea_pickle:{textures:P+'x'}},[]),/already defines file icon: sea_pickle/);
  assert.throws(()=>withFileIcons(null,[]),/Invalid file icon input/);
- assert.deepEqual(blockIconLinks({cocoa:{}},withFileIcons(atlas,[])),{});
+});
+test('cocoa beans take the dye_powder entry whose index is the legacy dye:3 value',()=>{
+ const dye=['black','red','green','brown'].map(color=>P+'dye_powder_'+color);
+ assert.deepEqual(blockIconLinks({cocoa:{}},{dye_powder:{textures:dye}}),{cocoa:[{item:'dye_powder',variant:3}]});
+ assert.equal(dye[3],P+'dye_powder_brown');
 });
