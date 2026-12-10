@@ -77,9 +77,23 @@ const ICON_LINKS = {
   redstone_wire: 'redstone_dust', trip_wire: 'string', unpowered_repeater: 'repeater', powered_repeater: 'repeater', unpowered_comparator: 'comparator', powered_comparator: 'comparator',
   pitcher_plant: 'pitcher_pod', torchflower_crop: 'torchflower_seeds', wheat: 'seeds_wheat', beetroot: 'seeds_beetroot', carrots: 'carrot', potatoes: 'potato', pumpkin_stem: 'seeds_pumpkin', melon_stem: 'seeds_melon',
   sweet_berry_bush: 'sweet_berries', cave_vines: 'glow_berries', standing_sign: 'sign', wall_sign: 'sign',
-  /* Cocoa beans are the brown_new variant of the shared dye item (index 17 of dye_powder). */
-  cocoa: {item: 'dye_powder', variant: 17}
+  /* These items have a PNG in textures/items but no item_texture.json entry; see ITEM_FILE_ICONS. */
+  firefly_bush: 'firefly_bush', mangrove_propagule: 'mangrove_propagule', pink_petals: 'pink_petals', sea_pickle: 'sea_pickle', sniffer_egg: 'sniffer_egg', turtle_egg: 'turtle_egg', wildflowers: 'wildflowers'
 };
+/* Item icons that exist only as files: the pinned pack has the PNG but item_texture.json has no key for it. The key is the item id used by ICON_LINKS. */
+const ITEM_FILE_ICONS = Object.freeze({
+  firefly_bush: 'textures/items/firefly_bush', mangrove_propagule: 'textures/items/mangrove_propagule', pink_petals: 'textures/items/pink_petals', sea_pickle: 'textures/items/sea_pickle', sniffer_egg: 'textures/items/sniffer_egg', turtle_egg: 'textures/items/turtle_egg', wildflowers: 'textures/items/wildflowers'
+});
+/* A file icon joins the item atlas only when its PNG is in the inventory, so a block linked to a missing file still fails with a missing-link error. */
+function withFileIcons(atlas, existing) {
+  if (!dictionary(atlas) || !Array.isArray(existing)) throw new Error('Invalid file icon input');
+  const files = new Set(existing), result = {...atlas};
+  for (const [key, path] of Object.entries(ITEM_FILE_ICONS)) {
+    if (own(atlas, key)) throw new Error('Item atlas already defines file icon: ' + key);
+    if (files.has(path)) result[key] = {textures: path};
+  }
+  return result;
+}
 const SIGN_ICON_KEYS = {oak: 'sign', darkoak: 'sign_darkoak', dark_oak: 'sign_darkoak', crimson: 'crimson_sign_item', warped: 'warped_sign_item', mangrove: 'mangrove_sign', bamboo: 'bamboo_sign', cherry: 'cherry_sign', pale_oak: 'pale_oak_sign', poplar: 'poplar_sign'};
 function blockIconLinks(blocks, atlas) {
   const result = [];
@@ -210,4 +224,4 @@ function attachDependencies(records, dependencies, inventory) {
   return result;
 }
 
-export {familyDefault, familyRules, mergeExplicitForms, blockIconLinks, iconLabelsForSet, CANDLE_CAKE_PATTERN, duplicateRules, declaredDependencies, attachDependencies};
+export {familyDefault, familyRules, mergeExplicitForms, blockIconLinks, withFileIcons, iconLabelsForSet, CANDLE_CAKE_PATTERN, duplicateRules, declaredDependencies, attachDependencies};

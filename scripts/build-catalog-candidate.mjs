@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { admitBlocks, parseJsonc } from './prepare-catalog-inputs.mjs';
-import {blockIconLinks} from '../catalog/rules-identity.mjs';
+import {blockIconLinks, withFileIcons} from '../catalog/rules-identity.mjs';
 const COMMIT = '46ba6ea985fb5a92d79a9419198f10dda14c199d';
 const LIMIT = 22000;
 const POLICY = { exclude: { camera: 'outside-current-editor-scope' } };
@@ -51,13 +51,14 @@ export function snapshot(definitions, registry, terrain, paths, commit, items) {
   let selectedItems;
   if (items !== undefined) {
     if (!items || !items.texture_data || typeof items.texture_data !== 'object' || Array.isArray(items.texture_data)) throw new Error('Missing item texture data');
-    const links = blockIconLinks({...admitted.blocks, ...auxiliary}, items.texture_data);
+    const atlas = withFileIcons(items.texture_data, existing);
+    const links = blockIconLinks({...admitted.blocks, ...auxiliary}, atlas);
     const itemKeys = new Set(Object.values(links).flat().map(reference => typeof reference === 'string' ? reference : reference.item));
     /* The single bed source expands into color records at compilation, not admission. */
     if (Object.hasOwn(admitted.blocks, 'bed')) itemKeys.add('bed');
     selectedItems = Object.fromEntries([...itemKeys].sort().map(key => {
-      if (!Object.hasOwn(items.texture_data, key)) throw new Error('Missing item-atlas entry: ' + key);
-      return [key, structuredClone(items.texture_data[key])];
+      if (!Object.hasOwn(atlas, key)) throw new Error('Missing item-atlas entry: ' + key);
+      return [key, structuredClone(atlas[key])];
     }));
   }
   return {
