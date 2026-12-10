@@ -106,18 +106,15 @@ function blockIconLinks(blocks, atlas) {
   }
   return Object.fromEntries(result);
 }
-/* Read-only UI labels. These carried sprites are not promoted to record.icons or model bindings. */
-const CARRIED_ICON_LABELS=Object.freeze({
- bamboo:Object.freeze({model:'bamboo',path:'textures/items/bamboo'}),
- bamboo_sapling:Object.freeze({model:'cross',path:'textures/items/bamboo'})
-});
+/* Read-only UI labels. A carried sprite is only ever the hand-held icon of a block, never a model face. It is labelled "icon" when every carried face is the same single image and that image is not also a world texture of the block. It is not promoted to record.icons or model bindings. */
+function carriedIcon(record,path){
+ const carried=Object.values(record.carried??{});
+ if(!carried.length||!carried.every(paths=>Array.isArray(paths)&&paths.length===1&&paths[0]===path))return false;
+ return !Object.values(record.faces??{}).some(paths=>Array.isArray(paths)&&paths.includes(path));
+}
 function labelledIcon(record,path){
  if(!record.paths.includes(path))return false;
- if(Array.isArray(record.icons)&&record.icons.includes(path))return true;
- const rule=own(CARRIED_ICON_LABELS,record.id)?CARRIED_ICON_LABELS[record.id]:null;
- if(!rule||record.model!==rule.model||path!==rule.path)return false;
- const carried=Object.values(record.carried??{});
- return carried.length>0&&carried.every(paths=>Array.isArray(paths)&&paths.length===1&&paths[0]===path);
+ return (Array.isArray(record.icons)&&record.icons.includes(path))||carriedIcon(record,path);
 }
 function iconLabelsForSet(records,paths){
  if(!Array.isArray(records)||!Array.isArray(paths)||paths.some(path=>typeof path!=='string'))throw new Error('Invalid icon label set');
