@@ -26,7 +26,13 @@ test('sunflower preserves two crossed stem sections and a tilted head with separ
  assert.deepEqual(root[2].geometry.rows,[[0,.5],[1,.5],[0,0],[1,0]]);
  const head=root[4].children[0];assert.equal(root[4].rotation.y,-Math.PI/4);assert.equal(head.rotation.z,Math.PI/8);assert.equal(head.position.y,.5);
  assert.deepEqual(head.children.map(m=>[m.material.path,m.rotation.y]),[[s.paths.front,Math.PI/2],[s.paths.back,-Math.PI/2]]);
- assert.ok(all.every(m=>m.material.side===2));
+ assert.ok(root.slice(0,4).every(m=>m.material.side===s.Three.DoubleSide));
+});
+test('the two head images share one plane, so each is single-sided and they never show through each other',()=>{
+ const s=setup(),E=s.env();s.model.build(E);const [front,back]=E.group.children[4].children[0].children;
+ assert.equal(front.position.x,back.position.x);assert.equal(front.position.y,back.position.y);
+ assert.equal(front.material.side,s.Three.FrontSide);assert.equal(back.material.side,s.Three.FrontSide);
+ assert.notEqual(front.material,back.material);
 });
 test('editing any owned resource leaves sunflower geometry and named parts unchanged',()=>{
  const s=setup(),before=JSON.stringify(s.bindings);let expected;

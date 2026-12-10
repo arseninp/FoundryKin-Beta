@@ -69,7 +69,9 @@ function createPlantModels(Three) {
   } catch(error) {
    for(const g of geometries)if(typeof g.dispose==='function')g.dispose();throw error;
   }
-  for(const mat of Object.values(mats)){mat.side=Three.DoubleSide;mat.needsUpdate=true;}
+  /* Java draws the head as one plane: east shows front, west shows back. Both of our planes share one position, so each stays single-sided or the two images show through each other. The stem crosses are double-sided (north/south faces in Java). */
+  for(const role of ['up','down']){mats[role].side=Three.DoubleSide;mats[role].needsUpdate=true;}
+  for(const role of ['front','back']){mats[role].side=Three.FrontSide;mats[role].needsUpdate=true;}
   for(const part of parts)E.group.add(part);
  }
  /* Chorus uses the base noside multipart shape; random decorative noside1..3 bumps are not selected. */
