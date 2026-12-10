@@ -1,6 +1,6 @@
 # CONTEXT — вход в проект, 2026-12-10
 
-Код: main b341afa551f39f2866d1dadc7cec916da5a25b4a (версия приложения 0.9.74); документы этого коммита поверх него. Проверки: последний зелёный Validate, о котором сообщил владелец, — a3a9bc2 (после 0.9.58, 2026-12-09); для версий 0.9.59–0.9.74 результат не сообщён. Ассистент Validate не запускает и не видел. Результаты проверок из чата — со слов владельца, не независимый прогон. Ранее подтверждённый: 18a6d1d (2026-12-01).
+Код: main, версия приложения 0.9.74 (код — b341afa551f39f2866d1dadc7cec916da5a25b4a; поверх него тест f1e262d и документы). Проверки: Validate зелёный на f1e262d (2026-12-10, по сообщению владельца). Красными были 0.9.69 (cb5b7aa), 0.9.70 (8a96255), 0.9.71 (13d3d5a), 0.9.72 (f5a4fb7), 0.9.73 (8100c45) и 0.9.74 (b341afa): упал один тест, устаревший после 0.9.69 (см. ниже). Ассистент Validate не запускает; результаты проверок — со слов владельца и по логу 0.9.69, который он прислал. Предыдущий зелёный до 0.9.69: a3a9bc2 (после 0.9.58, 2026-12-09); ранее подтверждённый: 18a6d1d (2026-12-01).
 
 Читать: CONTEXT → TODO → docs/ui-rules.md → docs/ui-version.md → docs/structure.md → docs/backlog.md → ARCHITECTURE.md → docs/review-principles.md. Аудит: docs/audit-status-2026-11-29.md плюс изменения ниже. Запись и восстановление паков (D02): docs/d02-handoff.md.
 
@@ -18,9 +18,10 @@ ARCHITECTURE.md не менялся: шапка от 2026-11-15 устарела
 - 0.9.72 (f5a4fb7): у семи блоков (firefly_bush, mangrove_propagule, pink_petals, sea_pickle, sniffer_egg, turtle_egg, wildflowers) есть PNG иконки в textures/items, но нет записи в item_texture.json; связи подмешиваются в атлас предметов (ITEM_FILE_ICONS, withFileIcons в catalog/rules-identity.mjs; то же в scripts/build-catalog-candidate.mjs).
 - 0.9.73 (8100c45): какао-бобы — dye_powder, вариант 3 (в Bedrock какао-бобы были красителем dye:3; индекс записи = значение dye, 17 — коричневый краситель). В 0.9.69 был ошибочный вариант 17. Владелец проверил в приложении: нормально.
 - 0.9.74 (b341afa): головка подсолнуха — front и back односторонние (в Java это одна плоскость; две копии с DoubleSide просвечивали друг через друга).
-- Документы 2026-12-10 одним коммитом на файл: CONTEXT.md 2be10ff, TODO.md 406e132, docs/backlog.md 2cca629, docs/ui-rules.md и docs/ui-version.md a4318f6.
+- f1e262d: тест №608 в tests/catalog/tall-plant-bindings.test.mjs обновлён под 0.9.69: после того как высокие растения перестали владеть боковыми текстурами подсолнуха, старый контракт faces-only отказывает на проверке владения («Binding resource is outside the selected record: north»), а не на «Explicit face variant required». Тест остался строгим (ловит конкретное сообщение). Код приложения не менялся. После этого Validate зелёный.
+- Документы 2026-12-10: CONTEXT.md — 2be10ff, 23ff6ec и последний коммит с записью про Validate; TODO.md — 406e132 и последний коммит с записью про Validate; docs/backlog.md — 2cca629; docs/ui-rules.md и docs/ui-version.md — a4318f6.
 
-Не подтверждено: Validate для 0.9.59–0.9.74; головка подсолнуха на экране (0.9.74); иконки семи блоков 0.9.72; id блоков pink_petals, wildflowers, firefly_bush в data/catalog-candidate не сверялись. Сохранённый diff этих коммитов ассистент после записи не сверял.
+Не подтверждено: головка подсолнуха на экране (0.9.74); иконки семи блоков 0.9.72; id блоков pink_petals, wildflowers, firefly_bush в data/catalog-candidate не сверялись. Validate не проверяет вид на экране. Сохранённый diff коммитов ассистент после записи не сверял.
 
 ## Записано 2026-12-08
 
@@ -75,4 +76,4 @@ ARCHITECTURE.md не менялся: шапка от 2026-11-15 устарела
 - Иконки (2026-12-10): связь блока с иконкой — только с тем же предметом; «похожие» картинки не связывать (голова подсолнуха у сирени — пример ошибки). Бамбук (предмет) — отдельный, не связывать с семейством блоков. Красители dye_powder лежат отдельно и к блокам не привязываются, кроме какао.
 - Поиск Find должен искать и по именам файлов (например, dye_powder показывает карточки, где этот файл используется). Не реализовано; начинать по решению владельца (docs/backlog.md).
 
-История и подробные требования: [9cd2817](https://github.com/arseninp/FoundryKin-Beta/blob/9cd2817fb9acc7f31b907859a0079d546c62cb9f/CONTEXT.md) и [7cfed34](https://github.com/arseninp/FoundryKin-Beta/blob/7cfed3426a0b69f8451aa555bb720989241ac8c9/CONTEXT.md). Один действующий registry, library, renderer, picker и menu, без legacy и fallback. Бэкап один на пак, restore оставляет снимок. Ошибка сохраняет черновик.
+История и подробные требования: [9cd2817](https://github.com/arseninp/FoundryKin-Beta/blob/9cd2817fb9acc7f31b907859a0079d546c62cb9f/CONTEXT.md) и [7cfed34](https://github.com/arseninp/FoundryKin-Beta/blob/7cfed3426a0b69f8451aa555bb720989241ac8c9/CONTEXT.md). Один действующий registry, library, renderer, picker и menu, без legacy и fallback. Бэкап один на пак, restore оставляет снапшот черновик.
