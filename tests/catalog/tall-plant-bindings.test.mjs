@@ -30,8 +30,8 @@ for(const id of IDS)test(id+' resolves both halves, owns only its own resources 
  assert.throws(()=>s.resolve({id,slot:s.front}),/outside the selected object/);
  assert.equal(JSON.stringify(s.r),before);
 });
-test('the old faces-only contract reproduces the explicit side variant failure rather than silently picking a path',()=>{
- const s=setup('rose_bush');delete s.r.bindings;assert.throws(()=>s.resolve({id:'rose_bush'}),/Explicit face variant required/);
+test('the old faces-only contract fails closed on side variants the plant no longer owns rather than silently picking a path',()=>{
+ const s=setup('rose_bush');delete s.r.bindings;assert.throws(()=>s.resolve({id:'rose_bush'}),/Binding resource is outside the selected record: north/);
 });
 test('missing, ambiguous and foreign halves are rejected instead of making an incomplete plant',()=>{
  const s=setup('large_fern');
