@@ -1,14 +1,15 @@
 /* editor/palettes.mjs — personal palettes in the editor. Map: docs/index.md */
 import {createPaletteStore,paintPaletteSample,PALETTE_KEY} from '../shared/palettes.mjs?v=0.9.20';
 const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+/* The palette button (o.button, made by tools.js) is one button: the palette icon, the name of the active set and an arrow. A tap opens the sheet of sets (tools.js asks consume() first). The sheet's first row opens the colour picker by clicking the same button once with the sets bypassed. */
 export function createEditorPalettes(o){
  const doc=o.button.ownerDocument,manager=window.FKM,store=createPaletteStore(),L=(en,ru)=>window.FK.lang()==='ru'?ru:en;
- let state={schema:1,active:null,palettes:[]},mode='choose',snapshot=[],trigger=null,ask=null;
+ let state={schema:1,active:null,palettes:[]},mode='choose',snapshot=[],trigger=null,ask=null,bypass=false;
  function el(tag,cls,text){const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
  function button(text,action){const n=el('button','ghost',text);n.type='button';n.onclick=action;return n}
  function act(text,action,kind){const n=el('button','fkBtn',text);n.type='button';if(kind)n.dataset.kind=kind;n.onclick=action;return n}
- const group=el('div'),select=button('',()=>open('choose',select)),caption=el('span'),arrow=el('span','','▾');
- group.id='fkPaletteChoice';select.id='fkPalSets';arrow.setAttribute('aria-hidden','true');select.append(caption,arrow);o.button.parentNode.insertBefore(group,o.button);group.append(o.button,select);
+ const select=o.button,caption=el('span','fkPalName'),arrow=el('span','fkPalArrow','▾');
+ arrow.setAttribute('aria-hidden','true');select.append(caption,arrow);
  const panel=el('div','fkBack'),sheet=el('section','fkSheet'),head=el('div','fkHead'),title=el('span','fkTitle'),body=el('div'),error=el('p','lbl');
  panel.id='fkPaletteDialog';title.id=panel.id+'Title';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby',title.id);error.setAttribute('role','status');head.appendChild(title);sheet.append(head,body,error);panel.appendChild(sheet);doc.body.appendChild(panel);
  select.setAttribute('aria-haspopup','dialog');select.setAttribute('aria-controls',panel.id);select.setAttribute('aria-expanded','false');
@@ -35,9 +36,9 @@ export function createEditorPalettes(o){
  const menu={triggers:[],show(){
   body.textContent='';error.textContent='';title.textContent=mode==='choose'?L('Palettes','Палитры'):L('Save palette','Сохранить палитру');let focus;
   if(mode==='choose'){
-   refresh();const list=el('div','fkStateOptions'),actions=el('div','fkPaletteActions'),save=act(L('Save current colours as a palette','Сохранить текущие цвета как набор'),()=>{if(manager.cur!==menu||!o.ready())return;snapshot=colors();if(snapshot.length)open('save',select)});list.setAttribute('role','radiogroup');list.setAttribute('aria-label',title.textContent);
+   refresh();const list=el('div','fkStateOptions'),actions=el('div','fkPaletteActions'),save=act(L('Save current colours as a palette','Сохранить текущие цвета как набор'),()=>{if(manager.cur!==menu||!o.ready())return;snapshot=colors();if(snapshot.length)open('save',select)}),pick=act(L('Custom colour…','Свой цвет…'),()=>{if(manager.cur!==menu)return;manager.close();bypass=true;try{select.click()}finally{bypass=false}});pick.classList.add('fkPaletteCustom');list.setAttribute('role','radiogroup');list.setAttribute('aria-label',title.textContent);
    [{id:null,name:L('Mix','Микс')},...state.palettes].forEach(p=>{focus=row(p,list)||focus});
-   save.disabled=!colors().length;actions.appendChild(save);body.append(list,actions);
+   save.disabled=!colors().length;actions.appendChild(save);body.append(pick,list,actions);
   }else{
    const form=el('form'),label=el('label','lbl',L('Palette name','Название набора')),name=el('input'),preview=el('div','fkPalettePreview'),actions=el('div','fkPaletteActions');form.noValidate=true;name.type='text';name.id='fkEditorPaletteName';name.maxLength=80;name.autocomplete='off';label.htmlFor=name.id;
    snapshot.forEach(color=>{const c=el('canvas');c.width=c.height=32;c.setAttribute('aria-hidden','true');paintPaletteSample(c,color);preview.appendChild(c)});
@@ -57,5 +58,5 @@ export function createEditorPalettes(o){
  panel.addEventListener('keydown',keys);
  function leave(){ask=null;if(manager.cur===menu)manager.close()}
  window.addEventListener('storage',e=>{if(e.key!==null&&e.key!==PALETTE_KEY&&e.key!=='fk_hist')return;if(e.key===null||e.key==='fk_hist')try{o.setRecent(store.recent())}catch(error){report(error)}refresh();o.changed()});
- refresh();return {colors:queue=>{const p=current();return p?p.colors:queue},consume:()=>false,leave};
+ refresh();return {colors:queue=>{const p=current();return p?p.colors:queue},consume:b=>{if(b!==select||bypass)return false;open('choose',select);return true},leave};
 }
