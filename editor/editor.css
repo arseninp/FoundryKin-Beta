@@ -81,10 +81,10 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkPngSurface #ed{width:100%;height:auto;border:0;border-radius:0;max-width:none}
 .fkPngSurface svg[aria-hidden=true]{left:0!important;top:0!important;width:100%!important;height:100%!important}
 /* ===== section: fk-editor-palettes.css ===== */
-/* Palette layout has one source. One size, --fk-pal-size, sets the palette button and every colour, so the row is one height; the row is the most used control of the editor and is a little larger than the tool rows. The palette button is one button (icon, name of the set, arrow); the colours scroll to its right and fade at both ends. */
+/* Palette layout has one source. One size, --fk-pal-size, sets the palette button and every colour, so the row is one height; the row is the most used control of the editor and is a little larger than the tool rows. The palette button is one button (icon, name of the set, arrow); the colours scroll to its right and fade at both ends. The first row of the palette sheet (Custom colour) shows the same icon, so both use one icon rule. */
 #fkColors{--fk-pal-size:44px;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:0;min-width:0;min-height:calc(var(--fk-pal-size) + 4px);margin:8px 0;padding:2px;overflow:hidden;isolation:isolate}
 #fkPalBtn{display:flex;align-items:center;gap:8px;min-width:0;max-width:200px;height:var(--fk-pal-size);min-height:0;margin:0;padding:0 12px;background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
-#fkPalBtn svg{flex:none;margin:0}
+#fkPalBtn svg,#fkPaletteDialog .fkPaletteCustom svg{flex:none;margin:0}
 #fkPalBtn .fkPalName{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fkPalBtn .fkPalArrow{flex:none}
 #fkSwatches{position:relative;z-index:0;display:flex;align-items:center;gap:6px;min-width:0;min-height:calc(var(--fk-pal-size) + 4px);padding:2px 26px 2px 10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
