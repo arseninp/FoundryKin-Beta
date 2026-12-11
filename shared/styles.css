@@ -106,7 +106,7 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .fkStateThumbnail[hidden]{display:none}
 .fkStateThumbnail canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 /* Resource names and icon-only badges stay within the existing selection button. */
-#slots button{display:flex;align-items:center;gap:8px;flex:1 1 auto;width:100%;min-width:0;max-width:100%;min-height:var(--fk-header-height);margin:0;padding:8px 10px;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink);font-weight:500;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#slots button{display:flex;align-items:center;gap:8px;flex:1 1 auto;width:100%;min-width:0;max-width:100%;min-height:var(--fk-header-height);margin:0;padding:8px 10px;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink);line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere}
 #slots button.on{background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
 #slots .seg{margin-top:6px;padding:0;border:0;background:none;gap:6px;flex-direction:column;flex-wrap:nowrap}
 #slots .fkResourceName{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
