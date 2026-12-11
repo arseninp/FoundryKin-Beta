@@ -128,7 +128,7 @@ function create(anchor,changed,options){
  ['language','doneLabel','manager','preview'].forEach(function(key){if(own(options,key)&&typeof options[key]!=='function')throw new Error('Invalid preview picker dependency: '+key)});
  if(own(options,'copies')&&typeof options.copies!=='boolean')throw new Error('Invalid preview copies option');
  var language=options.language||function(){return root.FK.lang()},getManager=options.manager||function(){return root.FKM};
- var doc=anchor.ownerDocument,values=Object.create(null),current='',schema=null,blocked=false,calm=false,opened=null,disposed=false,previewRunning=0,previewPump=null;
+ var doc=anchor.ownerDocument,values=Object.create(null),current='',schema=null,blocked=false,calm=false,opened=null,disposed=false,previewRunning=0,previewPump=null,lastSignature='';
  function mk(tag,cls,text){var el=doc.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
  function text(pair){return pair[language()==='ru'?1:0]}
  var host=mk('div','fk-edit-part fkStatePanel');anchor.parentNode.insertBefore(host,anchor.nextSibling);
@@ -138,6 +138,15 @@ function create(anchor,changed,options){
  choices.setAttribute('role','radiogroup');
  head.appendChild(title);sheet.appendChild(head);sheet.appendChild(choices);panel.appendChild(sheet);doc.body.appendChild(panel);
  function visible(){host.hidden=(blocked&&!calm)||!schema;host.inert=blocked}
+ /* When the fields of the panel change (another form, the icon view, another object) the panel grows or shrinks to its new height and the new rows fade in, both over --fk-anim from the motion section of shared/styles.css. A rebuild with the same fields makes no motion, so the panel does not blink when a value is chosen. Nothing happens for users who reduce motion or without the animation API. */
+ function swap(from){
+  try{
+   if(typeof host.animate!=='function'||(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+   var to=host.offsetHeight,ms=Math.round(parseFloat(root.getComputedStyle(doc.documentElement).getPropertyValue('--fk-anim'))*1000)||220,timing={duration:ms,easing:'ease-out'};
+   Array.prototype.forEach.call(host.children,function(child){child.animate([{opacity:0},{opacity:1}],timing)});
+   if(to&&to!==from)host.animate([{height:from+'px',overflow:'hidden'},{height:to+'px',overflow:'hidden'}],timing);
+  }catch(e){}
+ }
  function close(restore){
   if(opened&&restore===false)opened.restore=false;
   var manager=getManager();if(manager&&manager.cur===menu)manager.close();else if(opened)menu.hide();
@@ -218,6 +227,9 @@ function create(anchor,changed,options){
    }
    if(!own(state,item.key)||!item.values.some(function(option){return option.value===state[item.key]}))state[item.key]=item.values[0].value;
   });
+  var before=0,signature=next?next.map(function(item){return item.key+':'+item.values.length}).join('|'):'';
+  try{before=host.hidden?0:(host.offsetHeight||0)}catch(e){}
+  var animate=before>0&&signature!==lastSignature;lastSignature=signature;
   close(false);current=id;schema=next;values[id]=state;host.textContent='';visible();if(!schema)return;
   host.appendChild(mk('p','lbl',text(['Model state — preview only','Состояние модели — только просмотр'])));
   schema.forEach(function(item){
@@ -234,6 +246,7 @@ function create(anchor,changed,options){
     opened={id:current,schema:schema,item:item,trigger:button,valueNode:valueNode,restore:true};menu.triggers=[button];manager.toggle(menu);
    });host.appendChild(button);
   });
+  if(animate)swap(before);
  }
  visible();
  return {select:select,
