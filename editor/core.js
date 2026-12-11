@@ -46,8 +46,7 @@ function startPlayback(){
  }
  frameTimer=setTimeout(tick,1000);frameUi();
 }
-var framePlay=document.createElement('button');framePlay.type='button';framePlay.id='fPlay';framePlay.hidden=true;
-framePlay.style.cssText='position:absolute;top:8px;right:8px;z-index:1;width:var(--fk-header-height);height:var(--fk-header-height);min-height:var(--fk-header-height);padding:8px;border:1px solid var(--line);border-radius:var(--fk-header-radius);background:var(--fk-tone-3);color:var(--ink)';
+var framePlay=document.createElement('button');framePlay.type='button';framePlay.id='fPlay';framePlay.className='fkBtn';framePlay.hidden=true;
 stage.appendChild(framePlay);
 framePlay.addEventListener('pointerdown',function(e){e.stopPropagation()});
 framePlay.onclick=function(e){e.stopPropagation();if(frameTimer!==null)stopPlayback();else startPlayback()};
@@ -215,7 +214,7 @@ async function loadCatalog(){
  try{
   const [selected,runtime,controls,labels,images,resources,icons,compare,buttons,vanilla]=await Promise.all([import('./session.mjs'),FKCatalogData.loadCompiled(THREE),import('../preview/controls-core.mjs'),import('../preview/labels-ui.mjs'),import('../preview/runtime.mjs'),import('./session.mjs'),import('../catalog/rules-identity.mjs'),import('./session.mjs'),import('./session.mjs'),import('../preview/runtime.mjs')]);
   comparison=compare.createComparison(makeCanvas);
-  compareControls=buttons.createComparisonControls(stage,framePlay,comparison,function(){
+  compareControls=buttons.createComparisonControls(stage,comparison,function(){
    if(API.busy||!choice)return;
    if(framePointer!==null&&ed.hasPointerCapture(framePointer))ed.releasePointerCapture(framePointer);
    releaseFramePointer();comparison.toggle();refreshTex();drawEd();frameUi();

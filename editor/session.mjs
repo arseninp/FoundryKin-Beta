@@ -266,19 +266,17 @@ export function createComparison(makeCanvas){
   };
 }
 /* ===== section: catalog/editor-comparison-controls.mjs ===== */
-/* Shared comparison button; playback and rendering remain owned by fk-core. Both buttons sit in the top right corner of the 3D view: Before/After to the left of Play. */
-export function createComparisonControls(stage,play,comparison,onToggle,ru){
+/* Shared comparison button; playback and rendering remain owned by fk-core. It is a .fkBtn placed by editor/editor.css next to Play; while Before is shown it is burgundy (data-kind=danger), like the locked drawing window. */
+export function createComparisonControls(stage,comparison,onToggle,ru){
   const button=stage.ownerDocument.createElement('button');
-  button.type='button';button.id='fCompare';button.hidden=true;
-  button.style.cssText=play.style.cssText;
-  button.style.right='calc(8px + var(--fk-header-height) + 6px)';button.style.width='auto';
-  button.style.minWidth='var(--fk-header-height)';button.style.fontSize='12px';
+  button.type='button';button.id='fCompare';button.className='fkBtn';button.hidden=true;
   button.addEventListener('pointerdown',event=>event.stopPropagation());
   button.addEventListener('click',event=>{event.stopPropagation();if(!button.disabled)onToggle();});
   stage.appendChild(button);
   return {sync(visible,busy){
     const before=comparison.isBefore();
     button.hidden=!visible;button.disabled=busy||!visible;
+    if(before)button.dataset.kind='danger';else delete button.dataset.kind;
     button.textContent=ru?(before?'До':'После'):(before?'Before':'After');
     button.title=ru?(before?'Показать после':'Показать до'):(before?'Show after':'Show before');
     button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(before));
