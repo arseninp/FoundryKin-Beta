@@ -4,8 +4,10 @@ body{padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-b
 main{max-width:var(--fk-page-max);margin:0 auto;padding:14px var(--fk-page-side) 28px}
 body.fk-edit main{padding-top:var(--fk-header-reserve)}
 body.fk-search main{padding:var(--fk-header-start) var(--fk-page-side) 28px}
-.stage{position:relative;background:var(--stage);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);overflow:hidden;aspect-ratio:1/1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+/* The 3D view has no plate or frame of its own: the model is drawn straight onto the page. The canvas stays invisible until view.js has drawn a frame into it (data-live), so no empty or old frame shows while the editor loads. */
+.stage{position:relative;overflow:hidden;aspect-ratio:1/1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;opacity:0}
+.stage canvas[data-live]{opacity:1}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .seg{display:flex;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:3px;gap:3px;flex-wrap:wrap}
 .seg button{flex:1;border:var(--fk-border) solid transparent;border-radius:calc(var(--fk-radius) - var(--fk-border) - 3px)}

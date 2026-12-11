@@ -94,11 +94,13 @@ function update(stage,canvases){
   if(!stage.instance)throw new Error('No prepared editor model to update');
   stage.instance.update(canvases);
 }
+/* The canvas carries data-live once a frame has been drawn into it (editor/editor.css keeps it invisible before that). */
 function render(stage,width,pixelRatio){
   var r=getRenderer(),ratio=pixelRatio||1,size=r.getSize(new THREE.Vector2());
   if(r.getPixelRatio()!==ratio)r.setPixelRatio(ratio);
   if(size.x!==width||size.y!==width)r.setSize(width,width,false);
   r.render(stage.scene,stage.camera);
+  r.domElement.setAttribute('data-live','');
 }
 function mount(host){
   var node=getRenderer().domElement;
@@ -106,7 +108,8 @@ function mount(host){
   return node;
 }
 /* The hidden editor keeps its scene and camera. Its next frame restores its size.
-   Consecutive cards reuse the same 256 px buffer instead of resizing it twice per card. */
+   Consecutive cards reuse the same 256 px buffer instead of resizing it twice per card.
+   A captured card frame is not an editor frame, so the canvas is marked not live again. */
 function capture(entry,size){
   var r=getRenderer(),target=r.getRenderTarget();
   if(!preview)preview=createStage();
@@ -114,7 +117,7 @@ function capture(entry,size){
     build(preview,{...entry,count:1},true);r.setRenderTarget(null);render(preview,size||256,1);
     return r.domElement.toDataURL('image/png');
   }finally{
-    clear(preview);r.setRenderTarget(target);
+    clear(preview);r.setRenderTarget(target);r.domElement.removeAttribute('data-live');
   }
 }
 return {createStage:createStage,clear:clear,build:build,setCopies:setCopies,update:update,render:render,mount:mount,capture:capture};
