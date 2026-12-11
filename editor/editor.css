@@ -1,4 +1,4 @@
-/* editor/editor.css — editor page, controls, find grid, tools, PNG viewport and palette styles. Text sizes are set only in the typography section of shared/styles.css. Map: docs/index.md */
+/* editor/editor.css — editor page, controls, find grid, tools, PNG viewport and palette styles. Text sizes and weights are set only in the typography section of shared/styles.css. Map: docs/index.md */
 /* ===== section: editor page and controls (was inline in index.html) ===== */
 body{padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
 main{max-width:var(--fk-page-max);margin:0 auto;padding:14px var(--fk-page-side) 28px}
@@ -23,9 +23,9 @@ body.fk-search main{padding:var(--fk-header-start) var(--fk-page-side) 28px}
 #shapes button svg{display:block;flex:none;width:24px;height:24px;margin:0;pointer-events:none}
 #frames{display:none;align-items:center;gap:8px;margin-top:8px;padding:4px}
 #frames button{flex:0 0 48px}
-#frames span{flex:1 1 auto;text-align:center;font-weight:500}
+#frames span{flex:1 1 auto;text-align:center}
 #shapesRow{margin:12px 0}
-button{font:inherit;font-weight:800;color:var(--ink);background:transparent;border:0;border-radius:var(--fk-radius);padding:9px 10px;min-height:40px;cursor:pointer}
+button{font:inherit;color:var(--ink);background:transparent;border:0;border-radius:var(--fk-radius);padding:9px 10px;min-height:40px;cursor:pointer}
 button.on{background:var(--acc);color:var(--accink);border:var(--fk-border) solid var(--fk-acc-line)}
 button.ghost,label.ghost{background:var(--panel);border:var(--fk-border) solid var(--line)}
 button:disabled{opacity:.45}
@@ -33,13 +33,13 @@ button:active:not(:disabled),label.btn:active{filter:brightness(.9)}
 button:focus-visible,input:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 button svg{display:block;width:22px;height:22px;margin:0 auto;pointer-events:none}
 .sec{margin-top:16px}
-.lbl{font-weight:400;color:var(--mute);margin:0 0 6px}
+.lbl{color:var(--mute);margin:0 0 6px}
 #ed{width:100%;aspect-ratio:1/1;display:block;image-rendering:pixelated;touch-action:none;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);
 background:conic-gradient(#bbb 25%,#e6e6e6 0 50%,#bbb 0 75%,#e6e6e6 0) 0 0/24px 24px}
 input[type=text]{width:100%;min-height:40px;padding:8px 10px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
-.btn{display:inline-flex;align-items:center;font-weight:800;border-radius:var(--fk-radius);padding:9px 10px;min-height:40px;cursor:pointer}
-#msg{font-weight:400;color:var(--mute);margin:6px 0}#msg:empty{display:none}
+.btn{display:inline-flex;align-items:center;border-radius:var(--fk-radius);padding:9px 10px;min-height:40px;cursor:pointer}
+#msg{color:var(--mute);margin:6px 0}#msg:empty{display:none}
 body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important}
 /* Find content; header components are defined only in shared/styles.css. */
 #searchPart{margin-top:0}
@@ -50,9 +50,9 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkc:not(:has(img[src])){visibility:hidden}
 .fkp{position:relative;aspect-ratio:1/1;background:transparent;border:0;border-radius:0;overflow:hidden}
 .fkp img{display:block;width:100%;height:100%;object-fit:contain;border:0;outline:0;background:transparent}
-.fkn{display:flex;flex:1 1 auto;align-items:center;justify-content:center;font-weight:800;line-height:1.25;background:transparent;border:0;border-radius:0;padding:4px 6px 6px;overflow-wrap:anywhere}
+.fkn{display:flex;flex:1 1 auto;align-items:center;justify-content:center;line-height:1.25;background:transparent;border:0;border-radius:0;padding:4px 6px 6px;overflow-wrap:anywhere}
 .fkc.fk-edited{border-color:var(--acc)}
-#fkEmpty{grid-column:1/-1;color:var(--mute);font-weight:400;padding:12px 4px}
+#fkEmpty{grid-column:1/-1;color:var(--mute);padding:12px 4px}
 #fkMore{height:1px}
 /* tools panel. The three tool rows (#fkTop, #fkColors, #tools) sit inside the drawing bubble #fkPngPanel (tools.js moves them there), so their fill is --fk-ctl-fill: tone 3 inside the bubble. #toolsPanel itself keeps only the file row #fkSvc. */
 #toolsPanel{margin-top:10px}
@@ -67,7 +67,7 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkR{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;outline:none}
 .fkR::-webkit-slider-runnable-track{height:16px;border-radius:var(--fk-radius);background:var(--fkT)}.fkR::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-4px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #444}
 .fkR::-moz-range-track{height:16px;border-radius:var(--fk-radius);background:var(--fkT)}.fkR::-moz-range-thumb{width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #444}
-.fkFld{display:flex;gap:8px}.fkFld label{flex:1 1 0;display:flex;flex-direction:column;align-items:center;font-weight:400;color:var(--mute);gap:4px}
+.fkFld{display:flex;gap:8px}.fkFld label{flex:1 1 0;display:flex;flex-direction:column;align-items:center;color:var(--mute);gap:4px}
 .fkFld input{width:100%;min-height:36px;text-align:center;padding:4px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 #fkHex{width:100%;min-height:40px;margin-top:10px;text-align:center;padding:6px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 /* ===== section: fk-png-viewport.css ===== */
@@ -102,7 +102,6 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 /* Popup menus (search categories) share one look; callers set position and size. */
 .fkMenu{position:fixed;z-index:var(--fk-z-menu);display:none;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:4px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.4)}
 .fkMenu button{display:block;width:100%;min-height:40px;padding:8px 16px;text-align:left;white-space:normal}
-#fkPaletteDialog .fkTitle{font-weight:800}
 .fkPalettePreview{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .fkPalettePreview canvas{width:32px;height:32px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius)}
 #fkPaletteDialog .fkPaletteActions{display:flex;gap:8px;margin-top:12px}
