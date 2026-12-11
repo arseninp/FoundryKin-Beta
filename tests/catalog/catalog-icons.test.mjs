@@ -67,11 +67,15 @@ test('an icon texture opens in the model view unless the icon view is requested'
   const selected=compiledSelection(f.runtime,request);assert.equal(f.requests.at(-1).view,request.view);assert.equal(selected.plan.mode,'volume');
  }
  const model=compiledSelection(f.runtime,{id:'door',slot:f.icon});assert.deepEqual(model.required,[f.lower,f.icon]);
- const moved=compiledSelection(f.runtime,{id:'door',slot:f.lower,view:'sprite'});
- assert.equal(f.requests.at(-1).slot,f.icon);assert.equal(moved.plan.slot,f.icon);assert.equal(moved.plan.mode,'sprite');
- assert.equal(compiledSelection(f.runtime,{id:'door',view:'sprite'}).plan.slot,f.icon);
  assert.throws(()=>compiledSelection(f.runtime,{id:'door',slot:'textures/items/unowned'}),/outside the selected editor family/);
  assert.throws(()=>compiledSelection(f.runtime,{id:'missing',slot:f.icon}),/Unknown editor object/);
+});
+test('the icon view shows a declared icon while the edited texture stays the chosen one',()=>{
+ const f=editorRuntime();
+ const moved=compiledSelection(f.runtime,{id:'door',slot:f.lower,view:'sprite'});
+ assert.equal(f.requests.at(-1).slot,f.icon);assert.equal(moved.plan.slot,f.lower);assert.equal(moved.plan.mode,'sprite');
+ assert.deepEqual(moved.required,[f.icon,f.lower]);assert.deepEqual(moved.editable,[f.icon,f.lower]);assert.deepEqual(moved.borrowed,[]);
+ assert.equal(compiledSelection(f.runtime,{id:'door',view:'sprite'}).plan.slot,f.icon);
 });
 test('the display menu is offered only for cards with declared icons and returns the chosen view',()=>{
  const controls=createPreviewControls({en:{},ru:{}}),plan=(id,mode)=>({object:{id,card:id,form:'native'},model:'cube',mode,forms:null,state:{},paths:[],slot:'x'});
