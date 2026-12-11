@@ -70,11 +70,8 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .fkSheet{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:var(--fk-border) solid var(--line);border-bottom:0;border-radius:var(--fk-radius) var(--fk-radius) 0 0;padding:12px 14px 18px;transform:translateY(12px)}.fkBack.on .fkSheet{transform:none}
 .fkHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fkOk{min-width:44px;color:var(--acc);border:var(--fk-border) solid var(--line);background:transparent}
 /* ===== section: fk-model-state.css ===== */
-/* State controls reuse the editor's sheet, backdrop, buttons and theme variables. */
+/* State controls reuse the editor's sheet, backdrop, buttons and theme variables. The state panel is an ordinary bubble: it has its own margin, border and rounded corners like every other panel. */
 .fkStatePanel,#slots{margin:12px 0;padding:8px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-2)}
-/* Join only the editor's adjacent preview/state pair; a stage without controls stays closed. */
-#stage:has(+ #shapesRow + .fkStatePanel:not([hidden])){border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
-#stage + #shapesRow + .fkStatePanel{margin-top:0;border-top:0;border-radius:0 0 var(--fk-radius) var(--fk-radius)}
 #slots{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;min-height:50px}
 .fkStatePanel .fkStateRow{background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
 .fkStatePanel .fkStateValue{color:inherit;font-size:inherit}
