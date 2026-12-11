@@ -282,25 +282,24 @@ function build(root){
     setRgba(v(fin.R.value),v(fin.G.value),v(fin.B.value),v(fin.A.value));paint()})});
   hx.addEventListener('change',function(){var p=parseHex(hx.value);if(p)setRgba(p[0],p[1],p[2],p[3]);paint()});
   var palM={triggers:[pb],show:ps.show,hide:ps.hide};
-  pb.addEventListener('click',function(){
-    if(paletteMenus&&paletteMenus.consume(pb))return;
+  function openPicker(){
     if(FKM.cur===palM){FKM.close();return}
     if(color!==null){
       var c=rgbOf(color),h=rgb2hsv(c[0],c[1],c[2]);
       P.h=(h[1]===0&&P.h)?P.h:h[0];P.s=h[1];P.v=h[2];P.a=alpha;
     }
     paint();FKM.open(palM);
-  });
+  }
+  pb.addEventListener('click',function(){if(paletteMenus)paletteMenus.open();else openPicker()});
   ps.ok.addEventListener('click',function(){var c=rgb();alpha=P.a;setColor(hex6(c[0],c[1],c[2]));queueFront();FKM.close()});
 
-  /* Named sets and hold actions share one adapter and the existing menu manager. */
+  /* The palette button opens the named sets; the first row of that sheet opens the picker above. */
   UI.sw.addEventListener('click',function(e){
     var b=e.target.closest('.fkSw');if(!b)return;
-    if(paletteMenus&&paletteMenus.consume(b))return;
     var v=parseHex(b.dataset.c);alpha=v[3];setColor(b.dataset.c.slice(0,7));
   });
   import('../editor/palettes.mjs?v=0.9.21').then(function(module){
-    paletteMenus=module.createEditorPalettes({button:pb,colors:colors,swatches:UI.sw,
+    paletteMenus=module.createEditorPalettes({button:pb,swatches:UI.sw,pick:openPicker,
       recent:function(){return queue.slice()},setRecent:function(next){queue=next},
       ready:function(){return window.FKAPI.state.mode==='edit'&&!window.FKAPI.busy},
       changed:function(){renderQueue();UI.sw.scrollLeft=0},saved:function(){C.say('msg.saved')},
