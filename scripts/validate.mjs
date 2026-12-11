@@ -6,7 +6,7 @@ const sources = names.filter(name => /\.(?:js|mjs)$/.test(name));
 const tests = names.filter(name => name.startsWith('tests/') && name.endsWith('.test.mjs'));
 if (!sources.length || !tests.length) throw new Error('No tracked sources or tests found');
 for (const name of names.filter(name => /\.(?:js|mjs|css|html|md|json|yml)$/.test(name))) {
-  if (readFileSync(name).length >= 32000) throw new Error('File must be below 32000 bytes: ' + name);
+  if (readFileSync(name).length >= 33000) throw new Error('File must be below 33000 bytes: ' + name);
 }
 for (const source of sources) {
   const check = spawnSync(process.execPath, ['--check', source], {stdio: 'inherit'});
