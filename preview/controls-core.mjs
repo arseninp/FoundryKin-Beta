@@ -89,17 +89,20 @@ function iconPaths(catalog,plan) {
  const ids=plan.forms?Object.values(plan.forms).flatMap(id=>Object.values(catalog.stateGroups?.[id]?.variants??{native:id})):group?Object.values(group.variants):[plan.object.id];
  return ids.flatMap(id=>catalog.records?.[id]?.icons??[]);
 }
+/* In the icon view the menu holds only the view choice: form and model state belong to the block view and are offered again when it is chosen. */
 function previewMenuSpec(catalog,plan) {
  const base=previewControlSpec(catalog,plan);
  if(!iconPaths(catalog,plan).length)return base;
+ const view={key:'view',label:['Display','Вид'],values:[{value:'model',label:['Block','Блок']},{value:'sprite',label:['Icon','Иконка']}]};
+ if(plan.mode==='sprite')return {schema:[view],state:{view:'sprite'}};
  const schema=base.schema?[...base.schema]:[];
- schema.splice(schema[0]?.key==='form'?1:0,0,{key:'view',label:['Display','Вид'],values:[{value:'model',label:['Block','Блок']},{value:'sprite',label:['Icon','Иконка']}]});
- return {schema,state:{...base.state,view:plan.mode==='sprite'?'sprite':'model'}};
+ schema.splice(schema[0]?.key==='form'?1:0,0,view);
+ return {schema,state:{...base.state,view:'model'}};
 }
-/* Translate flat picker fields into the resolver's model state; PNG, form and view stay separate. */
+/* Translate flat picker fields into the resolver's model state; PNG, form and view stay separate. The icon view offers no form field, so the current form is kept. */
 function previewControlSelection(plan,values) {
  if(!dictionary(values))throw new Error('Invalid preview control values');
- const {form,texture,view,...chosen}=values,state={...plan.state,...chosen};
+ const {form:picked,texture,view,...chosen}=values,form=picked===undefined&&plan.forms?plan.object.form:picked,state={...plan.state,...chosen};
  cauldronFormState(plan,form,state);
  bannerControlState(plan,state);
  if(plan.model==='candle')state.lit=candleControlLit(state);
