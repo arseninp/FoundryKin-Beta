@@ -8,10 +8,10 @@ body.fk-search main{padding:var(--fk-header-start) var(--fk-page-side) 28px}
 .stage{position:relative;overflow:hidden;aspect-ratio:1/1;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none;opacity:0}
 .stage canvas[data-live]{opacity:1}
-/* The two buttons of the 3D view are .fkBtn (made in core.js and session.mjs) and sit in its top right corner: Play at the edge, Before/After to its left. The corner gap is the block gap, two steps of --fk-space (12px), the same above and to the right, so the buttons sit evenly under the block above. They lie on the page, so their fill is tone 3. Before/After has one width for both of its labels; while Before is shown it is burgundy (data-kind=danger). */
+/* The two buttons of the 3D view are .fkBtn (made in core.js and session.mjs) and sit in its top right corner: Play flush with the right edge of the blocks above and below, Before/After one gap (--fk-space) to its left. Their top is the stage top, so the gap above is the block gap (12px). They lie on the page, so their fill is tone 3. Before/After has one width for both of its labels; while Before is shown it is burgundy (data-kind=danger). */
 #fPlay,#fCompare{--fk-ctl-fill:var(--fk-tone-3);position:absolute;top:0;z-index:1;padding:0}
-#fPlay{right:calc(var(--fk-space) * 2);width:var(--fk-header-height)}
-#fCompare{right:calc(var(--fk-space) * 3 + var(--fk-header-height));width:calc(var(--fk-header-height) * 2)}
+#fPlay{right:0;width:var(--fk-header-height)}
+#fCompare{right:calc(var(--fk-space) + var(--fk-header-height));width:calc(var(--fk-header-height) * 2)}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .seg{display:flex;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:3px;gap:3px;flex-wrap:wrap}
 .seg button{flex:1;border:var(--fk-border) solid transparent;border-radius:calc(var(--fk-radius) - var(--fk-border) - 3px)}
