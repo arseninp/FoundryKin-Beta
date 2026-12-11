@@ -80,11 +80,11 @@ const ICON_LINKS = {
   /* Cocoa beans are the legacy dye:3 item. The index of a dye_powder entry is its dye data value, so 3 is cocoa beans (brown dye is 17, the _new brown). */
   cocoa: {item: 'dye_powder', variant: 3},
   /* These items have a PNG in textures/items but no item_texture.json entry; see ITEM_FILE_ICONS. */
-  firefly_bush: 'firefly_bush', mangrove_propagule: 'mangrove_propagule', pink_petals: 'pink_petals', sea_pickle: 'sea_pickle', sniffer_egg: 'sniffer_egg', turtle_egg: 'turtle_egg', wildflowers: 'wildflowers'
+  bamboo: 'bamboo', firefly_bush: 'firefly_bush', mangrove_propagule: 'mangrove_propagule', pink_petals: 'pink_petals', sea_pickle: 'sea_pickle', sniffer_egg: 'sniffer_egg', turtle_egg: 'turtle_egg', wildflowers: 'wildflowers'
 };
 /* Item icons that exist only as files: the pinned pack has the PNG but item_texture.json has no key for it. The key is the item id used by ICON_LINKS. */
 const ITEM_FILE_ICONS = Object.freeze({
-  firefly_bush: 'textures/items/firefly_bush', mangrove_propagule: 'textures/items/mangrove_propagule', pink_petals: 'textures/items/pink_petals', sea_pickle: 'textures/items/sea_pickle', sniffer_egg: 'textures/items/sniffer_egg', turtle_egg: 'textures/items/turtle_egg', wildflowers: 'textures/items/wildflowers'
+  bamboo: 'textures/items/bamboo', firefly_bush: 'textures/items/firefly_bush', mangrove_propagule: 'textures/items/mangrove_propagule', pink_petals: 'textures/items/pink_petals', sea_pickle: 'textures/items/sea_pickle', sniffer_egg: 'textures/items/sniffer_egg', turtle_egg: 'textures/items/turtle_egg', wildflowers: 'textures/items/wildflowers'
 });
 /* A file icon joins the item atlas only when its PNG is in the inventory, so a block linked to a missing file still fails with a missing-link error. */
 function withFileIcons(atlas, existing) {
