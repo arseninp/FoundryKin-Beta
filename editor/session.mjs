@@ -266,14 +266,13 @@ export function createComparison(makeCanvas){
   };
 }
 /* ===== section: catalog/editor-comparison-controls.mjs ===== */
-/* Shared comparison button; playback and rendering remain owned by fk-core. */
+/* Shared comparison button; playback and rendering remain owned by fk-core. Both buttons sit in the top right corner of the 3D view: Before/After to the left of Play. */
 export function createComparisonControls(stage,play,comparison,onToggle,ru){
   const button=stage.ownerDocument.createElement('button');
   button.type='button';button.id='fCompare';button.hidden=true;
   button.style.cssText=play.style.cssText;
-  button.style.left='auto';button.style.right='8px';button.style.width='auto';
+  button.style.right='calc(8px + var(--fk-header-height) + 6px)';button.style.width='auto';
   button.style.minWidth='var(--fk-header-height)';button.style.fontSize='12px';
-  play.style.left='8px';play.style.right='auto';
   button.addEventListener('pointerdown',event=>event.stopPropagation());
   button.addEventListener('click',event=>{event.stopPropagation();if(!button.disabled)onToggle();});
   stage.appendChild(button);
