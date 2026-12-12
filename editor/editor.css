@@ -1,4 +1,4 @@
-/* editor/editor.css — editor page, controls, find grid, tools, PNG viewport and palette styles. Text sizes and weights are set only in the typography section of shared/styles.css. Spacing between and inside blocks uses only --fk-gap-s (inside one group) and --fk-gap-m (between groups and bubbles). Map: docs/index.md */
+/* editor/editor.css — editor page, controls, find grid, tools, PNG viewport and palette styles. Text sizes and weights are set only in the typography section of shared/styles.css. Spacing between and inside blocks uses only --fk-gap-s (inside one group) and --fk-gap-m (between groups and bubbles). Shared rows, labels and fields (.row, .lbl, text inputs, file inputs) are in shared/styles.css. Map: docs/index.md */
 /* ===== section: editor page and controls (was inline in index.html) ===== */
 body{padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
 main{max-width:var(--fk-page-max);margin:0 auto;padding:14px var(--fk-page-side) 28px}
@@ -12,7 +12,6 @@ body.fk-search main{padding:var(--fk-header-start) var(--fk-page-side) 28px}
 #fPlay,#fCompare{--fk-ctl-fill:var(--fk-tone-3);position:absolute;top:0;z-index:1;padding:0}
 #fPlay{right:0;width:var(--fk-header-height)}
 #fCompare{right:calc(var(--fk-gap-s) + var(--fk-header-height));width:calc(var(--fk-header-height) * 2)}
-.row{display:flex;gap:var(--fk-gap-s);flex-wrap:wrap;margin:var(--fk-gap-m) 0}
 .seg{display:flex;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-s);gap:var(--fk-gap-s);flex-wrap:wrap}
 .seg button{flex:1;border:var(--fk-border) solid transparent;border-radius:calc(var(--fk-radius) - var(--fk-border) - var(--fk-gap-s))}
 .seg button.on{border-color:var(--fk-acc-line)}
@@ -33,11 +32,8 @@ button:active:not(:disabled),label.btn:active{filter:brightness(.9)}
 button:focus-visible,input:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 button svg{display:block;width:22px;height:22px;margin:0 auto;pointer-events:none}
 .sec{margin-top:calc(var(--fk-gap-m) * 2)}
-.lbl{color:var(--mute);margin:0 0 var(--fk-gap-s)}
 #ed{width:100%;aspect-ratio:1/1;display:block;image-rendering:pixelated;touch-action:none;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);
 background:conic-gradient(#bbb 25%,#e6e6e6 0 50%,#bbb 0 75%,#e6e6e6 0) 0 0/24px 24px}
-input[type=text]{width:100%;min-height:40px;padding:var(--fk-gap-m);border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
-input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
 .btn{display:inline-flex;align-items:center;border-radius:var(--fk-radius);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);min-height:40px;cursor:pointer}
 #msg{color:var(--mute);margin:var(--fk-gap-s) 0}#msg:empty{display:none}
 body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important}

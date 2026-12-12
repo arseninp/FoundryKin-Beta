@@ -1,4 +1,4 @@
-/* Shell layout and screen-specific components. Shared foundation is in shared/styles.css; text sizes and weights are set only in its typography section. Spacing uses only --fk-gap-s (inside one group) and --fk-gap-m (between groups and bubbles, inside bubbles). */
+/* Shell layout and screen-specific components. Shared foundation is in shared/styles.css and loads before this file; text sizes and weights are set only in its typography section. Spacing uses only --fk-gap-s (inside one group) and --fk-gap-m (between groups and bubbles, inside bubbles). */
 html{height:100%;overflow:hidden}
 body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 /* The editor frame draws its own edge fades, so the shell's are off while it is shown. */
@@ -31,12 +31,9 @@ body.findSearch #top{display:none}
 #s-add iframe{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;display:block}
 #addErr{display:none;position:absolute;left:var(--fk-page-side);right:var(--fk-page-side);top:calc(var(--fk-header-reserve) + env(safe-area-inset-top,0px));z-index:3}
 h2{margin:calc(var(--fk-gap-m) * 2) 0 var(--fk-gap-m)}
-.lbl{color:var(--mute);margin:var(--fk-gap-m) 0 var(--fk-gap-s)}
-input[type=text],select,textarea{width:100%;min-height:40px;padding:var(--fk-gap-m);border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.lbl{margin-top:var(--fk-gap-m)}
 textarea{font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.4;min-height:150px}
 pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.45;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);margin:var(--fk-gap-m) 0}
-input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-.row{display:flex;gap:var(--fk-gap-s);flex-wrap:wrap;margin:var(--fk-gap-m) 0}
 .col{display:flex;flex-direction:column;gap:var(--fk-gap-s);margin:var(--fk-gap-m) 0}.col>.btn{width:100%}
 
 /* buttons */

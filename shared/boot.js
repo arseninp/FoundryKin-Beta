@@ -4,7 +4,7 @@
 var V=window.FK_V;
 var pages={
  app:{
-  styles:['app/app.css','shared/styles.css'],
+  styles:['shared/styles.css','app/app.css'],
   scripts:['shared/base.js','shared/i18n.js','app/editor-bridge.js','app/shell.js','app/settings.js'],
   modules:[]
  },
