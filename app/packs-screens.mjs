@@ -19,8 +19,8 @@ function mountPackList(list,options){
   if(!data.packs.length)list.innerHTML='<p class="lbl">'+esc(t('packs.empty'))+'</p>';
   else list.innerHTML=data.packs.map(pack=>{
    const id=esc(pack.id);
-   return '<div class="card"><div class="pk"><img src="'+esc(pack.icon||options.icon)+'" alt=""><div class="n"><b>'+esc(pack.name)+'</b><span class="lbl">'+esc(t('pack.card_sub',{version:pack.version,n:pack.textures.length})+' · '+sizeText(bytes(pack)))+'</span></div></div>'+
-    '<div class="acts"><button data-variant="accent" data-a="open" data-id="'+id+'">'+esc(t('act.textures'))+'</button><button data-a="exp" data-id="'+id+'">'+esc(t('act.export'))+'</button><button data-a="edit" data-id="'+id+'">'+esc(t('act.edit'))+'</button><button data-a="del" data-id="'+id+'">'+esc(t('act.delete'))+'</button></div></div>';
+   return '<div class="card fkBubble"><div class="pk"><img src="'+esc(pack.icon||options.icon)+'" alt=""><div class="n"><b>'+esc(pack.name)+'</b><span class="lbl">'+esc(t('pack.card_sub',{version:pack.version,n:pack.textures.length})+' · '+sizeText(bytes(pack)))+'</span></div></div>'+
+    '<div class="acts"><button class="btn" data-kind="action" data-a="open" data-id="'+id+'">'+esc(t('act.textures'))+'</button><button class="btn" data-a="exp" data-id="'+id+'">'+esc(t('act.export'))+'</button><button class="btn" data-a="edit" data-id="'+id+'">'+esc(t('act.edit'))+'</button><button class="btn" data-a="del" data-id="'+id+'">'+esc(t('act.delete'))+'</button></div></div>';
   }).join('');
   options.renderBackups?.();
  }

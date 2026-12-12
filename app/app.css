@@ -38,16 +38,15 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 /* buttons: the button template is .btn in shared/styles.css; only the layout of the two start buttons is here. */
 .big{display:flex;width:100%;margin:var(--fk-gap-m) 0}
 
-/* cards */
+/* cards: a pack card is a .fkBubble (its buttons are one tone darker); only layout is here. */
 .card{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:0;margin:var(--fk-gap-m) 0;overflow:hidden}
 .pk{display:flex;gap:var(--fk-gap-m);align-items:center;padding:var(--fk-gap-m)}
 .pk img,.ico{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-check-a);flex:none;object-fit:cover}
 .pk .n{flex:1;min-width:0}
 .pk .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:var(--fk-gap-s);padding:0 var(--fk-gap-m) var(--fk-gap-m)}
-.acts button{flex:1 1 0;min-height:var(--fk-header-height);padding:0 var(--fk-gap-m);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);cursor:pointer}
-.acts button[data-variant=accent]{flex:1 1 100%;min-height:calc(var(--fk-header-height) + var(--fk-gap-m));background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
-.acts button:active{filter:brightness(.9)}
+.acts>.btn{flex:1 1 0}
+.acts>.btn[data-kind=action]{flex:1 1 100%}
 .tcard{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);margin:var(--fk-gap-m) 0}
 .tx{display:flex;gap:var(--fk-gap-m);align-items:center}
 .tx img{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-check-a);flex:none}
@@ -68,7 +67,6 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .fkBackupPack{color:var(--ink);margin:var(--fk-gap-m) 0}
 .fkBackupName{display:block}
 .fkBackupActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--fk-gap-s)}
-.fkBackupActions>.btn{background:var(--fk-tone-3);border-color:var(--line);color:var(--ink)}
 .fkBackupActions>[data-backup-label=create]{grid-column:1 / -1}
 .acts>.fkBackupActions{flex:1 1 100%;margin:0}
 /* ===== section: fk-pack-recovery.css ===== */
