@@ -95,9 +95,9 @@ function createPackBackupUI(options){
  function el(tag,cls,text){const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
  function button(key,action){const node=el('button','btn');node.type='button';node.dataset.backupLabel=key;node.textContent=t(key);node.addEventListener('click',action);return node;}
  const list=doc.getElementById('packList');
- const screen=el('section','screen'),form=el('form'),packName=el('p','fkBackupPack'),label=el('label','lbl fkBackupName'),input=el('input'),warning=el('div','tcard fkBackupWarning'),warningText=el('p'),localText=el('p','lbl'),formError=el('p','lbl'),submitRow=el('div','row'),submit=el('button','btn pri');
+ const screen=el('section','screen'),form=el('form'),packName=el('p','fkBackupPack'),label=el('label','lbl fkBackupName'),input=el('input'),warning=el('div','tcard fkBackupWarning'),warningText=el('p'),localText=el('p','lbl'),formError=el('p','lbl'),submitRow=el('div','row'),submit=el('button','btn');
  screen.id='s-backup';input.type='text';input.id='backupName';input.autocomplete='off';label.htmlFor=input.id;input.setAttribute('aria-describedby','backupWarning');warning.id='backupWarning';
- submit.type='submit';formError.setAttribute('role','alert');warning.appendChild(warningText);warning.appendChild(localText);submitRow.appendChild(submit);
+ submit.type='submit';submit.dataset.kind='action';formError.setAttribute('role','alert');warning.appendChild(warningText);warning.appendChild(localText);submitRow.appendChild(submit);
  for(const node of [packName,label,input,warning,formError,submitRow])form.appendChild(node);
  screen.appendChild(form);doc.getElementById('screens').appendChild(screen);
  function errorText(error){return error&&error.name==='QuotaExceededError'?t('quota'):t('failed')+(error&&error.message?' '+error.message:'');}
