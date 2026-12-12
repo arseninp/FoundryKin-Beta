@@ -1,6 +1,6 @@
 /* editor/canvas.js — pixel grid overlay and PNG viewport. Map: docs/index.md */
 /* ===== section: fk-pixel-grid.js ===== */
-/* Optional pixel-grid view. Call create explicitly from the editor settings builder. */
+/* Optional pixel-grid view. Call create explicitly from the editor settings builder. Its look is in editor/editor.css (.fkGrid*); only the overlay display (shown or hidden) is set here. */
 (function(root){
 'use strict';
 var KEY='fk_pixel_grid.v1',NS='http://www.w3.org/2000/svg';
@@ -12,16 +12,16 @@ function create(options){
   var doc=canvas.ownerDocument,state={enabled:false,step:1},observer=null,destroyed=false;
   try{var saved=JSON.parse(root.localStorage.getItem(KEY));if(saved&&typeof saved.enabled==='boolean'){state.enabled=saved.enabled;state.step=validStep(saved.step)}}catch(e){}
   var host=doc.createElement('div'),overlay=doc.createElementNS(NS,'svg'),path=doc.createElementNS(NS,'path');
-  host.style.cssText='position:relative;width:100%';
+  host.className='fkGridHost';
   canvas.parentNode.insertBefore(host,canvas);host.appendChild(canvas);
   overlay.setAttribute('aria-hidden','true');overlay.setAttribute('focusable','false');overlay.setAttribute('preserveAspectRatio','none');
-  overlay.style.cssText='position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;mix-blend-mode:difference;display:none';
+  overlay.setAttribute('class','fkGridOverlay');
   path.setAttribute('fill','none');path.setAttribute('stroke','rgba(255,255,255,.65)');path.setAttribute('stroke-width','1');path.setAttribute('vector-effect','non-scaling-stroke');
   overlay.appendChild(path);host.appendChild(overlay);
   var panel=doc.createElement('div'),title=doc.createElement('p'),row=doc.createElement('div'),enabledLabel=doc.createElement('label'),toggle=doc.createElement('input'),stepLabel=doc.createElement('label'),input=doc.createElement('input');
-  title.className='lbl';title.textContent=labels.title;row.className='row';row.style.alignItems='center';
-  enabledLabel.style.cssText='display:flex;align-items:center;gap:8px';toggle.type='checkbox';enabledLabel.appendChild(toggle);enabledLabel.appendChild(doc.createTextNode(labels.enabled));
-  stepLabel.style.cssText='display:flex;align-items:center;gap:8px';stepLabel.appendChild(doc.createTextNode(labels.step));input.type='number';input.min='1';input.step='1';input.inputMode='numeric';input.style.cssText='width:72px;min-height:40px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px';stepLabel.appendChild(input);
+  title.className='lbl';title.textContent=labels.title;row.className='row fkGridRow';
+  enabledLabel.className='fkGridOpt';toggle.type='checkbox';enabledLabel.appendChild(toggle);enabledLabel.appendChild(doc.createTextNode(labels.enabled));
+  stepLabel.className='fkGridOpt';stepLabel.appendChild(doc.createTextNode(labels.step));input.type='number';input.min='1';input.step='1';input.inputMode='numeric';input.className='fkGridStep';stepLabel.appendChild(input);
   row.appendChild(enabledLabel);row.appendChild(stepLabel);panel.appendChild(title);panel.appendChild(row);settings.appendChild(panel);
   function save(){try{root.localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
   function refresh(){

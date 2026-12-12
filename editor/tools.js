@@ -55,15 +55,14 @@ function palettePixels(w,h,rgba,kind){
   }
   return out;
 }
+/* Colour canvases are styled by .fkColorCanvas and .fkColorRange in editor/editor.css, not here. */
 function colorCanvas(w,h){
-  var canvas=mk('canvas','fkColorCanvas');canvas.width=w;canvas.height=h;canvas.setAttribute('aria-hidden','true');
-  canvas.style.cssText='display:block;width:100%;height:100%;border-radius:inherit;pointer-events:none';return canvas;
+  var canvas=mk('canvas','fkColorCanvas');canvas.width=w;canvas.height=h;canvas.setAttribute('aria-hidden','true');return canvas;
 }
 function paintColor(canvas,rgba,kind){var g=canvas.getContext('2d'),image=g.createImageData(canvas.width,canvas.height);image.data.set(palettePixels(canvas.width,canvas.height,rgba,kind));g.putImageData(image,0,0)}
 function colorRange(input){
-  var host=mk('div','fkColorRange'),canvas=colorCanvas(240,16);host.style.cssText='position:relative;width:100%;height:24px';
-  canvas.style.cssText+=';position:absolute;left:0;top:4px;width:100%;height:16px;border-radius:8px';
-  input.style.position='relative';input.style.zIndex='1';input.style.setProperty('--fkT','transparent');host.appendChild(canvas);host.appendChild(input);return {host:host,canvas:canvas};
+  var host=mk('div','fkColorRange'),canvas=colorCanvas(240,16);
+  host.appendChild(canvas);host.appendChild(input);return {host:host,canvas:canvas};
 }
 
 /* pixel operations on a 2D context */
@@ -174,7 +173,7 @@ function setColor(c){
 function renderQueue(){
   var cur8=hex8();UI.sw.innerHTML='';
   (paletteMenus?paletteMenus.colors(queue):queue).forEach(function(h){
-    var b=mk('button','fkSw'+(h===cur8?' on':''));b.type='button';b.dataset.c=h;b.style.overflow='hidden';b.setAttribute('aria-label',h);
+    var b=mk('button','fkSw'+(h===cur8?' on':''));b.type='button';b.dataset.c=h;b.setAttribute('aria-label',h);
     var sample=colorCanvas(32,32);b.appendChild(sample);paintColor(sample,parseHex(h));UI.sw.appendChild(b);
   });
 }
@@ -246,7 +245,7 @@ function build(root){
   var ps=sheet(T('pal.title')),svw=mk('div','fkSvW'),svc=mk('canvas',''),mark=mk('div','fkMark');
   svc.id='fkSV';svc.width=240;svc.height=170;svw.appendChild(svc);svw.appendChild(mark);
   var r1=mk('div','fkRow'),prev=mk('div','fkPrev'),sl=mk('div','fkSl');
-  var prevSample=colorCanvas(44,44);prev.style.overflow='hidden';prev.appendChild(prevSample);
+  var prevSample=colorCanvas(44,44);prev.appendChild(prevSample);
   var hue=mk('input','fkR');hue.id='fkHue';hue.type='range';hue.min='0';hue.max='360';hue.value='0';hue.setAttribute('aria-label',T('pal.hue'));
   var al=mk('input','fkR');al.id='fkAlpha';al.type='range';al.min='0';al.max='255';al.value='255';al.setAttribute('aria-label',T('pal.alpha'));
   var hueView=colorRange(hue),alphaView=colorRange(al);paintColor(hueView.canvas,null,'hue');

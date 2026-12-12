@@ -59,13 +59,24 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 #fkSvc{display:flex;flex-wrap:nowrap;gap:var(--fk-gap-s);margin:var(--fk-gap-m) 0}#fkSvc>button,#fkSvc>label{flex:1 1 auto;min-width:0;min-height:40px;padding:var(--fk-gap-m) var(--fk-gap-s);white-space:nowrap;justify-content:center}
 .fkSvW{position:relative;border-radius:var(--fk-radius);box-shadow:0 0 0 var(--fk-border) var(--line)}#fkSV{display:block;width:100%;height:170px;border-radius:var(--fk-radius);touch-action:none}
 .fkMark{position:absolute;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000;transform:translate(-50%,-50%);pointer-events:none}
-.fkRow{display:flex;gap:var(--fk-gap-m);align-items:center;margin:var(--fk-gap-m) 0}.fkPrev{flex:0 0 44px;width:44px;height:44px;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line)}.fkSl{flex:1 1 auto;display:flex;flex-direction:column;gap:var(--fk-gap-m)}
+/* Colour canvases made by editor/tools.js: a swatch or preview canvas fills its frame and takes the frame's corner; a slider canvas sits behind its range input (the input is above it, its track transparent). */
+.fkColorCanvas{display:block;width:100%;height:100%;border-radius:inherit;pointer-events:none}
+.fkColorRange{position:relative;width:100%;height:24px}
+.fkColorRange .fkColorCanvas{position:absolute;left:0;top:4px;height:16px;border-radius:var(--fk-radius-in)}
+.fkColorRange .fkR{position:relative;z-index:1;--fkT:transparent}
+.fkRow{display:flex;gap:var(--fk-gap-m);align-items:center;margin:var(--fk-gap-m) 0}.fkPrev{flex:0 0 44px;width:44px;height:44px;overflow:hidden;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line)}.fkSl{flex:1 1 auto;display:flex;flex-direction:column;gap:var(--fk-gap-m)}
 .fkR{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;background:transparent;outline:none}
 .fkR::-webkit-slider-runnable-track{height:16px;border-radius:var(--fk-radius);background:var(--fkT)}.fkR::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-4px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #444}
 .fkR::-moz-range-track{height:16px;border-radius:var(--fk-radius);background:var(--fkT)}.fkR::-moz-range-thumb{width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #444}
 .fkFld{display:flex;gap:var(--fk-gap-m)}.fkFld label{flex:1 1 0;display:flex;flex-direction:column;align-items:center;color:var(--mute);gap:var(--fk-gap-s)}
 .fkFld input{width:100%;min-height:36px;text-align:center;padding:var(--fk-gap-s);border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 #fkHex{width:100%;min-height:40px;margin-top:var(--fk-gap-m);text-align:center;padding:var(--fk-gap-m);border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+/* Pixel grid (made by canvas.js): the host wraps the canvas, the overlay lies over it (its display is switched by the script), the option row and the step field sit in the settings sheet. */
+.fkGridHost{position:relative;width:100%}
+.fkGridOverlay{position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;mix-blend-mode:difference;display:none}
+.fkGridRow{align-items:center}
+.fkGridOpt{display:flex;align-items:center;gap:var(--fk-gap-m)}
+.fkGridStep{width:72px;min-height:var(--fk-header-height);padding:var(--fk-gap-m);color:inherit;font:inherit;background:var(--bg);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius)}
 /* ===== section: fk-png-viewport.css ===== */
 /* PNG viewport: the panel is a .fkBubble and its two buttons are .fkBtn (templates in shared/styles.css), so only layout is here. The drawing window has its own outline. Its burgundy states (lock, Before, player) and the pressed button are drawn by the status template in shared/styles.css, not here. */
 .fkPngControls{display:flex;flex-wrap:wrap;gap:var(--fk-gap-m);margin-bottom:var(--fk-gap-m)}
@@ -85,9 +96,9 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 #fkPalBtn .fkPalArrow{flex:none}
 #fkSwatches{position:relative;z-index:0;display:flex;align-items:center;gap:var(--fk-gap-s);min-width:0;min-height:calc(var(--fk-pal-size) + 4px);padding:2px 26px 2px 10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
 #fkSwatches::-webkit-scrollbar{display:none}
-/* A swatch is a button holding a canvas. The frame has overflow:hidden, so it clips the canvas to its own inner corner (outer radius minus border) with no gap. The canvas is created with an inline border-radius:inherit, which would round it more than the frame, so that radius is zeroed here; !important is needed only to beat the inline style. */
+/* A swatch is a button holding a canvas (.fkColorCanvas, which takes its frame's corner). The frame has overflow:hidden, so it clips the canvas to its own inner corner (outer radius minus border) with no gap; the canvas itself is square. */
 .fkSw{position:relative;display:block;flex:none;width:var(--fk-pal-size);height:var(--fk-pal-size);min-height:0;padding:0;overflow:hidden;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.fkSw canvas{display:block;width:100%;height:100%;border-radius:0!important}
+.fkSw canvas{display:block;width:100%;height:100%;border-radius:0}
 .fkSw.on{border-color:var(--acc);box-shadow:0 0 0 var(--fk-border) var(--acc)}
 #fkSwatches .fkSw:active{filter:none}
 /* The chosen colour of the Mix shows a minus in its top right corner (the tap zone is the top right 24px square, see editor/palettes.mjs). Saved palettes show none. */
