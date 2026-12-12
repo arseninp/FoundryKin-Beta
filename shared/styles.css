@@ -39,13 +39,18 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 /* Burgundy, solid fill with ink and line: pressed buttons. */
 .fkPngControls button[aria-pressed=true]{background:var(--red);color:var(--redink);border-color:var(--fk-red-line)}
 /* ===== section: bubble and button ===== */
-/* Component templates. A new screen or add-on writes class="fkBubble" and class="fkBtn" and nothing else: colours, border, radius, height, padding and the pressed and disabled states come from here. The tone of a button follows its place: on the page it is the bubble tone (--fk-tone-2), inside .fkBubble one step darker (--fk-tone-3); the bubble sets this once through --fk-ctl-fill. The bubble padding is --fk-pad. Kinds: data-kind="action" (blue) and data-kind="danger" (burgundy); .on marks a selected button (blue). Existing components move to these templates one by one. */
+/* Component templates. A new screen or add-on writes class="fkBubble" and class="btn" and nothing else: colours, border, radius, height, padding and the pressed and disabled states come from here. There is one button template: .btn (.fkBtn is the same template under its old name until the prefix is removed everywhere). Its tone follows its place: on the page it is the bubble tone (--fk-tone-2), inside .fkBubble one step darker (--fk-tone-3); the bubble sets this once through --fk-ctl-fill. A button or bubble can take a tone by data-tone="1", "2" or "3" (a bubble then also sets the tone of its buttons one step darker). Kinds of a button: data-kind="action" (blue) and data-kind="danger" (burgundy); .on marks a selected button (blue). The old classes .pri and .find mean data-kind="action" and go away when their last user moves to the attribute. The bubble padding is --fk-pad. Existing components move to these templates one by one. */
 .fkBubble{--fk-ctl-fill:var(--fk-tone-3);padding:var(--fk-pad);background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
-.fkBtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--fk-gap-s);min-height:var(--fk-header-height);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);font:inherit;color:var(--ink);background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);cursor:pointer}
-.fkBtn:active:not(:disabled){filter:brightness(.9)}
-.fkBtn:disabled{opacity:.45;cursor:default}
-.fkBtn[data-kind=action],.fkBtn.on{background:var(--acc);color:var(--accink);border-color:var(--fk-acc-line)}
-.fkBtn[data-kind=danger]{background:var(--red);color:var(--redink);border-color:var(--fk-red-line)}
+.fkBubble[data-tone="1"]{background:var(--fk-tone-1);--fk-ctl-fill:var(--fk-tone-2)}
+.fkBubble[data-tone="3"]{background:var(--fk-tone-3)}
+.btn,.fkBtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--fk-gap-s);min-height:var(--fk-header-height);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);font:inherit;color:var(--ink);background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);cursor:pointer;transition:filter .1s}
+.btn:active:not(:disabled),.fkBtn:active:not(:disabled){filter:brightness(.9)}
+.btn:disabled,.fkBtn:disabled{opacity:.45;cursor:default}
+.btn[data-tone="1"],.fkBtn[data-tone="1"]{background:var(--fk-tone-1)}
+.btn[data-tone="2"],.fkBtn[data-tone="2"]{background:var(--fk-tone-2)}
+.btn[data-tone="3"],.fkBtn[data-tone="3"]{background:var(--fk-tone-3)}
+.btn[data-kind=action],.btn.pri,.btn.find,.btn.on,.fkBtn[data-kind=action],.fkBtn.on{background:var(--acc);color:var(--accink);border-color:var(--fk-acc-line)}
+.btn[data-kind=danger],.fkBtn[data-kind=danger]{background:var(--red);color:var(--redink);border-color:var(--fk-red-line)}
 /* ===== section: page controls ===== */
 /* Rows, labels and fields that both pages (shell and editor) use. A page stylesheet only refines them (for example the shell adds space above a label). */
 .row{display:flex;gap:var(--fk-gap-s);flex-wrap:wrap;margin:var(--fk-gap-m) 0}

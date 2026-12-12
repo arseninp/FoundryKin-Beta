@@ -35,13 +35,8 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.4;min-h
 pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.45;background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);margin:var(--fk-gap-m) 0}
 .col{display:flex;flex-direction:column;gap:var(--fk-gap-s);margin:var(--fk-gap-m) 0}.col>.btn{width:100%}
 
-/* buttons */
-.btn{font:inherit;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:filter .1s}
-.btn:disabled{opacity:.45;cursor:default}
-.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--fk-acc-line)}
-.btn.find{background:var(--find);color:var(--accink);border-color:var(--fk-acc-line)}
-.btn:active:not(:disabled),label.btn:active{filter:brightness(.9)}
-.big{display:flex;width:100%;min-height:72px;margin:var(--fk-gap-m) 0}
+/* buttons: the button template is .btn in shared/styles.css; only the layout of the two start buttons is here. */
+.big{display:flex;width:100%;margin:var(--fk-gap-m) 0}
 
 /* cards */
 .card{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:0;margin:var(--fk-gap-m) 0;overflow:hidden}
@@ -63,7 +58,7 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 /* bottom bar and messages */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:var(--fk-z-bar);padding:var(--fk-gap-m) var(--fk-page-side) calc(var(--fk-gap-m) + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
 .bar.on{display:block}
-.bar .btn{width:100%;max-width:calc(var(--fk-page-max) - 2 * var(--fk-page-side));margin:0 auto;display:flex;min-height:52px}
+.bar .btn{width:100%;max-width:calc(var(--fk-page-max) - 2 * var(--fk-page-side));margin:0 auto;display:flex}
 /* Toast: one reused element on the top layer; it never blocks taps and is cleared by its timer. */
 #msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);display:none;z-index:var(--fk-z-toast);pointer-events:none}
 /* ===== section: fk-pack-actions.css ===== */
