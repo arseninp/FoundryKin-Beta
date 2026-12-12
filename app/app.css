@@ -14,7 +14,6 @@ body:has(#s-add.on)::before,body:has(#s-add.on)::after{display:none}
 @media(prefers-reduced-motion:reduce){.fkSplashBar i{animation:none;width:100%}}
 
 body.findSearch #top{display:none}
-.fkHead{display:flex;align-items:center;gap:var(--fk-gap-s);min-width:0;width:100%}
 .fkTn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fkTf{flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px var(--fk-gap-m);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);line-height:1.5}
 .fkFind{display:inline-flex;align-items:center;gap:var(--fk-gap-s)}
@@ -99,7 +98,6 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .fkSettingsChoice{display:flex;width:100%;justify-content:space-between;text-align:left}
 #top .fkHead{margin-bottom:0}
 #fkSettingsChoiceDialog .fkHead{margin-bottom:var(--fk-gap-m)}
-#fkSettingsChoiceDialog button:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 .fkSettingsBody .btn,.fkSettingsBody input,.fkSettingsBody select{background:var(--fk-tone-3)}
 .fkSettingsBody>.lbl:last-child{margin-bottom:0}
 .fkSettingsBody h2{margin-top:var(--fk-gap-m)}
@@ -117,4 +115,3 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .fkPaletteChannels input{width:100%;min-width:0;min-height:40px;padding:var(--fk-gap-s);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink);background:var(--fk-tone-3);font:inherit}
 #paletteSettings .row>.btn{flex:1 1 120px}
 #paletteSettings canvas{border-radius:var(--fk-radius)}
-#paletteSettings button:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}

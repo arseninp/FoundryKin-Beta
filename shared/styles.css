@@ -49,6 +49,7 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 /* ===== section: page controls ===== */
 /* Rows, labels and fields that both pages (shell and editor) use. A page stylesheet only refines them (for example the shell adds space above a label). */
 .row{display:flex;gap:var(--fk-gap-s);flex-wrap:wrap;margin:var(--fk-gap-m) 0}
+.row--center{align-items:center}
 .lbl{color:var(--mute);margin:0 0 var(--fk-gap-s)}
 input[type=text],select,textarea{width:100%;min-height:var(--fk-header-height);padding:var(--fk-gap-m);border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
@@ -74,7 +75,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 /* Shared sheet layout, extracted from the editor without changing its geometry. The backdrop is always present and is shown or hidden with opacity and visibility, so it fades both ways (see section: motion); a hidden backdrop takes no taps. */
 .fkBack{position:fixed;left:0;top:0;right:0;bottom:0;z-index:var(--fk-z-sheet);background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;visibility:hidden;opacity:0}.fkBack.on{visibility:visible;opacity:1}
 .fkSheet{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:var(--fk-border) solid var(--line);border-bottom:0;border-radius:var(--fk-radius) var(--fk-radius) 0 0;padding:var(--fk-gap-m) var(--fk-gap-m) calc(var(--fk-gap-m) * 2);transform:translateY(12px)}.fkBack.on .fkSheet{transform:none}
-.fkHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--fk-gap-m)}.fkOk{min-width:44px;color:var(--acc);border:var(--fk-border) solid var(--line);background:transparent}
+.fkHead{display:flex;justify-content:space-between;align-items:center;gap:var(--fk-gap-s);min-width:0;width:100%;margin-bottom:var(--fk-gap-m)}.fkOk{min-width:44px;color:var(--acc);border:var(--fk-border) solid var(--line);background:transparent}
 /* ===== section: fk-model-state.css ===== */
 /* State controls reuse the editor's sheet, backdrop, buttons and theme variables. The state panel is an ordinary bubble: it has its own margin, border and rounded corners like every other panel. Rows of one list sit --fk-gap-s apart; the panel has no margin on its rows, so the first and the last row sit at the padding of the bubble. */
 .fkStatePanel,#slots{margin:var(--fk-gap-m) 0;padding:var(--fk-gap-m);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-2)}
@@ -97,7 +98,6 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 #resourceInfo .fkResourceRow{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);margin:0;padding:0;list-style:none;cursor:pointer;color:var(--ink)}
 #resourceInfo .fkResourceRow>span:first-child{flex:1 1 auto;min-width:0;text-align:left;overflow-wrap:anywhere}
 #resourceInfo .fkResourceRow::-webkit-details-marker{display:none}
-#resourceInfo .fkResourceRow:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #resourceInfo .fkStateValue{flex:none;white-space:nowrap}
 #resourceInfo p{margin:var(--fk-gap-m) 0 0}
 #resourceInfo>p:first-child{margin-top:0}
@@ -123,6 +123,6 @@ h1,h2,h3,b,strong,.fkTitle,.fkBackupPack,.fkStatePanel .fkStateRow,.fkStateOptio
 .fk-header>.fk-header-bubble,.fk-header .fk-header-field input,.fkOk,.big{font-size:var(--fk-t4-size);font-weight:var(--fk-t4-weight)}
 .fk-header .fk-header-field input::placeholder{font-size:var(--fk-t4-size);font-weight:var(--fk-t4-weight)}
 /* ===== section: focus and scrollbars ===== */
-/* UI foundation (package 8): one focus ring; no scrollbars on touch screens, scrolling is kept. */
+/* UI foundation (package 8): one focus ring for every element; components do not add their own. No scrollbars on touch screens, scrolling is kept. */
 :focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 @media(pointer:coarse){*{scrollbar-width:none}*::-webkit-scrollbar{display:none}}

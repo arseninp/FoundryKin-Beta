@@ -29,7 +29,6 @@ button.on{background:var(--acc);color:var(--accink);border:var(--fk-border) soli
 button.ghost,label.ghost{background:var(--panel);border:var(--fk-border) solid var(--line)}
 button:disabled{opacity:.45}
 button:active:not(:disabled),label.btn:active{filter:brightness(.9)}
-button:focus-visible,input:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 button svg{display:block;width:22px;height:22px;margin:0 auto;pointer-events:none}
 .sec{margin-top:calc(var(--fk-gap-m) * 2)}
 #ed{width:100%;aspect-ratio:1/1;display:block;image-rendering:pixelated;touch-action:none;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);
@@ -82,7 +81,6 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkPngControls{display:flex;flex-wrap:wrap;gap:var(--fk-gap-m);margin-bottom:var(--fk-gap-m)}
 .fkPngControls>.fkBtn{flex:1 1 140px}
 .fkPngClip{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;touch-action:none;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-2)}
-.fkPngClip:focus-visible{outline:var(--fk-border) solid var(--acc);outline-offset:2px}
 .fkPngFree .fkPngClip{cursor:grab}
 .fkPngSurface{position:absolute;left:0;top:0;transform-origin:0 0}
 .fkPngSurface #ed{width:100%;height:auto;border:0;border-radius:0;max-width:none}
