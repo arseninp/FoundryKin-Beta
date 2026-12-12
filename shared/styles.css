@@ -39,7 +39,7 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 /* Burgundy, solid fill with ink and line: pressed buttons. */
 .fkPngControls button[aria-pressed=true]{background:var(--red);color:var(--redink);border-color:var(--fk-red-line)}
 /* ===== section: bubble and button ===== */
-/* Component templates. A new screen or add-on writes class="fkBubble" and class="btn" and nothing else: colours, border, radius, height, padding and the pressed and disabled states come from here. There is one button template: .btn (.fkBtn is the same template under its old name until the prefix is removed everywhere). Its tone follows its place: on the page it is the bubble tone (--fk-tone-2), inside .fkBubble one step darker (--fk-tone-3); the bubble sets this once through --fk-ctl-fill. A button or bubble can take a tone by data-tone="1", "2" or "3" (a bubble then also sets the tone of its buttons one step darker). Kinds of a button: data-kind="action" (blue) and data-kind="danger" (burgundy); .on marks a selected button (blue). The old classes .pri and .find mean data-kind="action" and go away when their last user moves to the attribute. The bubble padding is --fk-pad. Existing components move to these templates one by one. */
+/* Component templates. A new screen or add-on writes class="fkBubble" and class="btn" and nothing else: colours, border, radius, height, padding and the pressed and disabled states come from here. There is one button template: .btn (.fkBtn is the same template under its old name until the prefix is removed everywhere). Its tone follows its place: on the page it is the bubble tone (--fk-tone-2), inside .fkBubble one step darker (--fk-tone-3); the bubble sets this once through --fk-ctl-fill. A button or bubble can take a tone by data-tone="1", "2" or "3" (a bubble then also sets the tone of its buttons one step darker). Kinds of a button: data-kind="action" (blue) and data-kind="danger" (burgundy); .on marks a selected button (blue). The bubble padding is --fk-pad. Existing components move to these templates one by one. */
 .fkBubble{--fk-ctl-fill:var(--fk-tone-3);padding:var(--fk-pad);background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
 .fkBubble[data-tone="1"]{background:var(--fk-tone-1);--fk-ctl-fill:var(--fk-tone-2)}
 .fkBubble[data-tone="3"]{background:var(--fk-tone-3)}
@@ -49,7 +49,7 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .btn[data-tone="1"],.fkBtn[data-tone="1"]{background:var(--fk-tone-1)}
 .btn[data-tone="2"],.fkBtn[data-tone="2"]{background:var(--fk-tone-2)}
 .btn[data-tone="3"],.fkBtn[data-tone="3"]{background:var(--fk-tone-3)}
-.btn[data-kind=action],.btn.pri,.btn.find,.btn.on,.fkBtn[data-kind=action],.fkBtn.on{background:var(--acc);color:var(--accink);border-color:var(--fk-acc-line)}
+.btn[data-kind=action],.btn.on,.fkBtn[data-kind=action],.fkBtn.on{background:var(--acc);color:var(--accink);border-color:var(--fk-acc-line)}
 .btn[data-kind=danger],.fkBtn[data-kind=danger]{background:var(--red);color:var(--redink);border-color:var(--fk-red-line)}
 /* ===== section: page controls ===== */
 /* Rows, labels and fields that both pages (shell and editor) use. A page stylesheet only refines them (for example the shell adds space above a label). */

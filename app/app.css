@@ -62,10 +62,8 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 /* Toast: one reused element on the top layer; it never blocks taps and is cleared by its timer. */
 #msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);display:none;z-index:var(--fk-z-toast);pointer-events:none}
 /* ===== section: fk-pack-actions.css ===== */
-/* Create screen: neutral creation/import group, using existing theme tones. */
+/* Create screen: the create and import group is a .fkBubble (see app.html), so its buttons are one tone darker by the shared template and the Create button is blue by data-kind="action". */
 #s-create>h2[data-i18n="packs.new"]{display:none}
-#s-create>.col{padding:var(--fk-gap-m);background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius)}
-#s-create>.col>.btn{background:var(--fk-tone-3);border-color:var(--line);color:var(--ink)}
 .fkBackupWarning{border:var(--fk-border) solid var(--fk-red-line)}
 .fkBackupPack{color:var(--ink);margin:var(--fk-gap-m) 0}
 .fkBackupName{display:block}
