@@ -70,10 +70,9 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 .fkFld{display:flex;gap:var(--fk-gap-m)}.fkFld label{flex:1 1 0;display:flex;flex-direction:column;align-items:center;color:var(--mute);gap:var(--fk-gap-s)}
 .fkFld input{width:100%;min-height:36px;text-align:center;padding:var(--fk-gap-s);border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 #fkHex{width:100%;min-height:40px;margin-top:var(--fk-gap-m);text-align:center;padding:var(--fk-gap-m);border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
-/* Pixel grid (made by canvas.js): the host wraps the canvas, the overlay lies over it (its display is switched by the script), the option row and the step field sit in the settings sheet. */
+/* Pixel grid (made by canvas.js): the host wraps the canvas, the overlay lies over it (its display is switched by the script), the option row (.row row--center) and the step field sit in the settings sheet. */
 .fkGridHost{position:relative;width:100%}
 .fkGridOverlay{position:absolute;left:1px;top:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;mix-blend-mode:difference;display:none}
-.fkGridRow{align-items:center}
 .fkGridOpt{display:flex;align-items:center;gap:var(--fk-gap-m)}
 .fkGridStep{width:72px;min-height:var(--fk-header-height);padding:var(--fk-gap-m);color:inherit;font:inherit;background:var(--bg);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius)}
 /* ===== section: fk-png-viewport.css ===== */

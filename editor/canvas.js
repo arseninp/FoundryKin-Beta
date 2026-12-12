@@ -19,7 +19,7 @@ function create(options){
   path.setAttribute('fill','none');path.setAttribute('stroke','rgba(255,255,255,.65)');path.setAttribute('stroke-width','1');path.setAttribute('vector-effect','non-scaling-stroke');
   overlay.appendChild(path);host.appendChild(overlay);
   var panel=doc.createElement('div'),title=doc.createElement('p'),row=doc.createElement('div'),enabledLabel=doc.createElement('label'),toggle=doc.createElement('input'),stepLabel=doc.createElement('label'),input=doc.createElement('input');
-  title.className='lbl';title.textContent=labels.title;row.className='row fkGridRow';
+  title.className='lbl';title.textContent=labels.title;row.className='row row--center';
   enabledLabel.className='fkGridOpt';toggle.type='checkbox';enabledLabel.appendChild(toggle);enabledLabel.appendChild(doc.createTextNode(labels.enabled));
   stepLabel.className='fkGridOpt';stepLabel.appendChild(doc.createTextNode(labels.step));input.type='number';input.min='1';input.step='1';input.inputMode='numeric';input.className='fkGridStep';stepLabel.appendChild(input);
   row.appendChild(enabledLabel);row.appendChild(stepLabel);panel.appendChild(title);panel.appendChild(row);settings.appendChild(panel);
