@@ -39,13 +39,13 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 /* Burgundy, solid fill with ink and line: pressed buttons. */
 .fkPngControls button[aria-pressed=true]{background:var(--red);color:var(--redink);border-color:var(--fk-red-line)}
 /* ===== section: bubble and button ===== */
-/* Component templates. A new screen or add-on writes class="fkBubble" and class="btn" and nothing else: colours, border, radius, height, padding and the pressed and disabled states come from here. There is one button template: .btn (.fkBtn is the same template under its old name until the prefix is removed everywhere). Its tone follows its place: on the page it is the bubble tone (--fk-tone-2), inside .fkBubble one step darker (--fk-tone-3); the bubble sets this once through --fk-ctl-fill. A button or bubble can take a tone by data-tone="1", "2" or "3" (a bubble then also sets the tone of its buttons one step darker). Kinds of a button: data-kind="action" (blue) and data-kind="danger" (burgundy); .on marks a selected button (blue). The bubble padding is --fk-pad. Existing components move to these templates one by one. */
+/* Component templates. A new screen or add-on writes class="fkBubble" and class="btn" and nothing else: colours, border, radius, height, padding and the pressed and disabled states come from here. There is one button template: .btn (.fkBtn and .ghost are the same template under their old names until the editor and state pickers are renamed). Its tone follows its place: on the page it is the bubble tone (--fk-tone-2), inside .fkBubble one step darker (--fk-tone-3); the bubble sets this once through --fk-ctl-fill. A button or bubble can take a tone by data-tone="1", "2" or "3" (a bubble then also sets the tone of its buttons one step darker). Kinds of a button: data-kind="action" (blue) and data-kind="danger" (burgundy); .on marks a selected button (blue). The bubble padding is --fk-pad. Existing components move to these templates one by one. */
 .fkBubble{--fk-ctl-fill:var(--fk-tone-3);padding:var(--fk-pad);background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
 .fkBubble[data-tone="1"]{background:var(--fk-tone-1);--fk-ctl-fill:var(--fk-tone-2)}
 .fkBubble[data-tone="3"]{background:var(--fk-tone-3)}
-.btn,.fkBtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--fk-gap-s);min-height:var(--fk-header-height);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);font:inherit;color:var(--ink);background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);cursor:pointer;transition:filter .1s}
-.btn:active:not(:disabled),.fkBtn:active:not(:disabled){filter:brightness(.9)}
-.btn:disabled,.fkBtn:disabled{opacity:.45;cursor:default}
+.btn,.fkBtn,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:var(--fk-gap-s);min-height:var(--fk-header-height);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);font:inherit;color:var(--ink);background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);cursor:pointer;transition:filter .1s}
+.btn:active:not(:disabled),.fkBtn:active:not(:disabled),.ghost:active:not(:disabled){filter:brightness(.9)}
+.btn:disabled,.fkBtn:disabled,.ghost:disabled{opacity:.45;cursor:default}
 .btn[data-tone="1"],.fkBtn[data-tone="1"]{background:var(--fk-tone-1)}
 .btn[data-tone="2"],.fkBtn[data-tone="2"]{background:var(--fk-tone-2)}
 .btn[data-tone="3"],.fkBtn[data-tone="3"]{background:var(--fk-tone-3)}
