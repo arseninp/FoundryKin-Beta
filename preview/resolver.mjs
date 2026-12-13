@@ -64,6 +64,17 @@ function cubeStateBindings(record,state) {
  }
  state[parameter]=value;return bindings;
 }
+/* The carried view draws the same plain model from the hand-held faces of the record. It is chosen only by hand in the display menu and is never offered for models whose parts or state need their own bindings. */
+const CARRIED_MODELS=['cube','cross'];
+function carriedFits(record) {
+ if(!CARRIED_MODELS.includes(record.model)||own(record,'bindings')||own(CUBE_STATES,record.id))return false;
+ const carried=record.carried;
+ return dictionary(carried)&&CUBE_FACES.every(face=>Array.isArray(carried[face])&&carried[face].length>0);
+}
+function carriedBindings(record,special) {
+ if(special||!carriedFits(record))throw new Error('Carried view is not available: '+record.id);
+ return record.carried;
+}
 function candleBindings(record,state) {
  if(record.model!=='candle')return null;
  if(state.lit===undefined)state.lit=false;
@@ -227,7 +238,8 @@ export function createPreviewResolver(catalog, registry, Three) {
   const slot=request.slot??(kind==='block'&&request.view!=='sprite'?record.bindings?.sheet?.[0]:undefined)??record.paths[0];
   if (typeof slot!=='string'||!available.includes(slot)) throw new Error('Texture is outside the selected object');
   const view=request.view??(kind==='item'?'sprite':'model');
-  if (view!=='model'&&view!=='sprite') throw new Error('Invalid preview view');
+  if (view!=='model'&&view!=='sprite'&&view!=='carried') throw new Error('Invalid preview view');
+  if (view==='carried'&&kind!=='block') throw new Error('Carried view needs a block');
   if (kind==='item'&&view==='model'&&(!own(record,'model')||typeof record.model!=='string'||!record.model||!dictionary(record.bindings))) throw new Error('Item model view is not assigned');
   if (kind==='block'&&view==='sprite') {
    const iconIds=forms?members.flatMap(id=>Object.values(catalog.stateGroups?.[id]?.variants??{native:id})):group?Object.values(group.variants):[selected.id];
@@ -273,10 +285,12 @@ export function createPreviewResolver(catalog, registry, Three) {
   }
   const model=base==='azalea'&&previewState.potted?'potted_azalea':base, descriptor=registry.get(model);
   const faceMap={}, shared=dictionary(record.dependencies)?record.dependencies:{};
-  if (view==='model') {
+  let special=null;
+  if (view!=='sprite') {
    const leaf=leafPreviewSelection(record,previewState);
    if(leaf)Object.assign(previewState,leaf.state);
-   const bindings=leaf?.bindings??(model==='potted_azalea'?pottedAzaleaBindings(record):azaleaBindings(record))??doorBindings(record)??pumpkinBindings(record)??cubeStateBindings(record,previewState)??candleBindings(record,previewState)??cakeBindings(record)??decoratedPotBindings(record,previewState)??conduitBindings(record,previewState)??chestBindings(record,previewState)??mossBindings(record)??pistonBindings(record)??deviceBindings(record)??stageBindings(record,previewState)??frameBindings(record)??hookBindings(record)??segmentedBindings(record)??(own(record,'bindings')?record.bindings:record.faces);
+   special=leaf?.bindings??(model==='potted_azalea'?pottedAzaleaBindings(record):azaleaBindings(record))??doorBindings(record)??pumpkinBindings(record)??cubeStateBindings(record,previewState)??candleBindings(record,previewState)??cakeBindings(record)??decoratedPotBindings(record,previewState)??conduitBindings(record,previewState)??chestBindings(record,previewState)??mossBindings(record)??pistonBindings(record)??deviceBindings(record)??stageBindings(record,previewState)??frameBindings(record)??hookBindings(record)??segmentedBindings(record)??null;
+   const bindings=view==='carried'?carriedBindings(record,special):special??(own(record,'bindings')?record.bindings:record.faces);
    if (!dictionary(bindings)||!Object.keys(bindings).length) throw new Error('Missing model bindings');
    for (const face of Object.keys(choices)) if (!own(bindings,face)) throw new Error('Unknown face choice: '+face);
    for (const [face,paths] of Object.entries(bindings)) {
@@ -293,7 +307,8 @@ export function createPreviewResolver(catalog, registry, Three) {
    if (!['down','up'].includes(previewState.direction)||typeof previewState.merged!=='boolean') throw new Error('Invalid sulfur preview state');
   }
   const buildFaces={...faceMap},buildState={...previewState},sharedPaths=[...new Set(Object.values(faceMap).filter(path=>!record.paths.includes(path)))];
-  return {object:selected,forms:forms?{...forms}:null,model,slot,paths:available,shared:sharedPaths,stages:stageCount(record),faceMap:{...faceMap},bindings:{...faceMap},state:{...previewState},scale:descriptor.scale,mode:descriptor.mode,
+  const carried=kind==='block'&&carriedFits(record)&&(view==='sprite'||!special);
+  return {object:selected,forms:forms?{...forms}:null,model,view,carried,slot,paths:available,shared:sharedPaths,stages:stageCount(record),faceMap:{...faceMap},bindings:{...faceMap},state:{...previewState},scale:descriptor.scale,mode:descriptor.mode,
    build(environment) {
     if (!dictionary(environment)) throw new Error('Invalid preview environment');
     return registry.build(model,{...environment,cur:selected.id,slot,faceMap:{...buildFaces},bindings:{...buildFaces},state:{...buildState}});
