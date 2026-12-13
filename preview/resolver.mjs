@@ -64,6 +64,22 @@ function cubeStateBindings(record,state) {
  }
  state[parameter]=value;return bindings;
 }
+/* Dispenser and dropper: Mojang lists the vertical front on the east face. Facing the side shows one horizontal front on the south face; facing up puts the vertical front on top and the top texture on the other faces. */
+function facingBindings(record,state) {
+ if(record.model!=='cube'||!['dispenser','dropper'].includes(record.id))return null;
+ const facing=state.facing===undefined?'side':state.facing;
+ if(!['side','up'].includes(facing))throw new Error('Invalid facing preview state');
+ const faces=dictionary(record.faces)?record.faces:{};
+ const single=face=>{
+  const paths=faces[face];
+  if(!Array.isArray(paths)||paths.length!==1||typeof paths[0]!=='string'||!record.paths.includes(paths[0]))throw new Error('Missing or ambiguous '+record.id+' face: '+face);
+  return [paths[0]];
+ };
+ const top=single('up'),bottom=single('down'),side=single('west'),front=single('south'),vertical=single('east');
+ if(vertical[0].split('/').pop()!==record.id+'_front_vertical')throw new Error('Unexpected '+record.id+' vertical front');
+ state.facing=facing;
+ return facing==='up'?{up:vertical,down:top,north:top,south:top,east:top,west:top}:{up:top,down:bottom,north:side,south:front,east:side,west:side};
+}
 function candleBindings(record,state) {
  if(record.model!=='candle')return null;
  if(state.lit===undefined)state.lit=false;
@@ -276,7 +292,7 @@ export function createPreviewResolver(catalog, registry, Three) {
   if (view==='model') {
    const leaf=leafPreviewSelection(record,previewState);
    if(leaf)Object.assign(previewState,leaf.state);
-   const bindings=leaf?.bindings??(model==='potted_azalea'?pottedAzaleaBindings(record):azaleaBindings(record))??doorBindings(record)??pumpkinBindings(record)??cubeStateBindings(record,previewState)??candleBindings(record,previewState)??cakeBindings(record)??decoratedPotBindings(record,previewState)??conduitBindings(record,previewState)??chestBindings(record,previewState)??mossBindings(record)??pistonBindings(record)??deviceBindings(record)??stageBindings(record,previewState)??frameBindings(record)??hookBindings(record)??segmentedBindings(record)??(own(record,'bindings')?record.bindings:record.faces);
+   const bindings=leaf?.bindings??(model==='potted_azalea'?pottedAzaleaBindings(record):azaleaBindings(record))??doorBindings(record)??pumpkinBindings(record)??facingBindings(record,previewState)??cubeStateBindings(record,previewState)??candleBindings(record,previewState)??cakeBindings(record)??decoratedPotBindings(record,previewState)??conduitBindings(record,previewState)??chestBindings(record,previewState)??mossBindings(record)??pistonBindings(record)??deviceBindings(record)??stageBindings(record,previewState)??frameBindings(record)??hookBindings(record)??segmentedBindings(record)??(own(record,'bindings')?record.bindings:record.faces);
    if (!dictionary(bindings)||!Object.keys(bindings).length) throw new Error('Missing model bindings');
    for (const face of Object.keys(choices)) if (!own(bindings,face)) throw new Error('Unknown face choice: '+face);
    for (const [face,paths] of Object.entries(bindings)) {
