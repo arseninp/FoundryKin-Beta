@@ -45,11 +45,6 @@ function utilityBindings(record) {
   return [...paths];
  };
  const named=(paths,name)=>single([...new Set(paths??[])].filter(path=>typeof path==='string'&&path.split('/').pop()===name),name);
- /* Mojang lists the vertical front on the east face of the world textures, which would draw a second hole. The preview shows one front: the east face takes the plain side the hand-held texture uses. The vertical front stays an owned, editable resource. */
- if((record.id==='dispenser'||record.id==='dropper')&&record.model==='cube') {
-  const f=record.faces??{},east=record.carried?.east;
-  return Object.fromEntries(FACES.map(face=>[face,single(face==='east'?east:f[face],record.id+' '+face)]));
- }
  if(Object.hasOwn(FIXED_PRIMITIVES,record.id)) {
   const [model,name,count]=FIXED_PRIMITIVES[record.id];
   if(record.model!==model)return null;
