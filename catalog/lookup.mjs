@@ -169,6 +169,16 @@ function resolveFaces(value, atlas, id) {
 function uniqueFaces(value) {
   return Object.fromEntries(Object.entries(value).map(([face, paths]) => [face, [...new Set(paths)]]));
 }
+/* A hand-held image counts as an icon when every carried face is the same single image, it is not also a world texture of the block, and no model part is bound to it. Banners and engine-effect sprites keep their own declared icons. */
+function carriedSprite(record, bindings) {
+  if (record.model === 'sprite' || record.model === 'banner' || !record.carried) return null;
+  const faces = Object.values(record.carried);
+  if (!faces.length || faces.some(paths => paths.length !== 1 || paths[0] !== faces[0][0])) return null;
+  const path = faces[0][0];
+  if (Object.values(record.faces).some(paths => paths.includes(path))) return null;
+  if (bindings && Object.values(bindings).some(paths => Array.isArray(paths) && paths.includes(path))) return null;
+  return path;
+}
 function normalizeBlock(id, definition, atlas, options = {}) {
   if (typeof id !== 'string' || !/^[a-z0-9_]+$/.test(id)) throw new Error('Invalid block id');
   const variants = resolveFaces(definition.textures, atlas, id);
@@ -181,7 +191,9 @@ function normalizeBlock(id, definition, atlas, options = {}) {
   const record = attachMaterialMaps({id, model: options.model ?? null, states: options.states ?? null, faces: modelFaces, carried: carriedFaces, variants, carriedVariants, icons, paths});
   if (options.existing) for (const path of record.paths) if (!own(options.existing, path)) throw new Error('Missing resource file: ' + path);
   const bindings = modelPartBindings(record);
-  return withDeclaredBindings(record,definition,bindings);
+  const sprite = carriedSprite(record, bindings);
+  const finished = sprite && !record.icons.includes(sprite) ? {...record, icons: [...record.icons, sprite].sort()} : record;
+  return withDeclaredBindings(finished,definition,bindings);
 }
 function ordered(value) {
   if (Array.isArray(value)) return value.map(ordered);
