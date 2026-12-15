@@ -209,8 +209,21 @@ function loadTga(url){
   return new Promise(resolve=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=canvas.toDataURL('image/png');});
  }).catch(()=>null);
 }
+/* Failure report: asks each source once more and records what it answered, so a missing texture says why. */
+function probeSource(url){
+ return fetch(url).then(response=>{
+  if(!response.ok)return 'HTTP '+response.status;
+  return response.arrayBuffer().then(buffer=>{
+   const bytes=new Uint8Array(buffer);
+   return 'HTTP 200, '+bytes.length+' bytes, starts '+Array.from(bytes.subarray(0,8),value=>value.toString(16).padStart(2,'0')).join(' ');
+  });
+ }).catch(error=>'no response ('+(error&&error.message||error)+')');
+}
 function loadVanillaImage(path){
- return loadImage(RAW+path+'.png').then(image=>image||loadImage(CDN+path+'.png')).then(image=>image||loadTga(RAW+path+'.tga')).then(image=>image||loadTga(CDN+path+'.tga'));
+ return loadImage(RAW+path+'.png').then(image=>image||loadImage(CDN+path+'.png')).then(image=>image||loadTga(RAW+path+'.tga')).then(image=>image||loadTga(CDN+path+'.tga')).then(image=>{
+  if(image)return image;
+  return Promise.all([probeSource(RAW+path+'.png'),probeSource(CDN+path+'.png')]).then(([raw,cdn])=>{throw new Error('Missing texture: '+path+' (raw.githubusercontent: '+raw+'; jsDelivr: '+cdn+')');});
+ });
 }
 
 export {withPreparedPreview, activePack, imageFrames, frameCanvas, createImageSource, decodeTga, loadVanillaImage};

@@ -145,6 +145,12 @@ function texturePath(name,prefix){
  if(!path||path.split('/').some(part=>!part||part==='.'||part==='..')||/[\\\u0000-\u001f]/.test(path))throw new Error('Unsafe texture path: '+name);
  return path;
 }
+/* Size and first bytes of a file given as base64, for error reports. */
+function describeBytes(encoded){
+ let head='';
+ try{head=Array.from(atob(encoded.slice(0,16)).slice(0,8),char=>char.charCodeAt(0).toString(16).padStart(2,'0')).join(' ');}catch(error){head='unreadable';}
+ return Math.floor(encoded.length*3/4)+' bytes, starts '+(head||'empty');
+}
 function createPackImport(options){
  let pending=null;
  function current(operation){return pending===operation&&!operation.controller.signal.aborted&&options.current();}
@@ -168,19 +174,20 @@ function createPackImport(options){
    try{document=JSON.parse(text.replace(/^\uFEFF/,''));}catch(error){options.say('msg.bad_manifest');return false;}
    const header=document.header||{},modules=document.modules||[];
    const names=Object.keys(archive.files).filter(name=>name.indexOf(prefix+'textures/')===0&&/\.png$/i.test(name)&&!archive.files[name].dir);
-   const textures=[],seen=new Set();let total=0;
+   const textures=[],seen=new Set(),bad=[];let total=0;
    for(const name of names){
     const path=texturePath(name,prefix),key=path.toLowerCase();
     if(seen.has(key))throw new Error('Duplicate texture path: '+name);
     seen.add(key);
     const encoded=await archive.file(name).async('base64');if(!current(operation))return false;
-    if(!encoded.startsWith('iVBORw0KGgo'))throw new Error('Not a PNG file: '+name);
+    if(!encoded.startsWith('iVBORw0KGgo')){bad.push(name+' ['+describeBytes(encoded)+']');continue;}
     total+=encoded.length;if(total>4000000){options.say('msg.too_big');return false;}
     textures.push({path,data:'data:image/png;base64,'+encoded});
    }
+   if(bad.length)throw new Error('Not a PNG file: '+bad.slice(0,3).join('; ')+(bad.length>3?'; ...':'')+' ('+bad.length+' of '+names.length+' textures)');
    const iconFile=archive.file(prefix+'pack_icon.png');
    const icon=iconFile?await iconFile.async('base64'):'';if(!current(operation))return false;
-   if(icon&&!icon.startsWith('iVBORw0KGgo'))throw new Error('Not a PNG file: '+prefix+'pack_icon.png');
+   if(icon&&!icon.startsWith('iVBORw0KGgo'))throw new Error('Not a PNG file: '+prefix+'pack_icon.png ['+describeBytes(icon)+']');
    if(options.getData()!==root||JSON.stringify(root)!==before)throw new Error('Packs changed during import; retry the import');
    total+=icon.length;if(total>4000000){options.say('msg.too_big');return false;}
    if(before.length+total*1.4>5000000){options.say('msg.no_space',{mb:Math.round(total/1e5)/10});return false;}
