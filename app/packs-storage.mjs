@@ -151,6 +151,21 @@ function describeBytes(encoded){
  try{head=Array.from(atob(encoded.slice(0,16)).slice(0,8),char=>char.charCodeAt(0).toString(16).padStart(2,'0')).join(' ');}catch(error){head='unreadable';}
  return Math.floor(encoded.length*3/4)+' bytes, starts '+(head||'empty');
 }
+/* Some tools write BMP, JPEG or WebP under a .png name and the game still reads them. The browser decodes such a file and it is stored as PNG; outside a browser, or when decoding fails, null is returned and the caller reports the file. */
+async function toPngBase64(encoded){
+ if(typeof createImageBitmap!=='function'||typeof document==='undefined'||typeof Blob!=='function')return null;
+ try{
+  const bytes=Uint8Array.from(atob(encoded),char=>char.charCodeAt(0));
+  const bitmap=await createImageBitmap(new Blob([bytes]));
+  const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+  const context=canvas.getContext('2d');
+  if(!context){if(typeof bitmap.close==='function')bitmap.close();return null;}
+  context.drawImage(bitmap,0,0);
+  if(typeof bitmap.close==='function')bitmap.close();
+  const url=canvas.toDataURL('image/png');
+  return url.startsWith('data:image/png;base64,')?url.slice('data:image/png;base64,'.length):null;
+ }catch(error){return null;}
+}
 function createPackImport(options){
  let pending=null;
  function current(operation){return pending===operation&&!operation.controller.signal.aborted&&options.current();}
@@ -179,15 +194,23 @@ function createPackImport(options){
     const path=texturePath(name,prefix),key=path.toLowerCase();
     if(seen.has(key))throw new Error('Duplicate texture path: '+name);
     seen.add(key);
-    const encoded=await archive.file(name).async('base64');if(!current(operation))return false;
-    if(!encoded.startsWith('iVBORw0KGgo')){bad.push(name+' ['+describeBytes(encoded)+']');continue;}
+    let encoded=await archive.file(name).async('base64');if(!current(operation))return false;
+    if(!encoded.startsWith('iVBORw0KGgo')){
+     const converted=await toPngBase64(encoded);if(!current(operation))return false;
+     if(!converted){bad.push(name+' ['+describeBytes(encoded)+']');continue;}
+     encoded=converted;
+    }
     total+=encoded.length;if(total>4000000){options.say('msg.too_big');return false;}
     textures.push({path,data:'data:image/png;base64,'+encoded});
    }
    if(bad.length)throw new Error('Not a PNG file: '+bad.slice(0,3).join('; ')+(bad.length>3?'; ...':'')+' ('+bad.length+' of '+names.length+' textures)');
    const iconFile=archive.file(prefix+'pack_icon.png');
-   const icon=iconFile?await iconFile.async('base64'):'';if(!current(operation))return false;
-   if(icon&&!icon.startsWith('iVBORw0KGgo'))throw new Error('Not a PNG file: '+prefix+'pack_icon.png ['+describeBytes(icon)+']');
+   let icon=iconFile?await iconFile.async('base64'):'';if(!current(operation))return false;
+   if(icon&&!icon.startsWith('iVBORw0KGgo')){
+    const converted=await toPngBase64(icon);if(!current(operation))return false;
+    if(!converted)throw new Error('Not a PNG file: '+prefix+'pack_icon.png ['+describeBytes(icon)+']');
+    icon=converted;
+   }
    if(options.getData()!==root||JSON.stringify(root)!==before)throw new Error('Packs changed during import; retry the import');
    total+=icon.length;if(total>4000000){options.say('msg.too_big');return false;}
    if(before.length+total*1.4>5000000){options.say('msg.no_space',{mb:Math.round(total/1e5)/10});return false;}
