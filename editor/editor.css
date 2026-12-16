@@ -17,7 +17,7 @@ body.fk-search main{padding:var(--fk-header-start) var(--fk-page-side) 28px}
 .seg button.on{border-color:var(--fk-acc-line)}
 #texturePanel{margin:var(--fk-gap-m) 0;padding:var(--fk-gap-m);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-2)}
 #texturePanel>#slots{margin:0;padding:0;border:0;border-radius:0;background:transparent}
-#shapes{height:auto;max-height:none;min-height:50px;flex-wrap:wrap;align-items:center;gap:var(--fk-gap-s);padding:var(--fk-gap-s);overflow:visible}
+#shapes{width:100%;height:auto;max-height:none;min-height:50px;flex-wrap:wrap;align-items:center;gap:var(--fk-gap-s);padding:var(--fk-gap-s);overflow:visible}
 #frames{display:none;align-items:center;gap:var(--fk-gap-s);margin-top:var(--fk-gap-m);padding:var(--fk-gap-s)}
 #frames button{flex:0 0 48px}
 #frames span{flex:1 1 auto;text-align:center}
