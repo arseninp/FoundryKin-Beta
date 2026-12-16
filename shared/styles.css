@@ -15,18 +15,20 @@ button,input,select,textarea{font-family:inherit;font-weight:inherit}
 /* One template for everything that appears or disappears (--fk-anim). Users who reduce motion get none; the hidden and shown states below stay the same, only without the transition. A new component is added to the lists in this section and nowhere else.
    Appear: elements created or shown by display fade in with a keyframe (backwards fill only, so no stacking context stays after it ends).
    Appear and disappear: elements that stay in the page and are switched by a class (.fkBack.on), by an inline display:none (popup menus, the message toast) or by an inline visibility:hidden (editor panels while an object loads) are faded with opacity and visibility, which works in every browser.
-   Open and close: every <details> in the app (settings groups, resource groups, shared-texture block) is animated by the one rule on its ::details-content below, so no list needs its own. Only opacity and transform change, which the browser draws without laying the page out again; the height is deliberately not animated, because on the long lists and over the live 3D view it made every frame slow. The space of a list opens and closes at once, its content fades and moves 4px. */
+   Open and close: every <details> in the app (settings groups, resource groups, shared-texture block) is animated by the one rule on its ::details-content below, so no list needs its own: the height slides and the content fades (the height slides only where the browser supports interpolate-size, Chrome and Edge; elsewhere it changes at once). Scroll anchoring is off on the page and on the shell screens, because while a list grows the browser would otherwise scroll the page by itself on every frame and the opening looked jerky. */
 @keyframes fk-in{from{opacity:0}to{opacity:1}}
 /* Shown-by-display elements: an inline display:none is turned into an invisible but present state, so it can fade out. */
 .fkMenu[style*="display: none"],#msg[style*="display: none"]{display:block!important;opacity:0;visibility:hidden}
 /* Editor panels hidden while an object loads (inline visibility:hidden) are also transparent, so they fade. */
 #resourceInfo[style*="visibility: hidden"],#ed[style*="visibility: hidden"],#slots[style*="visibility: hidden"],#shapesRow[style*="visibility: hidden"],#frames[style*="visibility: hidden"],#toolsPanel[style*="visibility: hidden"]{opacity:0}
+html,.screen{overflow-anchor:none}
 @media(prefers-reduced-motion:no-preference){
  .screen.on,.card,.tcard,.fkMenu,#msg,.fk-edit-part,.fk-header--find,.fkc:has(img[src]){animation:fk-in var(--fk-anim) ease-out backwards}
  .fkBack,.fkMenu,#msg,#resourceInfo,#ed,#slots,#shapesRow,#frames,#toolsPanel{transition:opacity var(--fk-anim) ease-out,visibility var(--fk-anim) ease-out}
  .fkSheet{transition:transform var(--fk-anim) ease-out}
- details::details-content{opacity:0;transform:translateY(calc(var(--fk-gap-s) * -1));transition:opacity var(--fk-anim) ease-out,transform var(--fk-anim) ease-out,content-visibility var(--fk-anim) allow-discrete}
- details[open]::details-content{opacity:1;transform:none}
+ :root{interpolate-size:allow-keywords}
+ details::details-content{opacity:0;block-size:0;overflow-y:clip;transition:opacity var(--fk-anim) ease-out,block-size var(--fk-anim) ease-out,content-visibility var(--fk-anim) allow-discrete}
+ details[open]::details-content{opacity:1;block-size:auto}
 }
 /* Edge fades: content scrolling under the floating header or the bottom edge fades into the page colour. They sit under the header and the bottom bar and never take taps. */
 body::before,body::after{content:'';position:fixed;left:0;right:0;pointer-events:none;z-index:var(--fk-z-fade)}
