@@ -101,7 +101,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 .fkStatePanel>*+*{margin-top:var(--fk-gap-s)}
 .fkStatePanel>.lbl{margin:0}
 .fkStatePanel .fkStateRow{background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
-.fkStatePanel .fkStateValue{color:inherit;font-size:inherit}
+.fkStatePanel .fkStateValue{color:inherit}
 .fkStatePanel .fkStateRow{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);width:100%;padding:var(--fk-gap-m);min-height:var(--fk-header-height);font:inherit;text-align:left;box-sizing:border-box}
 .fkStateValue{color:var(--mute);text-align:right;overflow-wrap:anywhere}
 .fkStateOptions{display:flex;flex-direction:column;gap:var(--fk-gap-s)}
