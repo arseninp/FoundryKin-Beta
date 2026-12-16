@@ -95,7 +95,9 @@ function createPackBackupUI(options){
  function el(tag,cls,text){const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
  function button(key,action,kind){const node=el('button','btn');node.type='button';node.dataset.backupLabel=key;if(kind)node.dataset.kind=kind;node.textContent=t(key);node.addEventListener('click',action);return node;}
  const list=doc.getElementById('packList');
- const screen=el('section','screen'),form=el('form'),packName=el('p','fkBackupPack'),label=el('label','lbl fkBackupName'),input=el('input'),warning=el('div','tcard fkBackupWarning'),warningText=el('p'),localText=el('p','lbl'),formError=el('p','lbl'),submitRow=el('div','row'),submit=el('button','btn');
+ const screen=el('section','screen'),form=el('form'),packName=el('p','fkBackupPack'),label=el('label','lbl fkBackupName'),input=el('input'),warning=el('div','tcard fkBackupWarning'),warningText=el('p'),localText=el('p','lbl'),formError=el('p','lbl fkNote'),submitRow=el('div','row'),submit=el('button','btn');
+ /* The form error is a burgundy note (see the status template); it has no text, and so no frame, until something fails. */
+ function setFormError(text){formError.textContent=text;if(text)formError.dataset.status='danger';else delete formError.dataset.status;}
  screen.id='s-backup';input.type='text';input.id='backupName';input.autocomplete='off';label.htmlFor=input.id;input.setAttribute('aria-describedby','backupWarning');warning.id='backupWarning';warning.dataset.status='warning';
  submit.type='submit';submit.dataset.kind='action';formError.setAttribute('role','alert');warning.appendChild(warningText);warning.appendChild(localText);submitRow.appendChild(submit);
  for(const node of [packName,label,input,warning,formError,submitRow])form.appendChild(node);
@@ -139,19 +141,19 @@ function createPackBackupUI(options){
  function open(id){
   if(pending||!isCurrent(id,'create')||!getPack(id))return;
   try{if(store.read(id)){renderCards();return;}}catch(error){fail(id,error);return;}
-  cancel();draft={id,initial:''};input.value='';formError.textContent='';renderScreen();openScreen('backup',id);
+  cancel();draft={id,initial:''};input.value='';setFormError('');renderScreen();openScreen('backup',id);
  }
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(!draft||pending||!isCurrent(draft.id,'backup'))return;
-  const owner=draft,pack=getPack(owner.id);if(!pack){formError.textContent=t('changed');return;}
+  const owner=draft,pack=getPack(owner.id);if(!pack){setFormError(t('changed'));return;}
   let operation;
   try{
-   operation=begin();formError.textContent='';
+   operation=begin();setFormError('');
    const result=store.save(pack,input.value,{signal:operation.signal});
    if(result&&typeof result.then==='function')await result;
    if(!current(operation,owner.id,'backup')||draft!==owner)return;
   }catch(error){
-   if(draft===owner&&(!operation||current(operation,owner.id,'backup')))formError.textContent=errorText(error);
+   if(draft===owner&&(!operation||current(operation,owner.id,'backup')))setFormError(errorText(error));
    operation?.controller.abort();return;
   }finally{if(operation)finish(operation);}
   draft=null;back();notice(t('created'));

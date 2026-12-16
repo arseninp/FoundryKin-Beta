@@ -89,7 +89,7 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .fkSettingsChoice{display:flex;width:100%;justify-content:space-between;text-align:left}
 #top .fkHead{margin-bottom:0}
 #fkSettingsChoiceDialog .fkHead{margin-bottom:var(--fk-gap-m)}
-.fkSettingsBody .btn:not([data-kind]),.fkSettingsBody input,.fkSettingsBody select{background:var(--fk-tone-3)}
+.fkSettingsBody .btn:not([data-kind]):not(.on),.fkSettingsBody input,.fkSettingsBody select{background:var(--fk-tone-3)}
 .fkSettingsBody>.lbl:last-child{margin-bottom:0}
 .fkSettingsBody h2{margin-top:var(--fk-gap-m)}
 .fkSettingsDanger{border:var(--fk-border) solid var(--fk-red-line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);margin-top:var(--fk-gap-m)}
