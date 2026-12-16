@@ -30,7 +30,7 @@ Icons: icon files are linked to blocks in the item atlas by catalog/rules-identi
 - Status: data-status (accent, danger, warning) on blocks, data-kind (action, danger, warning) on buttons, .fkNote for text blocks, the #msg toast takes status by message key. A block that sets its own background or border hides the status; read --fk-fill and --fk-line instead.
 - Templates: .btn, .fkBtn, .fkBubble, .fkResourceRow (shared-texture and resource-group rows; the row itself carries the frame).
 - Sheets: every sheet is built by FKM.createSheet (shared/base.js): backdrop .fkBack, .fkSheet, .fkHead, title, body, backdrop tap, Escape, arrows. A screen never makes its own sheet markup or key handler for it.
-- Press feedback: one rule for button, summary, .btn, .fkBtn, .ghost, [role=button]; darken and 1px down. A pressable element must carry its own border. Colour swatches do not darken.
+- Press feedback: one rule for button, summary, .btn, .fkBtn, [role=button]; darken and 1px down. A pressable element must carry its own border. Colour swatches do not darken.
 - Typography: sizes and weights only in the typography section of shared/styles.css, five variants t1, t2, t2b, t3, t4 (tokens --fk-t*), enforced by tests/repo/typography.test.mjs.
 - Motion: one motion section. Pages and sheets fade with --fk-anim; details open and close with an opacity transition on ::details-content with content-visibility, --fk-anim-fast, without any height animation. Reduced motion respected.
 
