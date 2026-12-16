@@ -6,7 +6,7 @@ Only what is not done or not verified. Finished: delete the line, add one line t
 2. Motion in shared/styles.css depends on inline style text [style*=display: none] and [style*=visibility: hidden]; a write without the space disables fade-out.
 3. Replace the parent.document couplings of the editor (see Shape in docs/index.md) with calls through FKE.
 4. Help buttons b1 (header) and b2 (#fkSvc) are built by one mkBtn() and open one sheet.
-5. Inline styles that should be classes: editor/tools.js, editor/canvas.js and editor/session.mjs only set dynamic geometry inline. The category menu in editor/panels.js still sets left and top from the button position and its fixed 224px width in the position maths.
+5. Inline styles: editor/tools.js, editor/canvas.js and editor/session.mjs set only dynamic geometry inline, and the category menu in editor/panels.js sets left and top from the button position. Nothing is left to move to classes unless the owner wants those moved too.
 6. shared/base.js swap() animates the state panel height and rows in JavaScript (Web Animations, reads --fk-anim), outside the motion section of shared/styles.css: move it to CSS or accept it.
 
 ## Features and data

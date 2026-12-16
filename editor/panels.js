@@ -18,9 +18,11 @@ filterButton.setAttribute('aria-haspopup','menu');filterButton.setAttribute('ari
 var helpSlot=$('#fkHelpSlot');helpSlot.parentNode.insertBefore(filterHost,helpSlot);
 var filterPanel=document.createElement('div');filterPanel.id='fkCategoryMenu';filterPanel.className='fkMenu';filterPanel.setAttribute('role','menu');document.body.appendChild(filterPanel);
 function updateFilter(){var row=categories.filter(function(x){return x[0]===category})[0],label=(FK.lang()==='ru'?'Категория: ':'Category: ')+categoryLabel(row);filterButton.title=label;filterButton.setAttribute('aria-label',label);filterButton.classList.toggle('on',category!=='all')}
+/* The menu is shown first and its width is measured, so the width is set only in editor/editor.css; the menu is right-aligned to its button, 8px from the screen edges. */
 var filterMenu={triggers:[filterButton],show:function(){
   filterPanel.innerHTML='';categories.forEach(function(row){var button=document.createElement('button');button.type='button';button.textContent=categoryLabel(row);button.setAttribute('role','menuitemradio');button.setAttribute('aria-checked',String(category===row[0]));button.classList.toggle('on',category===row[0]);button.addEventListener('click',function(){var changed=category!==row[0];category=row[0];updateFilter();M.close();if(changed){clearTimeout(tmr);savedY=0;render();window.scrollTo(0,0)}filterButton.focus({preventScroll:true})});filterPanel.appendChild(button)});
-  var rect=filterButton.getBoundingClientRect();filterPanel.style.left=Math.max(8,Math.min(innerWidth-232,rect.right-224))+'px';filterPanel.style.top=(rect.bottom+6)+'px';filterPanel.style.display='block';filterButton.setAttribute('aria-expanded','true');
+  filterPanel.style.display='block';
+  var rect=filterButton.getBoundingClientRect(),width=filterPanel.offsetWidth;filterPanel.style.left=Math.max(8,Math.min(innerWidth-width-8,rect.right-width))+'px';filterPanel.style.top=(rect.bottom+6)+'px';filterButton.setAttribute('aria-expanded','true');
 },hide:function(){filterPanel.style.display='none';filterButton.setAttribute('aria-expanded','false')}};
 filterButton.addEventListener('click',function(){M.toggle(filterMenu)});
 document.addEventListener('pointerdown',function(e){if(M.cur===filterMenu&&!filterPanel.contains(e.target)&&!filterButton.contains(e.target))M.close()},true);updateFilter();
