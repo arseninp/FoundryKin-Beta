@@ -18,3 +18,5 @@
 2026-12-16 | done | typography test knows five variants; owner reports latest commits green in Validate
 2026-12-16 | verified | owner reports manual checks of versions 0.9.103 to 0.9.124 as fine
 2026-12-16 | decision | docs are four live files: AGENTS, index (structure), open (todo), log-N (journal)
+2026-12-16 | decision | file size limit stays 33000 bytes: agent tools do not show a file much past 40000 and the owner would send it by hand
+2026-12-16 | decision | one task is one commit with one version bump, all its files together

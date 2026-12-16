@@ -5,7 +5,7 @@ Read order: this file, docs/index.md (structure), docs/open.md (todo). docs/log-
 
 ## Rules
 - Bump FK_V in shared/version.js in the same commit as every code change. It only busts caches. Docs-only commits need no bump.
-- Every tracked js/mjs/css/html/md/json/yml file must stay below 33000 bytes (scripts/validate.mjs). Split a file before it passes about 30000.
+- Every tracked js/mjs/css/html/md/json/yml file must stay below 33000 bytes (scripts/validate.mjs). Agent tools do not show a file much past 40000 bytes and the owner would have to send it by hand, so the limit stays. Split a file before it passes about 30000.
 - Each source file starts with a header comment: path - purpose. Map: docs/index.md. Keep it true when behaviour moves. To list all purposes: search the repo for Map: docs/index.md.
 - Page file lists live only in shared/boot.js. The html pages hold no versions and no file lists.
 - Never rename fk* identifiers, storage keys, or FKAPI/FKE names. Old class names (.ghost, .fkBtn) are cleaned up only while touching the same code, never in their own commit.
@@ -16,7 +16,7 @@ Read order: this file, docs/index.md (structure), docs/open.md (todo). docs/log-
 
 ## Safe changes
 - Before editing, read the whole file and search the repo (code, tests, boot.js aliases, html) for every user of the symbol you change.
-- One purpose per commit. Touch only what the task needs; no drive-by refactors.
+- One task is one commit and one version bump, with all its files together. Do not split one change into several commits or versions. Touch only what the task needs; no drive-by refactors.
 - Fix the cause with the smallest change. No fallback that hides an error: fail with a message that names the cause (file, size, first bytes, HTTP status).
 - Respect single owners: pack writes only through createPackWriter, editor state only through FKAPI, versions only in shared/version.js.
 - When behaviour changes, update or add the test in the mirrored tests/ folder. Never weaken a test to make it pass.
