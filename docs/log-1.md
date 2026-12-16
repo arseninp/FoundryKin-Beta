@@ -30,3 +30,4 @@
 2026-12-16 | decision | owner allowed splitting the sheet unification (open.md item 1) into one commit per file; owner postpones all checks until the code is done
 2026-12-16 | done | FKM.createSheet added in shared/base.js, app/settings.js moved to it, tests/shared/menu-sheet.test.mjs added; version 0.9.127; not run by the agent
 2026-12-16 | done | state picker moved to FKM.createSheet (close function, Escape and arrows from the sheet); version 0.9.128; not run by the agent
+2026-12-16 | done | palette sheet moved to FKM.createSheet; its own backdrop and key handlers removed; version 0.9.129; not run by the agent

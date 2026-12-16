@@ -10,8 +10,8 @@ export function createEditorPalettes(o){
  function act(text,action,kind){const n=el('button','fkBtn',text);n.type='button';if(kind)n.dataset.kind=kind;n.onclick=action;return n}
  const select=o.button,caption=el('span','fkPalName'),arrow=el('span','fkPalArrow','▾');
  arrow.setAttribute('aria-hidden','true');select.append(caption,arrow);
- const panel=el('div','fkBack'),sheet=el('section','fkSheet'),head=el('div','fkHead'),title=el('span','fkTitle'),body=el('div'),error=el('p','lbl');
- panel.id='fkPaletteDialog';title.id=panel.id+'Title';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby',title.id);error.setAttribute('role','status');head.appendChild(title);sheet.append(head,body,error);panel.appendChild(sheet);doc.body.appendChild(panel);
+ const ui=manager.createSheet({id:'fkPaletteDialog',doc}),panel=ui.panel,title=ui.title,body=ui.body,error=el('p','lbl');
+ error.setAttribute('role','status');ui.sheet.appendChild(error);
  select.setAttribute('aria-haspopup','dialog');select.setAttribute('aria-controls',panel.id);select.setAttribute('aria-expanded','false');
  function current(){return state.palettes.find(p=>p.id===state.active)||null}
  function colors(){const p=current();return (p?p.colors:o.recent()).slice()}
@@ -45,17 +45,14 @@ export function createEditorPalettes(o){
    function save(){if(manager.cur!==menu||!o.ready())return;try{store.create(name.value,snapshot);refresh();manager.close();o.saved()}catch(e){fail(e)}}
    form.onsubmit=e=>{e.preventDefault();save()};actions.append(button(L('Save','Сохранить'),save),button(L('Cancel','Отмена'),()=>manager.close()));form.append(label,name,preview,actions);body.appendChild(form);focus=name;
   }
-  panel.classList.add('on');trigger.setAttribute('aria-expanded','true');(focus||body.querySelector('button:not(:disabled)')||body).focus();
- },hide(){panel.classList.remove('on');if(trigger){trigger.setAttribute('aria-expanded','false');if(trigger.isConnected)trigger.focus()}}};
+  ui.show();trigger.setAttribute('aria-expanded','true');(focus||body.querySelector('button:not(:disabled)')||body).focus();
+ },hide(){ui.hide();if(trigger){trigger.setAttribute('aria-expanded','false');if(trigger.isConnected)trigger.focus()}}};
  function open(next,b){if(!o.ready())return;if(manager.cur===menu)manager.close();mode=next;ask=null;trigger=b;menu.triggers=[b];manager.open(menu)}
  /* A chosen colour of the Mix shows a minus in its top right corner; a tap there forgets the colour. Saved palettes are not edited here. */
  function forget(c){try{const next=o.recent().filter(x=>x!==c);localStorage.setItem('fk_hist',JSON.stringify(next));o.setRecent(next);o.changed()}catch(e){report(e)}}
  function chosen(e){const b=e.target.closest&&e.target.closest('.fkSw');return b&&o.swatches.contains(b)&&state.active===null&&b.classList.contains('on')&&o.ready()?b:null}
  o.swatches.addEventListener('click',e=>{const b=chosen(e);if(!b)return;const r=b.getBoundingClientRect();if(e.clientX<r.right-24||e.clientY>r.top+24)return;e.preventDefault();e.stopPropagation();forget(b.dataset.c)},true);
  o.swatches.addEventListener('keydown',e=>{if(e.key!=='Delete'&&e.key!=='Backspace')return;const b=chosen(e);if(!b)return;e.preventDefault();forget(b.dataset.c)});
- panel.addEventListener('click',e=>{if(e.target===panel)manager.close()});
- function keys(e){if(manager.cur!==menu)return;if(e.key==='Escape'){e.preventDefault();manager.close();return}const items=[...body.querySelectorAll('button,input')].filter(n=>!n.disabled),i=items.indexOf(doc.activeElement);let n;if(e.key==='Tab')n=(i+(e.shiftKey?-1:1)+items.length)%items.length;else if(mode==='choose'&&e.key==='ArrowDown')n=(i+1)%items.length;else if(mode==='choose'&&e.key==='ArrowUp')n=(i-1+items.length)%items.length;else return;if(items.length){e.preventDefault();items[n].focus()}}
- panel.addEventListener('keydown',keys);
  function leave(){ask=null;if(manager.cur===menu)manager.close()}
  window.addEventListener('storage',e=>{if(e.key!==null&&e.key!==PALETTE_KEY&&e.key!=='fk_hist')return;if(e.key===null||e.key==='fk_hist')try{o.setRecent(store.recent())}catch(error){report(error)}refresh();o.changed()});
  refresh();return {colors:queue=>{const p=current();return p?p.colors:queue},open:()=>open('choose',select),leave};
