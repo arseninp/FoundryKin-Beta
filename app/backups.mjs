@@ -93,10 +93,10 @@ function createPackBackupUI(options){
  let draft=null,generation=0,pending=false,pendingController=null,rows=new Map();
  function t(key){return TEXT[options.lang()==='ru'?'ru':'en'][key];}
  function el(tag,cls,text){const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
- function button(key,action){const node=el('button','btn');node.type='button';node.dataset.backupLabel=key;node.textContent=t(key);node.addEventListener('click',action);return node;}
+ function button(key,action,kind){const node=el('button','btn');node.type='button';node.dataset.backupLabel=key;if(kind)node.dataset.kind=kind;node.textContent=t(key);node.addEventListener('click',action);return node;}
  const list=doc.getElementById('packList');
  const screen=el('section','screen'),form=el('form'),packName=el('p','fkBackupPack'),label=el('label','lbl fkBackupName'),input=el('input'),warning=el('div','tcard fkBackupWarning'),warningText=el('p'),localText=el('p','lbl'),formError=el('p','lbl'),submitRow=el('div','row'),submit=el('button','btn');
- screen.id='s-backup';input.type='text';input.id='backupName';input.autocomplete='off';label.htmlFor=input.id;input.setAttribute('aria-describedby','backupWarning');warning.id='backupWarning';
+ screen.id='s-backup';input.type='text';input.id='backupName';input.autocomplete='off';label.htmlFor=input.id;input.setAttribute('aria-describedby','backupWarning');warning.id='backupWarning';warning.dataset.status='warning';
  submit.type='submit';submit.dataset.kind='action';formError.setAttribute('role','alert');warning.appendChild(warningText);warning.appendChild(localText);submitRow.appendChild(submit);
  for(const node of [packName,label,input,warning,formError,submitRow])form.appendChild(node);
  screen.appendChild(form);doc.getElementById('screens').appendChild(screen);
@@ -120,7 +120,7 @@ function createPackBackupUI(options){
     const info=el('p','lbl'),error=el('p','lbl'),actions=el('div','fkBackupActions');error.setAttribute('role','alert');
     const name=card.querySelector('.pk .n');name.appendChild(info);name.appendChild(error);
     const group=card.querySelector('.acts');group.insertBefore(actions,texture.nextSibling);
-    row={card,info,error,actions,create:button('create',()=>open(id)),restore:button('restore',()=>restore(id)),remove:button('remove',()=>remove(id))};
+    row={card,info,error,actions,create:button('create',()=>open(id)),restore:button('restore',()=>restore(id)),remove:button('remove',()=>remove(id),'danger')};
     for(const node of [row.create,row.restore,row.remove])actions.appendChild(node);
    }
    rows.set(id,row);row.error.textContent='';row.error.hidden=true;
