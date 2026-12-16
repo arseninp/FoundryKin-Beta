@@ -199,7 +199,7 @@ function create(anchor,changed,options){
   choices.setAttribute('aria-label',title.textContent);
   var selected=null,previews=options.preview?previewQueue(snapshot):null;snapshot.previews=previews;
   snapshot.item.values.forEach(function(option){
-   var button=mk('button','ghost fkStateOption'),active=values[current][snapshot.item.key]===option.value;
+   var button=mk('button','btn fkStateOption'),active=values[current][snapshot.item.key]===option.value;
    button.type='button';button.setAttribute('role','radio');button.setAttribute('aria-checked',String(active));button.classList.toggle('on',active);
    if(previews){
     var load=options.preview(snapshot.item,option);
@@ -249,7 +249,7 @@ function create(anchor,changed,options){
   close(false);current=id;schema=next;values[id]=state;host.textContent='';visible();if(!schema)return;
   host.appendChild(mk('p','lbl',text(['Model state — preview only','Состояние модели — только просмотр'])));
   schema.forEach(function(item){
-   var button=mk('button','ghost fkStateRow'),valueNode=mk('span','fkStateValue');button.type='button';
+   var button=mk('button','btn fkStateRow'),valueNode=mk('span','fkStateValue');button.type='button';
    button.appendChild(mk('span','',text(item.label)));button.appendChild(valueNode);
    valueNode.textContent=text(item.values.filter(function(option){return option.value===state[item.key]})[0].label)+' ▾';
    button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
