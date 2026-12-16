@@ -3,17 +3,17 @@ Only what is not done or not verified. Finished: delete the line, add one line t
 
 ## UI rebuild, in this order (each a separate commit, owner checks on phone)
 1. editor/session.mjs .fkResourceRow is in no typography list, so it renders t2b while neighbour buttons (#slots button) are t3: add it to the t3 list. Remove unused token --find in :root.
-2. One sheet component (.fkBack + .fkSheet + .fkHead + keys Tab, Escape, arrows) for help (editor/panels.js), theme and language (app/settings.js), palettes (editor/palettes.mjs); each builds its own now.
+2. One sheet component (.fkBack + .fkSheet + .fkHead + keys Tab, Escape, arrows) for help (editor/panels.js), theme and language (app/settings.js), palettes (editor/palettes.mjs); each builds its own now. editor/tools.js and app/backups.mjs also mention fkBack: check whether they use the shared sheet.
 3. One button template in the editor instead of id rules in editor/editor.css (#fkTop button, #tools .seg button, #shapes button, #frames button, #fkPalBtn, .fkPick, .fkMenu button, #fkPaletteDialog .fkPaletteDelete) and the bare button reset; they override data-kind. Remove .ghost and fkHelpBtn from editor/panels.js, app/settings.js, editor/palettes.mjs.
 4. Category menu in editor/panels.js sets width 224px, max-height 65vh and position from JS: use the sheet or a class.
 5. Title pill in app/shell.js head(name,pill) is an HTML string; .fkTn 20px and .fkTf 12px shrink 1 and 3; .fkHead serves pill and sheets with a #top .fkHead patch in app/app.css. Make a component, keep .fkHead for sheets only.
-6. Status on remaining blocks: editor help errors and info (errText, catText, infoText in editor/panels.js) are plain p.lbl; editor #msg toast in editor/editor.css is grey; .card, .fkc, .fkError, .fkSettingsDanger set their own fill and border and hide status; .tcard and #msg already read --fk-fill and --fk-line.
+6. Status on remaining blocks: editor help errors and info (errText, catText, infoText in editor/panels.js) are plain p.lbl; the editor #msg in editor/editor.css is grey, while the shell #msg in app/app.css already reads --fk-fill and --fk-line; .card, .fkc, .fkError, .fkSettingsDanger set their own fill and border and hide status; .tcard already reads them.
 7. Motion in shared/styles.css depends on inline style text [style*=display: none] and [style*=visibility: hidden]; a write without the space disables fade-out.
-8. Typography depends on rule order (typography section last, components use font:inherit); .fkStatePanel .fkStateValue{font-size:inherit} sits outside the section.
-9. #fkBack in editor/panels.js clicks parent.document #back; theme is read from parent.document in editor/core.js.
+8. Typography depends on rule order (typography section last among component rules, components use font:inherit); .fkStatePanel .fkStateValue{font-size:inherit} sits outside the section.
+9. Replace the parent.document couplings of the editor (see Shape in docs/index.md) with calls through FKE.
 10. meta color-scheme only light in app.html and index.html while a dark theme exists; dark look of system controls not checked.
 11. Help buttons b1 (header) and b2 (#fkSvc) are built by one mkBtn() and open one sheet.
-12. Not fully read, may hold more inline styles: editor/tools.js, editor/canvas.js, editor/session.mjs, app/packs-screens.mjs, shared/boot.js, shared/base.js.
+12. Not fully read, may hold more inline styles: editor/tools.js, editor/canvas.js, editor/session.mjs, app/packs-screens.mjs, shared/base.js.
 
 ## Features and data
 - Find search by file name (query dye_powder shows cards using that file). Decide first: what counts as a file name, all faces and states, how to show which file matched.
