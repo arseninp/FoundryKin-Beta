@@ -6,12 +6,12 @@ Read order: this file, docs/index.md (structure), docs/open.md (todo). The journ
 ## Rules
 - Bump FK_V in shared/version.js in the same commit as every code change. It only busts caches. Docs-only commits need no bump.
 - Every tracked js/mjs/css/html/md/json/yml file must stay below 33000 bytes (scripts/validate.mjs). Agent tools do not show a file much past 40000 bytes and the owner would have to send it by hand, so the limit stays. Split a file before it passes about 30000.
-- Each source file starts with a header comment: path - purpose. Map: docs/index.md. Keep it true when behaviour moves. To list all purposes: search the repo for Map: docs/index.md.
-- Page file lists live only in shared/boot.js. The html pages hold no versions and no file lists.
+- App files start with a header comment: path - purpose. Map: docs/index.md. Keep it true when behaviour moves. To list all purposes: search the repo for Map: docs/index.md.
+- Local script and style lists live only in shared/boot.js. The html pages hold no versions and no local file lists.
 - Never rename fk* identifiers, storage keys, or FKAPI/FKE names. Old class names (.ghost, .fkBtn) are cleaned up only while touching the same code, never in their own commit.
 - No test runner is available to the agent. Never claim tests or Validate passed unless the owner says so. The owner runs node scripts/validate.mjs (syntax check of every js/mjs, all tests/**/*.test.mjs, size limit).
 - When a system changes (tokens, text variants, templates, counts), update the matching tests in tests/repo and docs/index.md in the same commit.
-- Ask before: mass edits, renames or deletes outside the code being changed, changing the pinned catalog commit, hand-editing data/catalog-candidate, adding a dependency or external script.
+- Ask before: mass edits, renames or deletes outside the code being changed, changing the pinned catalog commit, hand-editing data/catalog-candidate, adding or changing a dependency or external script.
 - Owner checks behaviour by hand: after a change say what to open and what to look at, and what stays unverified.
 
 ## Safe changes

@@ -5,6 +5,7 @@ Per-file purpose is in each file's first-line header (search Map: docs/index.md)
 - index.html is the editor (catalog search + pixel editor + 3D preview). app.html is the shell (packs, backups, settings). The shell embeds index.html in an iframe.
 - The shell talks to the editor only through app/editor-bridge.js (FKE) to window.FKAPI (defined in editor/core.js). The editor owns the mode (search/edit); the shell reads it.
 - Pages are assembled by shared/boot.js from shared/version.js (FK_V): styles, scripts, import map, aliases. Old versioned import specifiers such as palettes.mjs?v=0.9.21 are aliases in boot.js, not stale.
+- External libraries are pinned: Three r128 (editor page, listed in shared/boot.js) and JSZip 3.10.1 (script tag in app.html), both from cdnjs; the Montserrat font is linked from the html heads. Changing any of them needs the owner.
 
 ## Folders
 - app/ is the shell. shell.js is the flow; packs-storage.mjs owns pack data, writer, import and editor save; packs-recovery.mjs is the other-tab conflict UI; backups.mjs, packs-screens.mjs, settings.js are screens.
@@ -21,26 +22,26 @@ Per-file purpose is in each file's first-line header (search Map: docs/index.md)
 ## Data flow
 data/catalog-candidate/*.json -> catalog/loader.js (sha256 per file from manifest.json) -> catalog/build.mjs assembleChunks -> builder/registry.mjs compileModelCatalog + catalog/lookup.mjs + preview/resolver.mjs -> preview/runtime.mjs -> builder/core.mjs materials -> editor/view.js scene.
 Vanilla textures: Mojang/bedrock-samples at the pinned commit, raw.githubusercontent.com then cdn.jsdelivr.net, PNG then TGA (preview/runtime.mjs loadVanillaImage). When all fail, the error lists what each source answered.
-Icons: a carried image that is the same on all faces, not a world texture and not in model bindings is lifted into the record icons in catalog/lookup.mjs normalizeBlock; the view menu Block/Icon and the icon label follow icons.
+Icons: icon files are linked to blocks in the item atlas by catalog/rules-identity.mjs (blockIconLinks, withFileIcons). The Block/Icon display menu is offered only for cards that declare icons (preview/controls-core.mjs). A carried image that is the same on all faces and not a world texture only gets the label icon (carriedIcon in catalog/rules-identity.mjs); it is never promoted to record icons or model bindings.
 
 ## UI system (shared/styles.css, one place for each rule)
 - Colours only in :root and the two dark blocks. Blue is primary and success, --red (dusty burgundy) is errors and delete, --warn (bronze) is notes and limits. Other tints derive via color-mix.
-- Status: data-status on blocks, data-kind (danger, warning) on buttons, .fkNote for text blocks, the #msg toast takes status by message key. A block that sets its own background or border hides the status; read --fk-fill and --fk-line instead.
+- Status: data-status (accent, danger, warning) on blocks, data-kind (action, danger, warning) on buttons, .fkNote for text blocks, the #msg toast takes status by message key. A block that sets its own background or border hides the status; read --fk-fill and --fk-line instead.
 - Templates: .btn, .fkBtn, .fkBubble, .fkResourceRow (shared-texture and resource-group rows; the row itself carries the frame).
 - Press feedback: one rule for button, summary, .btn, .fkBtn, .ghost, [role=button]; darken and 1px down. A pressable element must carry its own border. Colour swatches do not darken.
-- Typography: sizes and weights only in the typography section at the end of the file, five variants t1, t2, t2b, t3, t4 (tokens --fk-t*), enforced by tests/repo/typography.test.mjs.
+- Typography: sizes and weights only in the typography section of shared/styles.css, five variants t1, t2, t2b, t3, t4 (tokens --fk-t*), enforced by tests/repo/typography.test.mjs.
 - Motion: one motion section. Pages and sheets fade with --fk-anim; details open and close with an opacity transition on ::details-content with content-visibility, --fk-anim-fast. No height animation. Reduced motion respected.
-- shared/version.js is the only place with the version.
 
 ## Invariants
-- Pinned catalog commit is the same string in catalog/loader.js COMMIT, preview/runtime.mjs PIN and manifest.json source.commit.
+- The pinned Bedrock samples commit is written in catalog/loader.js COMMIT, preview/runtime.mjs PIN, scripts/build-catalog-candidate.mjs COMMIT, scripts/model-coverage.mjs PIN, .github/workflows/catalog-candidate.yml (twice) and recorded in data/catalog-candidate/manifest.json, data/catalog-families/manifest.json and data/catalog-audit.json. All must hold the same value; changing it needs the owner. Code comments that cite the commit are provenance and stay.
 - Catalog hashes, counts and path validators are never weakened. An unknown object never falls back to a cube or the first PNG.
 - All pack writes go through createPackWriter (Web Locks, compare with the raw string read earlier). A changed store raises PACK_WRITE_CONFLICT; there is no auto-rebase. reloadSaved requires confirmed:true.
 - Commit order is storage first, then live state. Import and editor save use abort signals and drop stale results.
 - Editor save uses captureSave, isSaveCurrent, markSaved tokens; a superseded draft is rejected.
 - Saved textures are data:image/png;base64 strings. Import accepts only .png entries; entries that are not PNG bytes are decoded by the browser and re-encoded as PNG, otherwise the import fails and names each bad file with size and first bytes.
-- Import limits: 4000000 base64 characters of textures in one pack; total storage budget about 5000000.
-- Storage keys: fk070_packs (packs and backupEntries), fk_hist, fk_brush, fk_pixel_grid.v1, palettes key PALETTE_KEY in shared/palettes.mjs.
+- Import limits: textures plus icon at most 4000000 base64 characters; the stored packs plus 1.4 times the import must stay under 5000000 characters.
+- Backup is one slot per pack; restoring keeps the snapshot. Palettes are stored apart from packs and are not part of backups or export.
+- Storage keys: fk070_packs (packs and backupEntries), fk_hist (the Mix colour history, at most 20 RGBA hex8), fk_brush, fk_pixel_grid.v1, palettes key PALETTE_KEY in shared/palettes.mjs.
 - Diagnostics (FKLog) hold no pixel data and send nothing.
 - 3D view scale fit() with margin 1.15 in editor/view.js is not changed without the owner asking.
 - A block icon file is linked to a block only when it is the same item; similar images are never linked.
