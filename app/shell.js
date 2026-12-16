@@ -19,8 +19,14 @@ var settings=load(SKEY,{theme:'auto',url:DEF_URL});
 if(!settings.url)settings.url=DEF_URL;if(!settings.theme)settings.theme='auto';
 var backupHost=null,backups=null,packList=null,packTextures=null,editorSave=null,packImport=null,packClear=null,packCommitter=null,packRecovery=null;
 var stack=['home'],mt=null,editDirty=false,editNew=false,lastTitle='';
-function say(key,p){showMessage(key?T(key,p):'')}
-function showMessage(t){var m=$('#msg');m.textContent=t;m.style.display=t?'block':'none';clearTimeout(mt);if(t)mt=setTimeout(function(){m.style.display='none'},t.length>90?7000:3500)}
+/* Toast kinds: the toast takes the status template by its message key. Burgundy: errors and failures. Blue: done and saved. Bronze: hints, limits and things to do first. A key that is not listed shows the plain toast. */
+var MSG_KIND={
+  'msg.file_unreadable':'danger','msg.save_failed':'danger','msg.editor_missing':'danger','msg.no_jszip':'danger','msg.zip_error':'danger','msg.no_manifest':'danger','msg.bad_manifest':'danger','msg.no_space':'danger','msg.too_big':'danger','msg.archive_unreadable':'danger','msg.no_block_for_file':'danger','msg.catalog_not_loaded':'danger',
+  'msg.saved':'accent','msg.texture_replaced':'accent','msg.address_saved':'accent','msg.packs_deleted':'accent','msg.added':'accent','msg.imported':'accent','msg.report_copied':'accent',
+  'msg.pick_pack_first':'warning','msg.name_latin':'warning','msg.no_active_pack':'warning','msg.editor_not_ready':'warning','msg.edit_texture_first':'warning','msg.copy_manual':'warning'
+};
+function say(key,p){showMessage(key?T(key,p):'',key?MSG_KIND[key]:'')}
+function showMessage(t,kind){var m=$('#msg');m.textContent=t;if(t&&kind)m.dataset.status=kind;else delete m.dataset.status;m.style.display=t?'block':'none';clearTimeout(mt);if(t)mt=setTimeout(function(){m.style.display='none'},t.length>90?7000:3500)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function nice(id){var s=String(id||'').replace(/_/g,' ').trim();return s.charAt(0).toUpperCase()+s.slice(1)}
 function byId(id){return data.packs.filter(function(p){return p.id===id})[0]||null}
@@ -348,7 +354,7 @@ import('./packs-storage.mjs?v='+MODULE_V).then(function(module){
 }).catch(function(error){editorSave=null;say('msg.save_failed',{detail:error&&error.message||String(error)})});
 import('./backups.mjs?v='+MODULE_V).then(function(module){
   backupHost=module.createPackBackupHost({document:document,lang:function(){return FK.lang()},getData:function(){return data},commitData:commitData,getPack:byId,
-    isCurrent:function(id,mode){return (mode==='create'||data.active===id)&&top()===mode&&!document.hidden},openScreen:function(mode,id){if(byId(id))data.active=id;go(mode)},back:function(){stack.pop();render()},notice:showMessage,
+    isCurrent:function(id,mode){return (mode==='create'||data.active===id)&&top()===mode&&!document.hidden},openScreen:function(mode,id){if(byId(id))data.active=id;go(mode)},back:function(){stack.pop();render()},notice:function(text){showMessage(text,'accent')},
     afterRestore:function(){resetEditor();renderPacks()}});
   backups=backupHost.ui;if(top()==='create')backups.renderCards();
 }).catch(function(error){say('msg.save_failed',{detail:error.message})});
