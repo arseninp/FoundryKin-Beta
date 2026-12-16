@@ -33,3 +33,6 @@
 2026-12-16 | done | palette sheet moved to FKM.createSheet; its own backdrop and key handlers removed; version 0.9.129; not run by the agent
 2026-12-16 | done | editor settings and colour sheets (sheet() in editor/tools.js) moved to FKM.createSheet; version 0.9.130; not run by the agent
 2026-12-16 | done | help sheet (editor/panels.js) moved to FKM.createSheet and now has a titled head; docs/index.md names FKM.createSheet as the one sheet builder; version 0.9.131; not run by the agent
+2026-12-16 | done | .ghost replaced by .btn in the state picker (shared/base.js); version 0.9.132; not run by the agent
+2026-12-16 | done | .ghost replaced by .btn in editor/panels.js, app/settings.js and editor/palettes.mjs; version 0.9.133; not run by the agent
+2026-12-16 | done | .ghost replaced by .btn in editor/tools.js; no script uses .ghost any more, the stylesheets still hold the selectors; version 0.9.134; not run by the agent
