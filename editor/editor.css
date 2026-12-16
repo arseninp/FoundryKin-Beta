@@ -27,7 +27,6 @@ body.fk-search main{padding:var(--fk-header-start) var(--fk-page-side) 28px}
 button{font:inherit;color:var(--ink);background:transparent;border:0;border-radius:var(--fk-radius);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);min-height:40px;cursor:pointer}
 button.on{background:var(--acc);color:var(--accink);border:var(--fk-border) solid var(--fk-acc-line)}
 button:disabled{opacity:.45}
-button:active:not(:disabled){filter:brightness(.9)}
 button svg{display:block;width:22px;height:22px;margin:0 auto;pointer-events:none}
 .sec{margin-top:calc(var(--fk-gap-m) * 2)}
 #ed{width:100%;aspect-ratio:1/1;display:block;image-rendering:pixelated;touch-action:none;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);

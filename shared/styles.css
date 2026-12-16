@@ -43,14 +43,17 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .fkBubble{--fk-ctl-fill:var(--fk-tone-3);padding:var(--fk-pad);background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
 .fkBubble[data-tone="1"]{background:var(--fk-tone-1);--fk-ctl-fill:var(--fk-tone-2)}
 .fkBubble[data-tone="3"]{background:var(--fk-tone-3)}
-.btn,.fkBtn,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:var(--fk-gap-s);min-height:var(--fk-header-height);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);font:inherit;color:var(--ink);background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);cursor:pointer;transition:filter .1s,transform .1s}
-.btn:active:not(:disabled),.fkBtn:active:not(:disabled),.ghost:active:not(:disabled){filter:brightness(.9);transform:translateY(1px)}
+.btn,.fkBtn,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:var(--fk-gap-s);min-height:var(--fk-header-height);padding:var(--fk-gap-m) calc(var(--fk-gap-s) * 3);font:inherit;color:var(--ink);background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);cursor:pointer}
 .btn:disabled,.fkBtn:disabled,.ghost:disabled{opacity:.45;cursor:default}
 .btn[data-tone="1"],.fkBtn[data-tone="1"]{background:var(--fk-tone-1)}
 .btn[data-tone="2"],.fkBtn[data-tone="2"]{background:var(--fk-tone-2)}
 .btn[data-tone="3"],.fkBtn[data-tone="3"]{background:var(--fk-tone-3)}
 .btn[data-kind=action],.btn.on,.fkBtn[data-kind=action],.fkBtn.on{background:var(--acc);color:var(--accink);border-color:var(--fk-acc-line)}
 .btn[data-kind=danger],.fkBtn[data-kind=danger]{background:var(--red);color:var(--redink);border-color:var(--fk-red-line)}
+/* ===== section: press feedback ===== */
+/* One pressed look for every button on every page: a tap darkens it and moves it 1px down. This is the only place that sets filter or transform for a pressed button; a component opts out of the darkening only where the colour must stay true (the colour swatches in editor.css). */
+:is(button,summary,.btn,.fkBtn,.ghost,[role=button]){transition:filter .1s,transform .1s}
+:is(button,summary,.btn,.fkBtn,.ghost,[role=button]):active:not(:disabled){filter:brightness(.9);transform:translateY(1px)}
 /* ===== section: page controls ===== */
 /* Rows, labels and fields that both pages (shell and editor) use. A page stylesheet only refines them (for example the shell adds space above a label). */
 .row{display:flex;gap:var(--fk-gap-s);flex-wrap:wrap;margin:var(--fk-gap-m) 0}
@@ -74,7 +77,6 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 .fk-header .fkHelpBtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-width:44px;padding:0;line-height:1;cursor:pointer}
 .fk-header .fkHelpBtn svg{display:block;flex:none;width:var(--fk-header-icon);height:var(--fk-header-icon);margin:0;pointer-events:none}
 .fk-header .fk-header-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 12px;background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
-.fk-header button:active:not(:disabled){filter:brightness(.9);transform:translateY(1px)}
 .fk-header button:disabled{opacity:.45}
 /* ===== section: fk-menu.css ===== */
 /* Shared sheet layout, extracted from the editor without changing its geometry. The backdrop is always present and is shown or hidden with opacity and visibility, so it fades both ways (see section: motion); a hidden backdrop takes no taps. */
