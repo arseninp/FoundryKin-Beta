@@ -6,7 +6,7 @@ export function createEditorPalettes(o){
  const doc=o.button.ownerDocument,manager=window.FKM,store=createPaletteStore(),L=(en,ru)=>window.FK.lang()==='ru'?ru:en;
  let state={schema:1,active:null,palettes:[]},mode='choose',snapshot=[],trigger=null,ask=null;
  function el(tag,cls,text){const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
- function button(text,action){const n=el('button','ghost',text);n.type='button';n.onclick=action;return n}
+ function button(text,action){const n=el('button','btn',text);n.type='button';n.onclick=action;return n}
  function act(text,action,kind){const n=el('button','fkBtn',text);n.type='button';if(kind)n.dataset.kind=kind;n.onclick=action;return n}
  const select=o.button,caption=el('span','fkPalName'),arrow=el('span','fkPalArrow','▾');
  arrow.setAttribute('aria-hidden','true');select.append(caption,arrow);
@@ -29,7 +29,7 @@ export function createEditorPalettes(o){
    item.append(text,act(p.id===null?L('Clear','Очистить'):L('Delete','Удалить'),()=>remove(p),'danger'),no);list.appendChild(item);return no;
   }
   const b=button('',()=>{if(manager.cur!==menu||!o.ready())return;try{store.select(p.id);refresh();manager.close();o.changed()}catch(e){fail(e)}}),label=el('span','fkStateOptionLabel',p.name),mark=el('span','',state.active===p.id?'✓':''),trash=el('button','fkPaletteDelete');
-  b.className='ghost fkStateOption';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(state.active===p.id));b.classList.toggle('on',state.active===p.id);mark.setAttribute('aria-hidden','true');b.append(label,mark);
+  b.className='btn fkStateOption';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(state.active===p.id));b.classList.toggle('on',state.active===p.id);mark.setAttribute('aria-hidden','true');b.append(label,mark);
   trash.type='button';trash.innerHTML=TRASH;trash.setAttribute('aria-label',p.id===null?L('Clear Mix','Очистить микс'):L('Delete palette ','Удалить набор ')+p.name);trash.disabled=p.id===null&&!o.recent().length;trash.onclick=()=>{ask=key;menu.show()};
   item.append(b,trash);list.appendChild(item);return state.active===p.id?b:null;
  }

@@ -12,7 +12,7 @@ var categories=[['all','All','Всё'],['blocks','Blocks','Блоки'],['items'
 function categoryLabel(row){return row[FK.lang()==='ru'?2:1]}
 function categoryOf(cat,id){return cat.category&&cat.category[id]||'blocks'}
 var filterHost=document.createElement('span'),filterButton=document.createElement('button');
-filterHost.className='fk-header-help';filterButton.type='button';filterButton.className='ghost fkHelpBtn';
+filterHost.className='fk-header-help';filterButton.type='button';filterButton.className='btn fkHelpBtn';
 filterButton.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h9m4 0h3"/><path d="M13 3v6M7 9v6m6 0v6"/></svg>';
 filterButton.setAttribute('aria-haspopup','menu');filterButton.setAttribute('aria-expanded','false');filterButton.setAttribute('aria-controls','fkCategoryMenu');filterHost.appendChild(filterButton);
 var helpSlot=$('#fkHelpSlot');helpSlot.parentNode.insertBefore(filterHost,helpSlot);
@@ -119,7 +119,7 @@ function errText(e){
 }
 
 var ui=M.createSheet({id:'fkHelpDialog'}),text=mk('div',''),state=mk('div','');
-var row=mk('div','row'),close=mk('button','ghost',T('ui.close'));
+var row=mk('div','row'),close=mk('button','btn',T('ui.close'));
 close.type='button';row.appendChild(close);
 ui.title.textContent=T('ui.help');
 ['help.p1','help.p2','help.p3','help.p4'].forEach(function(k){text.appendChild(mk('p','lbl',T(k)))});
@@ -136,7 +136,7 @@ function fill(){
   s.errors.forEach(function(e){p(errText(e))});
 }
 function mkBtn(){
-  var b=mk('button','ghost fkHelpBtn');b.type='button';b.innerHTML=DOTS;
+  var b=mk('button','btn fkHelpBtn');b.type='button';b.innerHTML=DOTS;
   b.title=T('ui.help');b.setAttribute('aria-label',T('ui.help'));b.setAttribute('aria-expanded','false');return b;
 }
 var b1=mkBtn(),b2=mkBtn(),slot1=document.getElementById('fkHelpSlot'),svc=document.getElementById('fkSvc');

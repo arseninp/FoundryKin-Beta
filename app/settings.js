@@ -18,7 +18,7 @@ var menu={triggers:[],show:function(){
  var field=opened.field,trigger=opened.trigger,selected=null;
  title.textContent=FK.t(field.title);choices.setAttribute('aria-label',title.textContent);choices.textContent='';
  field.values.forEach(function(value){
-  var button=mk('button','ghost fkStateOption'),label=mk('span','fkStateOptionLabel'),mark=mk('span'),active=trigger.value===value;
+  var button=mk('button','btn fkStateOption'),label=mk('span','fkStateOptionLabel'),mark=mk('span'),active=trigger.value===value;
   button.type='button';button.setAttribute('role','radio');button.setAttribute('aria-checked',String(active));button.classList.toggle('on',active);
   label.textContent=FK.t(field.prefix+value);mark.textContent=active?'✓':'';mark.setAttribute('aria-hidden','true');button.appendChild(label);button.appendChild(mark);
   button.addEventListener('click',function(){
