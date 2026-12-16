@@ -214,10 +214,10 @@ function build(root){
   UI.toolBtns.forEach(function(b){b.addEventListener('click',function(){setTool(b.dataset.t)})});
 
   var svc=mk('div','');svc.id='fkSvc';
-  var rep=mk('label','ghost btn',T('ui.replace'));rep.setAttribute('for','file');
+  var rep=mk('label','btn',T('ui.replace'));rep.setAttribute('for','file');
   var file=mk('input','');file.type='file';file.id='file';file.accept='image/png,image/*';
-  var dl=mk('button','ghost',T('ui.download'));dl.type='button';
-  var clr=mk('button','ghost',T('ui.clear'));clr.type='button';
+  var dl=mk('button','btn',T('ui.download'));dl.type='button';
+  var clr=mk('button','btn',T('ui.clear'));clr.type='button';
   [rep,dl,clr].forEach(function(e){svc.appendChild(e)});svc.appendChild(file);
   /* The drawing bubble (#fkPngPanel, made by canvas.js) holds the window and the three tool rows; the file row stays below it. */
   var drawing=document.getElementById('fkPngPanel')||root;
