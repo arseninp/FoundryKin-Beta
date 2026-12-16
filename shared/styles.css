@@ -51,7 +51,7 @@ body::after{bottom:0;height:calc(var(--fk-fade) + env(safe-area-inset-bottom,0px
 .btn[data-kind=action],.btn.on,.fkBtn[data-kind=action],.fkBtn.on{background:var(--acc);color:var(--accink);border-color:var(--fk-acc-line)}
 .btn[data-kind=danger],.fkBtn[data-kind=danger]{background:var(--red);color:var(--redink);border-color:var(--fk-red-line)}
 /* ===== section: press feedback ===== */
-/* One pressed look for every button on every page: a tap darkens it and moves it 1px down. This is the only place that sets filter or transform for a pressed button; a component opts out of the darkening only where the colour must stay true (the colour swatches in editor.css). */
+/* One pressed look for every button on every page: a tap darkens it and moves it 1px down. This is the only place that sets filter or transform for a pressed button; a component opts out of the darkening only where the colour must stay true (the colour swatches in editor.css). The element that is pressed must itself carry the frame (fill and border); a frame on a parent would stay still. */
 :is(button,summary,.btn,.fkBtn,.ghost,[role=button]){transition:filter .1s,transform .1s}
 :is(button,summary,.btn,.fkBtn,.ghost,[role=button]):active:not(:disabled){filter:brightness(.9);transform:translateY(1px)}
 /* ===== section: page controls ===== */
@@ -86,31 +86,26 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 /* ===== section: fk-model-state.css ===== */
 /* State controls reuse the editor's sheet, backdrop, buttons and theme variables. The state panel is an ordinary bubble: it has its own margin, border and rounded corners like every other panel. Rows of one list sit --fk-gap-s apart; the panel has no margin on its rows, so the first and the last row sit at the padding of the bubble. */
 .fkStatePanel,#slots{margin:var(--fk-gap-m) 0;padding:var(--fk-gap-m);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-2)}
-#slots{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:var(--fk-gap-s);min-height:50px}
+#slots{--fk-ctl-fill:var(--fk-tone-3);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:var(--fk-gap-s);min-height:50px}
 .fkStatePanel>*+*{margin-top:var(--fk-gap-s)}
 .fkStatePanel>.lbl{margin:0}
 .fkStatePanel .fkStateRow{background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
 .fkStatePanel .fkStateValue{color:inherit;font-size:inherit}
-.fkStatePanel .fkStateRow,#slots .fkResourceRow{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);width:100%;padding:var(--fk-gap-m);min-height:var(--fk-header-height);font:inherit;text-align:left;box-sizing:border-box}
-#slots .fkResourceRow{margin:0;list-style:none;cursor:pointer;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
-#slots .fkResourceRow::-webkit-details-marker{display:none}
-#slots .fkResourceRow>.fkStateValue{flex:none;white-space:nowrap;color:inherit}
+.fkStatePanel .fkStateRow{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);width:100%;padding:var(--fk-gap-m);min-height:var(--fk-header-height);font:inherit;text-align:left;box-sizing:border-box}
 .fkStateValue{color:var(--mute);text-align:right;overflow-wrap:anywhere}
 .fkStateOptions{display:flex;flex-direction:column;gap:var(--fk-gap-s)}
 .fkStateOptions .fkStateOption{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);width:100%;min-height:var(--fk-header-height);padding:var(--fk-gap-m);font:inherit;text-align:left;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
 .fkStateOptions .fkStateOption.on{background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
-/* Read-only information sits above the preview, separate from resource controls. */
-#resourceInfo{margin:0 0 var(--fk-gap-m);padding:var(--fk-gap-m);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--mute);line-height:1.45;overflow-wrap:anywhere}
-#resourceInfo[hidden]{display:none}
-#resourceInfo .fkResourceRow{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);margin:0;padding:0;list-style:none;cursor:pointer;color:var(--ink)}
-#resourceInfo .fkResourceRow>span:first-child{flex:1 1 auto;min-width:0;text-align:left;overflow-wrap:anywhere}
-#resourceInfo .fkResourceRow::-webkit-details-marker{display:none}
-#resourceInfo .fkStateValue{flex:none;white-space:nowrap}
-#resourceInfo p{margin:var(--fk-gap-m) 0 0}
-#resourceInfo>p:first-child{margin-top:0}
-#resourceInfo>p+details{margin-top:var(--fk-gap-m);padding-top:var(--fk-gap-m);border-top:var(--fk-border) solid var(--line)}
-#resourceInfo ul{margin:var(--fk-gap-s) 0;padding-left:18px}
-#resourceInfo li{margin:var(--fk-gap-s) 0}
+/* Resource rows: one template for the grouped texture list (#slots) and the shared-texture block (#resourceInfo, above the preview). The row itself is the frame (fill from --fk-ctl-fill, border, radius), so a press darkens and moves the whole frame (see section: press feedback); the text that opens under it is in .fkResourceBody. #resourceInfo is only a wrapper with a margin. */
+#resourceInfo{margin:0 0 var(--fk-gap-m)}
+.fkResourceRow{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);width:100%;min-height:var(--fk-header-height);margin:0;padding:var(--fk-gap-m);list-style:none;cursor:pointer;text-align:left;background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
+.fkResourceRow::-webkit-details-marker{display:none}
+.fkResourceRow>span:first-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.fkResourceRow>.fkStateValue{flex:none;white-space:nowrap;color:inherit}
+.fkResourceBody{padding:var(--fk-gap-m) var(--fk-gap-s) 0;color:var(--mute);line-height:1.45;overflow-wrap:anywhere}
+.fkResourceBody p{margin:0 0 var(--fk-gap-s)}
+.fkResourceBody ul{margin:var(--fk-gap-s) 0;padding-left:18px}
+.fkResourceBody li{margin:var(--fk-gap-s) 0}
 /* Optional option thumbnails share the existing picker and theme. */
 .fkStateOptionLabel{flex:1;min-width:0;overflow-wrap:anywhere}
 .fkStateThumbnail{display:flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:64px;overflow:hidden;background:var(--stage);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius-in)}
@@ -124,7 +119,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 #slots .fkResourceIconBadge{flex:none;white-space:nowrap;padding:2px 7px;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--panel);color:var(--mute);line-height:1.3}
 /* ===== section: typography ===== */
 /* The only place that sets a text size or weight (tests/repo/typography.test.mjs fails on one anywhere else). Five variants from :root, each one size with its weight: t1 12/500, t2 15/500, t2b 15/800, t3 17/800, t4 20/800. Every element inherits t2 from body; an element takes another variant by its tag or by adding its selector to one list below; keep the selector as specific as the component rule it replaces. Small t1 (light): help, hints, labels, captions, the toast, empty-list notes, reports; reference text is never bold. Normal t2: body text, fields, dialog text and file names; the default. Normal bold t2b: every button label, whatever its place (the tags button and summary and the classes .btn, .fkBtn and .ghost), and the names on search cards. A button never sets its own size or weight; the lists after it only make some buttons larger. Large t3: titles of cards, blocks and windows (the tags h1, h2, h3, b and strong are titles by default), state rows, the file names in the editor texture list and the bottom Find button. Largest t4: screen and section titles, the Find field and the big start buttons. This section stays last, after the component rules, so a font reset above never wins. */
-.lbl,small,#msg,#fkEmpty,.fkSettingsDesc,.fkTf,.fkFld label,#frames span,#resourceInfo,#resourceInfo .fkStateValue,#slots .fkResourceIconBadge,textarea,pre.rep{font-size:var(--fk-t1-size);font-weight:var(--fk-t1-weight)}
+.lbl,small,#msg,#fkEmpty,.fkSettingsDesc,.fkTf,.fkFld label,#frames span,.fkResourceBody,#slots .fkResourceIconBadge,textarea,pre.rep{font-size:var(--fk-t1-size);font-weight:var(--fk-t1-weight)}
 .fkRecovery .lbl,.tcard .row>.lbl{font-size:var(--fk-t2-size);font-weight:var(--fk-t2-weight)}
 :is(button,summary,.btn,.fkBtn,.ghost),.fkn{font-size:var(--fk-t2b-size);font-weight:var(--fk-t2b-weight)}
 h1,h2,h3,b,strong,.fkTitle,.fkBackupPack,.fkStatePanel .fkStateRow,.fkStateOptions .fkStateOption,.bar .btn,#slots button{font-size:var(--fk-t3-size);font-weight:var(--fk-t3-weight)}

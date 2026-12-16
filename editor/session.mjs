@@ -204,10 +204,11 @@ export function appendResourceUsage(host,runtime,selection,language){
   note.className='lbl';note.dataset.itemIconNote='';host.appendChild(note);
  }
  if(!info.shared&&!info.borrowed.length)return null;
- const details=node('details'),summary=node('summary'),title=node('span',info.shared?(ru?'Общая текстура':'Shared texture'):(ru?'Заимствованные текстуры':'Borrowed textures')),value=node('span');
- details.dataset.resourceUsage='';details.style.overflowWrap='anywhere';summary.className='fkResourceRow';value.className='fkStateValue';
+ /* One resource row (see .fkResourceRow in shared/styles.css): the summary is the frame, the text that opens under it is in the body. */
+ const details=node('details'),summary=node('summary'),title=node('span',info.shared?(ru?'Общая текстура':'Shared texture'):(ru?'Заимствованные текстуры':'Borrowed textures')),value=node('span'),body=node('div');
+ details.dataset.resourceUsage='';summary.className='fkResourceRow';value.className='fkStateValue';body.className='fkResourceBody';
  function caption(){value.textContent=(info.shared?(ru?'Объектов: ':'Objects: ')+info.objectCount:String(info.borrowed.length))+' '+(details.open?'▾':'▸');}
- caption();details.addEventListener('toggle',caption);summary.appendChild(title);summary.appendChild(value);details.appendChild(summary);
+ caption();details.addEventListener('toggle',caption);summary.appendChild(title);summary.appendChild(value);details.appendChild(summary);details.appendChild(body);
  function users(parent,rows){
   const list=node('ul');
   for(const card of rows){
@@ -223,12 +224,12 @@ export function appendResourceUsage(host,runtime,selection,language){
   parent.appendChild(list);
  }
  if(info.shared){
-  details.appendChild(node('p',(ru?'Выбранный файл: ':'Selected file: ')+info.path));
-  details.appendChild(node('p',ru?'Использование файла, включая текущий объект:':'File usage, including the current object:'));users(details,info.users);
+  body.appendChild(node('p',(ru?'Выбранный файл: ':'Selected file: ')+info.path));
+  body.appendChild(node('p',ru?'Использование файла, включая текущий объект:':'File usage, including the current object:'));users(body,info.users);
  }
  if(info.borrowed.length){
-  details.appendChild(node('p',ru?'Заимствованные ресурсы текущего просмотра (не отдельные редактируемые файлы этой карточки):':'Borrowed resources of the current preview (not separately editable files owned by this card):'));
-  for(const resource of info.borrowed){details.appendChild(node('p',resource.path));users(details,resource.users);}
+  body.appendChild(node('p',ru?'Заимствованные ресурсы текущего просмотра (не отдельные редактируемые файлы этой карточки):':'Borrowed resources of the current preview (not separately editable files owned by this card):'));
+  for(const resource of info.borrowed){body.appendChild(node('p',resource.path));users(body,resource.users);}
  }
  host.appendChild(details);return details;
 }
