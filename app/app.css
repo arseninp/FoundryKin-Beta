@@ -53,8 +53,9 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .tx{display:flex;gap:var(--fk-gap-m);align-items:center}
 .tx img{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-check-a);flex:none}
 .tx div{flex:1;min-width:0;word-break:break-all}
-/* File names in the texture list look like the resource names in the editor (normal text, ink colour); the size and weight are in the typography list. */
+/* File names in the texture list look like the resource names in the editor (normal text, ink colour); the size and weight are in the typography list. The name takes the whole first line of its row (.fkTexPath, made by app/packs-screens.mjs). */
 .tcard .row>.lbl{color:var(--ink)}
+.tcard .row>.fkTexPath{flex:1 1 100%;margin:0;word-break:break-all}
 .tcard[data-status] .lbl{color:var(--ink)}
 
 /* bottom bar and messages */

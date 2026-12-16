@@ -188,7 +188,7 @@ function mountPackTextures(list,options){
    if(group.obj&&group.all){const have=new Set(group.items.map(item=>'textures/'+item.texture.path));const count=group.all.filter(path=>have.has(path)).length;sub='<span class="lbl">'+esc(t('tex.edited_of',{n:count,total:group.all.length}))+'</span>';}
    const rows=group.items.map(item=>{
     const i=item.index;
-    return '<div class="row"><span class="lbl" style="flex:1 1 100%;margin:0;word-break:break-all">'+esc(item.texture.path)+'</span>'+
+    return '<div class="row"><span class="lbl fkTexPath">'+esc(item.texture.path)+'</span>'+
      '<button class="btn" data-a="edit" data-i="'+i+'">'+esc(t('act.edit'))+'</button><label class="btn" for="rep'+i+'">'+esc(t('ui.replace'))+'</label><input type="file" id="rep'+i+'" accept="image/png" data-a="rep" data-i="'+i+'"><button class="btn" data-a="png" data-i="'+i+'">'+esc(t('act.export_png'))+'</button><button class="btn" data-kind="danger" data-a="del" data-i="'+i+'">'+esc(t('act.delete'))+'</button></div>';
    }).join('');
    return '<div class="tcard fkBubble"><div class="tx"><img src="'+esc(shown.texture.data)+'" alt=""><div><b>'+esc(title)+'</b><br>'+sub+'</div></div>'+rows+'</div>';
