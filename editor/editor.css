@@ -48,10 +48,10 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 #fkMore{height:1px}
 /* tools panel. The three tool rows (#fkTop, #fkColors, #tools) sit inside the drawing bubble #fkPngPanel (tools.js moves them there), so their fill is --fk-ctl-fill: tone 3 inside the bubble. #toolsPanel itself keeps only the file row #fkSvc. */
 #toolsPanel{margin-top:var(--fk-gap-m)}
-#fkTop{display:flex;gap:var(--fk-gap-s);margin:var(--fk-gap-m) 0}#fkTop button{flex:1 1 0;min-width:0;min-height:40px;padding:var(--fk-gap-s) 0;background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line)}#fkTop .fkGap{margin-left:var(--fk-gap-m)}
+#fkTop{display:flex;gap:var(--fk-gap-s);margin:var(--fk-gap-m) 0}#fkTop button{flex:1 1 0;min-width:0;min-height:40px;padding:var(--fk-gap-s) 0}#fkTop .fkGap{margin-left:var(--fk-gap-m)}
 #tools{display:flex;flex-wrap:nowrap;gap:var(--fk-gap-s);margin:var(--fk-gap-m) 0}#tools .seg{flex:1 1 auto;min-width:0;background:var(--fk-ctl-fill)}#tools .seg button{flex:1 1 0;min-width:0;padding:var(--fk-gap-m) 0}
 #fkPngPanel>#tools{margin-bottom:0}
-.fkPick{flex:0 0 auto;width:48px;margin-right:var(--fk-gap-m);padding:0;background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line)}
+.fkPick{flex:0 0 auto;width:48px;margin-right:var(--fk-gap-m);padding:0}
 #fkSvc{display:flex;flex-wrap:nowrap;gap:var(--fk-gap-s);margin:var(--fk-gap-m) 0}#fkSvc>button,#fkSvc>label{flex:1 1 auto;min-width:0;min-height:40px;padding:var(--fk-gap-m) var(--fk-gap-s);white-space:nowrap;justify-content:center}
 .fkSvW{position:relative;border-radius:var(--fk-radius);box-shadow:0 0 0 var(--fk-border) var(--line)}#fkSV{display:block;width:100%;height:170px;border-radius:var(--fk-radius);touch-action:none}
 .fkMark{position:absolute;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:var(--fk-border) solid var(--fk-mark-light);box-shadow:0 0 0 1px var(--fk-mark-dark),inset 0 0 0 1px var(--fk-mark-dark);transform:translate(-50%,-50%);pointer-events:none}
@@ -84,7 +84,7 @@ body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important
 /* ===== section: fk-editor-palettes.css ===== */
 /* Palette layout has one source. One size, --fk-pal-size, sets the palette button and every colour, so the row is one height; the row is the most used control of the editor and is a little larger than the tool rows. The palette button is one button (icon, name of the set, arrow); the colours scroll to its right and fade at both ends. The first row of the palette sheet (Custom colour) shows the same icon, so both use one icon rule. */
 #fkColors{--fk-pal-size:44px;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:0;min-width:0;min-height:calc(var(--fk-pal-size) + 4px);margin:var(--fk-gap-m) 0;padding:2px;overflow:hidden;isolation:isolate}
-#fkPalBtn{display:flex;align-items:center;gap:var(--fk-gap-s);min-width:0;max-width:200px;height:var(--fk-pal-size);min-height:0;margin:0;padding:0 calc(var(--fk-gap-s) * 3);background:var(--fk-ctl-fill);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
+#fkPalBtn{display:flex;align-items:center;gap:var(--fk-gap-s);min-width:0;max-width:200px;height:var(--fk-pal-size);min-height:0;margin:0;padding:0 calc(var(--fk-gap-s) * 3)}
 #fkPalBtn svg,#fkPaletteDialog .fkPaletteCustom svg{flex:none;margin:0}
 #fkPalBtn .fkPalName{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fkPalBtn .fkPalArrow{flex:none}
