@@ -190,21 +190,21 @@ function markBrush(){UI.brushBtns.forEach(function(b){b.classList.toggle('on',+b
 function markRes(n){UI.resBtns.forEach(function(b){b.classList.toggle('on',+b.dataset.r===n)})}
 
 function build(root){
-  var undo=btn('','undo',T('ui.undo')),redo=btn('','redo',T('ui.redo')),gear=btn('fkGap','gear',T('set.title')),top=mk('div',''),rotations=[];top.id='fkTop';
+  var undo=btn('btn','undo',T('ui.undo')),redo=btn('btn','redo',T('ui.redo')),gear=btn('btn fkGap','gear',T('set.title')),top=mk('div',''),rotations=[];top.id='fkTop';
   top.appendChild(undo);top.appendChild(redo);
   [['l','rotl','xform.rotl'],['r','rotr','xform.rotr'],['v','flipv','xform.flipv'],['h','fliph','xform.fliph']].forEach(function(d,i){
-    var b=btn(i===0?'fkGap':'',d[1],T(d[2]));b.addEventListener('click',function(){transform(d[0])});if(d[0]==='l'||d[0]==='r')rotations.push(b);top.appendChild(b);
+    var b=btn(i===0?'btn fkGap':'btn',d[1],T(d[2]));b.addEventListener('click',function(){transform(d[0])});if(d[0]==='l'||d[0]==='r')rotations.push(b);top.appendChild(b);
   });
   top.appendChild(gear);
   undo.addEventListener('click',C.undo);redo.addEventListener('click',C.redo);
   C.onHistory=function(u,r){undo.disabled=!u;redo.disabled=!r;var square=C.ready()&&C.g().canvas.width===C.g().canvas.height;rotations.forEach(function(b){b.disabled=!square})};
 
   var colors=mk('div','');colors.id='fkColors';
-  var pb=btn('','palette',T('pal.title'));pb.id='fkPalBtn';
+  var pb=btn('btn','palette',T('pal.title'));pb.id='fkPalBtn';
   UI.sw=mk('div','');UI.sw.id='fkSwatches';colors.appendChild(pb);colors.appendChild(UI.sw);
 
   var tools=mk('div','');tools.id='tools';
-  var pick=btn('fkPick','pipette',T('tool.pick'));pick.dataset.t='pick';
+  var pick=btn('btn fkPick','pipette',T('tool.pick'));pick.dataset.t='pick';
   var seg=mk('div','seg');
   UI.toolBtns=[pick];
   [['pen','pencil','tool.pen'],['erase','eraser','tool.erase'],['fill','bucket','tool.fill'],['swap','drop','tool.swap']].forEach(function(d){
