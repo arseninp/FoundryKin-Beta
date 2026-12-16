@@ -37,11 +37,20 @@ test('createSheet puts an OK button into the head and shows and hides with the o
  assert.equal(ui.head.kids[1],ok);
  ui.show();assert.equal(ui.panel.classList.contains('on'),true);ui.hide();assert.equal(ui.panel.classList.contains('on'),false);
 });
-test('a tap on the backdrop closes the open menu, a tap inside does not',()=>{
+test('a tap on the backdrop and Escape close the open menu, a tap inside does not',()=>{
  const {ctx}=setup(),ui=ctx.FKM.createSheet({id:'t3'}),menu={triggers:[],show(){ui.show();},hide(){ui.hide();}};
  ctx.FKM.open(menu);
  ui.panel.listeners.click[0]({target:ui.body});assert.equal(ctx.FKM.cur,menu);
  ui.panel.listeners.click[0]({target:ui.panel});assert.equal(ctx.FKM.cur,null);assert.equal(ui.panel.classList.contains('on'),false);
+ ctx.FKM.open(menu);assert.equal(press(ui,'Escape'),true);assert.equal(ctx.FKM.cur,null);
+ assert.equal(press(ui,'Escape'),false);
+});
+test('a sheet with its own close function calls it for the backdrop and Escape',()=>{
+ let closed=0;
+ const {ctx}=setup(),ui=ctx.FKM.createSheet({id:'t5',close(){closed++;}}),menu={triggers:[],show(){ui.show();},hide(){ui.hide();}};
+ ctx.FKM.open(menu);
+ ui.panel.listeners.click[0]({target:ui.panel});assert.equal(closed,1);
+ assert.equal(press(ui,'Escape'),true);assert.equal(closed,2);assert.equal(ctx.FKM.cur,menu);
 });
 test('arrows, Home and End move focus among the buttons and skip fields',()=>{
  const {ctx,doc}=setup(),ui=ctx.FKM.createSheet({id:'t4'}),menu={triggers:[],show(){ui.show();},hide(){ui.hide();}};

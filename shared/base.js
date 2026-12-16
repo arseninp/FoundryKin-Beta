@@ -100,22 +100,25 @@ root.addEventListener('keydown',function(e){
   if(e.shiftKey&&(a===first||a===s||!inside)){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&(a===last||!inside)){e.preventDefault();first.focus()}
 });
-/* One builder for every sheet: backdrop, sheet, head with the title (and an optional OK button) and body. A tap on the backdrop closes the open menu; arrows, Home and End move focus among the buttons of the sheet and leave fields alone. Escape and Tab are handled by the manager above. The caller shows and hides the sheet with the returned show and hide. */
+/* One builder for every sheet: backdrop, sheet, head with the title (and an optional OK button) and body. A tap on the backdrop and Escape call o.close (default FKM.close); arrows, Home and End move focus among the buttons of the sheet and leave fields alone. Tab is handled by the manager above. o.doc is the document to build in (default the page). The caller shows and hides the sheet with the returned show and hide. */
 var sheets=0;
 FKM.createSheet=function(o){
-  o=o||{};var d=root.document;
+  o=o||{};var d=o.doc||root.document,close=o.close||FKM.close;
   function mk(tag,cls){var n=d.createElement(tag);if(cls)n.className=cls;return n}
   var panel=mk('div','fkBack'),sheet=mk('section','fkSheet'),head=mk('div','fkHead'),title=mk('span','fkTitle'),body=mk('div');
   panel.id=o.id||'fkSheet'+(++sheets);title.id=panel.id+'Title';
   sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby',title.id);
   head.appendChild(title);if(o.ok)head.appendChild(o.ok);sheet.appendChild(head);sheet.appendChild(body);panel.appendChild(sheet);d.body.appendChild(panel);
-  panel.addEventListener('click',function(e){if(e.target===panel)FKM.close()});
+  panel.addEventListener('click',function(e){if(e.target===panel)close()});
   panel.addEventListener('keydown',function(e){
-    if(!panel.classList.contains('on')||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;
+    if((' '+panel.className+' ').indexOf(' on ')<0)return;
+    if(e.key==='Escape'){e.preventDefault();close();return}
+    if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
     var k=e.key,step=k==='ArrowDown'||k==='ArrowRight'?1:k==='ArrowUp'||k==='ArrowLeft'?-1:0;
+    if(!step&&k!=='Home'&&k!=='End')return;
     var f=[].filter.call(panel.querySelectorAll('button'),function(x){return !x.disabled&&x.offsetParent!==null});
-    if(!f.length||(!step&&k!=='Home'&&k!=='End'))return;
-    var i=f.indexOf(root.document.activeElement),n=k==='Home'?0:k==='End'?f.length-1:i<0?(step>0?0:f.length-1):(i+step+f.length)%f.length;
+    if(!f.length)return;
+    var i=f.indexOf(d.activeElement),n=k==='Home'?0:k==='End'?f.length-1:i<0?(step>0?0:f.length-1):(i+step+f.length)%f.length;
     e.preventDefault();f[n].focus();
   });
   return {panel:panel,sheet:sheet,head:head,title:title,body:body,show:function(){panel.classList.add('on')},hide:function(){panel.classList.remove('on')}};
@@ -152,11 +155,8 @@ function create(anchor,changed,options){
  function mk(tag,cls,text){var el=doc.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
  function text(pair){return pair[language()==='ru'?1:0]}
  var host=mk('div','fk-edit-part fkStatePanel');anchor.parentNode.insertBefore(host,anchor.nextSibling);
- var panel=mk('div','fkBack'),sheet=mk('section','fkSheet'),head=mk('div','fkHead'),title=mk('span','fkTitle'),choices=mk('div','fkStateOptions');
- panel.id='fkStateDialog'+(++serial);title.id=panel.id+'Title';
- sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby',title.id);
- choices.setAttribute('role','radiogroup');
- head.appendChild(title);sheet.appendChild(head);sheet.appendChild(choices);panel.appendChild(sheet);doc.body.appendChild(panel);
+ var ui=root.FKM.createSheet({id:'fkStateDialog'+(++serial),doc:doc,close:function(){close()}}),panel=ui.panel,sheet=ui.sheet,title=ui.title,choices=mk('div','fkStateOptions');
+ choices.setAttribute('role','radiogroup');ui.body.appendChild(choices);
  function visible(){host.hidden=(blocked&&!calm)||!schema;host.inert=blocked}
  /* When the fields of the panel change (another form, the icon view, another object) the panel grows or shrinks to its new height and the new rows fade in, both over --fk-anim from the motion section of shared/styles.css. A rebuild with the same fields makes no motion, so the panel does not blink when a value is chosen. Nothing happens for users who reduce motion or without the animation API. */
  function swap(from){
@@ -218,20 +218,16 @@ function create(anchor,changed,options){
    });
    choices.appendChild(button);if(active)selected=button;
   });
-  panel.classList.add('on');snapshot.trigger.setAttribute('aria-expanded','true');(selected||choices.querySelector('button')).focus();
+  ui.show();snapshot.trigger.setAttribute('aria-expanded','true');(selected||choices.querySelector('button')).focus();
  },hide:function(){
-  var previous=opened;opened=null;panel.classList.remove('on');
+  var previous=opened;opened=null;ui.hide();
   if(previous&&previous.previews)previous.previews.cancel();
   if(previous){previous.trigger.setAttribute('aria-expanded','false');if(previous.restore!==false&&!disposed&&!blocked&&!host.hidden&&previous.trigger.isConnected)previous.trigger.focus()}
  }};
- panel.addEventListener('click',function(e){if(e.target===panel)close()});
  panel.addEventListener('keydown',function(e){
-  var manager=getManager();if(disposed||!manager||manager.cur!==menu)return;
-  if(e.key==='Escape'){e.preventDefault();close();return}
-  if(e.key==='Tab'){
-   var buttons=Array.prototype.slice.call(panel.querySelectorAll('button')),i=buttons.indexOf(doc.activeElement),step=e.shiftKey?-1:1;
-   e.preventDefault();buttons[(i+step+buttons.length)%buttons.length].focus();
-  }
+  var manager=getManager();if(disposed||!manager||manager.cur!==menu||e.key!=='Tab')return;
+  var buttons=Array.prototype.slice.call(panel.querySelectorAll('button')),i=buttons.indexOf(doc.activeElement),step=e.shiftKey?-1:1;
+  e.preventDefault();buttons[(i+step+buttons.length)%buttons.length].focus();
  });
  function select(id,spec,initial){
   if(disposed)throw new Error('Preview picker is disposed');
