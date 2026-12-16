@@ -38,7 +38,7 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 /* buttons: the button template is .btn in shared/styles.css; only the layout of the two start buttons is here. */
 .big{display:flex;width:100%;margin:var(--fk-gap-m) 0}
 
-/* cards: a pack card is a .fkBubble (its buttons are one tone darker); only layout is here. */
+/* cards: a pack card is a .fkBubble (its buttons are one tone darker); only layout is here. A block that takes a status (data-status, for example the backup warning, a .tcard) reads its fill and line back from --fk-fill and --fk-line, because this rule would otherwise hide them. */
 .card{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:0;margin:var(--fk-gap-m) 0;overflow:hidden}
 .pk{display:flex;gap:var(--fk-gap-m);align-items:center;padding:var(--fk-gap-m)}
 .pk img,.ico{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-check-a);flex:none;object-fit:cover}
@@ -47,12 +47,13 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .acts{display:flex;flex-wrap:wrap;gap:var(--fk-gap-s);padding:0 var(--fk-gap-m) var(--fk-gap-m)}
 .acts>.btn{flex:1 1 0}
 .acts>.btn[data-kind=action]{flex:1 1 100%}
-.tcard{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);margin:var(--fk-gap-m) 0}
+.tcard{background:var(--fk-fill,var(--panel));border:var(--fk-border) solid var(--fk-line,var(--line));border-radius:var(--fk-radius);padding:var(--fk-gap-m);margin:var(--fk-gap-m) 0}
 .tx{display:flex;gap:var(--fk-gap-m);align-items:center}
 .tx img{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-check-a);flex:none}
 .tx div{flex:1;min-width:0;word-break:break-all}
 /* File names in the texture list look like the resource names in the editor (normal text, ink colour); the size and weight are in the typography list. */
 .tcard .row>.lbl{color:var(--ink)}
+.tcard[data-status] .lbl{color:var(--ink)}
 
 /* bottom bar and messages */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:var(--fk-z-bar);padding:var(--fk-gap-m) var(--fk-page-side) calc(var(--fk-gap-m) + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
