@@ -51,20 +51,35 @@ function syncClear(){
   $('#sClear').disabled=!packClear||busy;$('#s-settings').inert=busy;
 }
 
-/* header */
-function head(name,pill){return '<span class="fkHead"><span class="fkTn">'+esc(name)+'</span>'+(pill?'<span class="fkTf">'+esc(pill)+'</span>':'')+'</span>'}
+/* header: the title is plain text or DOM nodes made here (head, findTitle), never an HTML string; the name and pill row has its own class .fkTitleRow, and .fkHead belongs to sheets only */
+function head(name,pill){
+  var row=document.createElement('span'),n=document.createElement('span');
+  row.className='fkTitleRow';row.dataset.key='n:'+name+'\n'+(pill||'');
+  n.className='fkTn';n.textContent=name;row.appendChild(n);
+  if(pill){var f=document.createElement('span');f.className='fkTf';f.textContent=pill;row.appendChild(f)}
+  return row;
+}
+function findTitle(){
+  var s=document.createElement('span'),label=T('ui.find');
+  s.className='fkFind';s.dataset.key='f:'+label;s.appendChild(document.createTextNode(label));s.insertAdjacentHTML('beforeend',LENS);
+  return s;
+}
 function screenTitle(name,p){
-  if(name==='backup'&&backups)return esc(backups.title());
+  if(name==='backup'&&backups)return backups.title();
   if(name==='home')return head('FoundryKin',V);
-  if(name==='pack')return p?head(p.name,T('pack.pill',{version:p.version,n:p.textures.length})):esc(T('nav.pack'));
-  if(name==='add')return '<span class="fkFind">'+esc(T('ui.find'))+LENS+'</span>';
-  return esc(T({create:'nav.create',settings:'nav.settings',edit:'nav.edit',diag:'nav.diag'}[name]));
+  if(name==='pack')return p?head(p.name,T('pack.pill',{version:p.version,n:p.textures.length})):T('nav.pack');
+  if(name==='add')return findTitle();
+  return T({create:'nav.create',settings:'nav.settings',edit:'nav.edit',diag:'nav.diag'}[name]);
 }
 function editTitle(){
   var oi=FKE.objInfo(),id=(oi&&oi.id)||FKE.current();
   return head(id?nice(id):T('title.editor'),FKE.busy()?T('title.loading'):((oi&&oi.file)||''));
 }
-function setTitle(h){if(h!==lastTitle){lastTitle=h;$('#title').innerHTML=h}}
+function setTitle(v){
+  var key=typeof v==='string'?'t:'+v:v.dataset.key;
+  if(key===lastTitle)return;
+  lastTitle=key;$('#title').replaceChildren(typeof v==='string'?document.createTextNode(v):v);
+}
 /* the shell header is hidden on the Find screen from the moment the screen opens, not after the editor has finished loading */
 function syncFind(){document.body.classList.toggle('findSearch',top()==='add'&&hasFke()&&FKE.getMode()==='search'&&!FKE.pendingEdit())}
 function refreshTitle(){

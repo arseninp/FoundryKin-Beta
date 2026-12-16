@@ -14,6 +14,8 @@ body:has(#s-add.on)::before,body:has(#s-add.on)::after{display:none}
 @media(prefers-reduced-motion:reduce){.fkSplashBar i{animation:none;width:100%}}
 
 body.findSearch #top{display:none}
+/* The title of the shell header: the name and pill row (.fkTitleRow) is made by head() in app/shell.js; .fkHead belongs to sheets only. */
+.fkTitleRow{display:flex;justify-content:space-between;align-items:center;gap:var(--fk-gap-s);min-width:0;width:100%}
 .fkTn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fkTf{flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px var(--fk-gap-m);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-tone-3);color:var(--ink);line-height:1.5}
 .fkFind{display:inline-flex;align-items:center;gap:var(--fk-gap-s)}
@@ -87,7 +89,6 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .fkSettingsBody{padding-top:var(--fk-gap-s);overflow-wrap:anywhere}
 .fkSettingsBody label.lbl{display:block}
 .fkSettingsChoice{display:flex;width:100%;justify-content:space-between;text-align:left}
-#top .fkHead{margin-bottom:0}
 #fkSettingsChoiceDialog .fkHead{margin-bottom:var(--fk-gap-m)}
 .fkSettingsBody .btn:not([data-kind]):not(.on),.fkSettingsBody input,.fkSettingsBody select{background:var(--fk-tone-3)}
 .fkSettingsBody>.lbl:last-child{margin-bottom:0}
