@@ -90,9 +90,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 .fk-header .fk-header-action{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 12px;background:var(--acc);border-color:var(--fk-acc-line);color:var(--accink)}
 .fk-header button:disabled{opacity:.45}
 /* ===== section: fk-menu.css ===== */
-/* Shared sheet layout, extracted from the editor without changing its geometry. The backdrop is always present and is shown or hidden with opacity and visibility, so it fades both ways (see section: motion); a hidden backdrop takes no taps. */
+/* Shared sheet layout, extracted from the editor without changing its geometry. The backdrop is always present and is shown or hidden with opacity and visibility, so it fades both ways (see section: motion); a hidden backdrop takes no taps. The sheet itself takes focus by script (tabindex -1, see FKM in shared/base.js) and shows no ring then; its buttons keep the shared focus ring. */
 .fkBack{position:fixed;left:0;top:0;right:0;bottom:0;z-index:var(--fk-z-sheet);background:var(--fk-scrim);display:flex;align-items:flex-end;justify-content:center;visibility:hidden;opacity:0}.fkBack.on{visibility:visible;opacity:1}
 .fkSheet{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:var(--fk-border) solid var(--line);border-bottom:0;border-radius:var(--fk-radius) var(--fk-radius) 0 0;padding:var(--fk-gap-m) var(--fk-gap-m) calc(var(--fk-gap-m) * 2);transform:translateY(12px)}.fkBack.on .fkSheet{transform:none}
+.fkSheet[tabindex="-1"]{outline:none}
 .fkHead{display:flex;justify-content:space-between;align-items:center;gap:var(--fk-gap-s);min-width:0;width:100%;margin-bottom:var(--fk-gap-m)}.fkOk{min-width:44px;color:var(--acc);border:var(--fk-border) solid var(--line);background:transparent}
 /* ===== section: fk-model-state.css ===== */
 /* State controls reuse the editor's sheet, backdrop, buttons and theme variables. The state panel is an ordinary bubble: it has its own margin, border and rounded corners like every other panel. Rows of one list sit --fk-gap-s apart; the panel has no margin on its rows, so the first and the last row sit at the padding of the bubble. */
