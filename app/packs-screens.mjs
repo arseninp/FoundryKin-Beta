@@ -20,7 +20,7 @@ function mountPackList(list,options){
   else list.innerHTML=data.packs.map(pack=>{
    const id=esc(pack.id);
    return '<div class="card fkBubble"><div class="pk"><img src="'+esc(pack.icon||options.icon)+'" alt=""><div class="n"><b>'+esc(pack.name)+'</b><span class="lbl">'+esc(t('pack.card_sub',{version:pack.version,n:pack.textures.length})+' · '+sizeText(bytes(pack)))+'</span></div></div>'+
-    '<div class="acts"><button class="btn" data-kind="action" data-a="open" data-id="'+id+'">'+esc(t('act.textures'))+'</button><button class="btn" data-a="exp" data-id="'+id+'">'+esc(t('act.export'))+'</button><button class="btn" data-a="edit" data-id="'+id+'">'+esc(t('act.edit'))+'</button><button class="btn" data-a="del" data-id="'+id+'">'+esc(t('act.delete'))+'</button></div></div>';
+    '<div class="acts"><button class="btn" data-kind="action" data-a="open" data-id="'+id+'">'+esc(t('act.textures'))+'</button><button class="btn" data-a="exp" data-id="'+id+'">'+esc(t('act.export'))+'</button><button class="btn" data-a="edit" data-id="'+id+'">'+esc(t('act.edit'))+'</button><button class="btn" data-kind="danger" data-a="del" data-id="'+id+'">'+esc(t('act.delete'))+'</button></div></div>';
   }).join('');
   options.renderBackups?.();
  }
@@ -189,7 +189,7 @@ function mountPackTextures(list,options){
    const rows=group.items.map(item=>{
     const i=item.index;
     return '<div class="row"><span class="lbl" style="flex:1 1 100%;margin:0;word-break:break-all">'+esc(item.texture.path)+'</span>'+
-     '<button class="btn" data-a="edit" data-i="'+i+'">'+esc(t('act.edit'))+'</button><label class="btn" for="rep'+i+'">'+esc(t('ui.replace'))+'</label><input type="file" id="rep'+i+'" accept="image/png" data-a="rep" data-i="'+i+'"><button class="btn" data-a="png" data-i="'+i+'">'+esc(t('act.export_png'))+'</button><button class="btn" data-a="del" data-i="'+i+'">'+esc(t('act.delete'))+'</button></div>';
+     '<button class="btn" data-a="edit" data-i="'+i+'">'+esc(t('act.edit'))+'</button><label class="btn" for="rep'+i+'">'+esc(t('ui.replace'))+'</label><input type="file" id="rep'+i+'" accept="image/png" data-a="rep" data-i="'+i+'"><button class="btn" data-a="png" data-i="'+i+'">'+esc(t('act.export_png'))+'</button><button class="btn" data-kind="danger" data-a="del" data-i="'+i+'">'+esc(t('act.delete'))+'</button></div>';
    }).join('');
    return '<div class="tcard fkBubble"><div class="tx"><img src="'+esc(shown.texture.data)+'" alt=""><div><b>'+esc(title)+'</b><br>'+sub+'</div></div>'+rows+'</div>';
   }).join('');
