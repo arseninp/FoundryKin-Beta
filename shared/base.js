@@ -100,6 +100,26 @@ root.addEventListener('keydown',function(e){
   if(e.shiftKey&&(a===first||a===s||!inside)){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&(a===last||!inside)){e.preventDefault();first.focus()}
 });
+/* One builder for every sheet: backdrop, sheet, head with the title (and an optional OK button) and body. A tap on the backdrop closes the open menu; arrows, Home and End move focus among the buttons of the sheet and leave fields alone. Escape and Tab are handled by the manager above. The caller shows and hides the sheet with the returned show and hide. */
+var sheets=0;
+FKM.createSheet=function(o){
+  o=o||{};var d=root.document;
+  function mk(tag,cls){var n=d.createElement(tag);if(cls)n.className=cls;return n}
+  var panel=mk('div','fkBack'),sheet=mk('section','fkSheet'),head=mk('div','fkHead'),title=mk('span','fkTitle'),body=mk('div');
+  panel.id=o.id||'fkSheet'+(++sheets);title.id=panel.id+'Title';
+  sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby',title.id);
+  head.appendChild(title);if(o.ok)head.appendChild(o.ok);sheet.appendChild(head);sheet.appendChild(body);panel.appendChild(sheet);d.body.appendChild(panel);
+  panel.addEventListener('click',function(e){if(e.target===panel)FKM.close()});
+  panel.addEventListener('keydown',function(e){
+    if(!panel.classList.contains('on')||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;
+    var k=e.key,step=k==='ArrowDown'||k==='ArrowRight'?1:k==='ArrowUp'||k==='ArrowLeft'?-1:0;
+    var f=[].filter.call(panel.querySelectorAll('button'),function(x){return !x.disabled&&x.offsetParent!==null});
+    if(!f.length||(!step&&k!=='Home'&&k!=='End'))return;
+    var i=f.indexOf(root.document.activeElement),n=k==='Home'?0:k==='End'?f.length-1:i<0?(step>0?0:f.length-1):(i+step+f.length)%f.length;
+    e.preventDefault();f[n].focus();
+  });
+  return {panel:panel,sheet:sheet,head:head,title:title,body:body,show:function(){panel.classList.add('on')},hide:function(){panel.classList.remove('on')}};
+};
 root.FKM=FKM;
 })(window);
 /* ===== section: fk-model-state.js ===== */
