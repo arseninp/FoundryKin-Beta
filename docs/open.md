@@ -5,10 +5,9 @@ Only what is not done or not verified. Finished: delete the line, add one line t
 1. Status on the last blocks: the editor #msg in editor/editor.css is grey (the code that writes it is not read yet); .card, .fkc and .fkSettingsDanger set their own fill and border and would hide a status, but none takes a status today.
 2. Motion in shared/styles.css depends on inline style text [style*=display: none] and [style*=visibility: hidden]; a write without the space disables fade-out.
 3. Replace the parent.document couplings of the editor (see Shape in docs/index.md) with calls through FKE.
-4. meta color-scheme only light in app.html and index.html while a dark theme exists; dark look of system controls not checked.
-5. Help buttons b1 (header) and b2 (#fkSvc) are built by one mkBtn() and open one sheet.
-6. Inline styles that should be classes: the texture row in app/packs-screens.mjs sets flex, margin and word-break on the file name label; shared/base.js sets outline none on the focused sheet. editor/tools.js, editor/canvas.js and editor/session.mjs only set dynamic geometry inline. The category menu in editor/panels.js still sets left and top from the button position and its fixed 224px width in the position maths.
-7. shared/base.js swap() animates the state panel height and rows in JavaScript (Web Animations, reads --fk-anim), outside the motion section of shared/styles.css: move it to CSS or accept it.
+4. Help buttons b1 (header) and b2 (#fkSvc) are built by one mkBtn() and open one sheet.
+5. Inline styles that should be classes: index.html #shapes has style width:100%; the texture row in app/packs-screens.mjs sets flex, margin and word-break on the file name label; shared/base.js sets outline none on the focused sheet. editor/tools.js, editor/canvas.js and editor/session.mjs only set dynamic geometry inline. The category menu in editor/panels.js still sets left and top from the button position and its fixed 224px width in the position maths.
+6. shared/base.js swap() animates the state panel height and rows in JavaScript (Web Animations, reads --fk-anim), outside the motion section of shared/styles.css: move it to CSS or accept it.
 
 ## Features and data
 - Find search by file name (query dye_powder shows cards using that file). Today editor/session.mjs compiledSearchIds matches card, source, alias and family ids only. Decide first: what counts as a file name, all faces and states, how to show which file matched.
