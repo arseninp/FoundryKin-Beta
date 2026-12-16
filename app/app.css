@@ -58,8 +58,8 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:var(--fk-z-bar);padding:var(--fk-gap-m) var(--fk-page-side) calc(var(--fk-gap-m) + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--fk-border) solid var(--line);display:none}
 .bar.on{display:block}
 .bar .btn{width:100%;max-width:calc(var(--fk-page-max) - 2 * var(--fk-page-side));margin:0 auto;display:flex}
-/* Toast: one reused element on the top layer; it never blocks taps and is cleared by its timer. */
-#msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;color:var(--ink);background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);display:none;z-index:var(--fk-z-toast);pointer-events:none}
+/* Toast: one reused element on the top layer; it never blocks taps and is cleared by its timer. Its kind is set by data-status (see shell.js): the fill and line come from the status template through --fk-fill and --fk-line, and fall back to the panel look without one. */
+#msg{position:fixed;left:var(--fk-page-side);right:var(--fk-page-side);bottom:80px;color:var(--ink);background:var(--fk-fill,var(--panel));border:var(--fk-border) solid var(--fk-line,var(--line));border-radius:var(--fk-radius);padding:var(--fk-gap-m);display:none;z-index:var(--fk-z-toast);pointer-events:none}
 /* ===== section: fk-pack-actions.css ===== */
 /* Create screen: the create and import group is a .fkBubble (see app.html), so its buttons are one tone darker by the shared template and the Create button is blue by data-kind="action". */
 #s-create>h2[data-i18n="packs.new"]{display:none}
