@@ -1,0 +1,20 @@
+# Log 1. Append only. Format: date | tag | text
+2026-12-12 | decision | docs rewritten by logic without duplicates; old docs frozen, not edited
+2026-12-12 | decision | 3D view fit() margin 1.15 not changed without owner request
+2026-12-10 | decision | block icon links only for the same item; similar images never linked; dye_powder separate except cocoa beans (variant 3)
+2026-12-10 | decision | Find should search by file names too; not implemented
+2026-12-15 | verified | owner checked on 0.9.102: import of a 1897-texture pack (282 files are BMP bytes named .png), transparency intact; edit, save, restart; export, delete, re-import; backup, change, restore; two-tab conflict dialog shows and nothing is overwritten; dispenser/dropper direction menu
+2026-12-15 | decision | audit items D07, D08, P03, M04, C01 closed by owner without measurements
+2026-12-15 | decision | new docs in English, agent-oriented, no history, no suspicions; old docs left untouched
+2026-12-15 | decision | carried image equal on all faces and not a world texture counts as an icon; dispenser and dropper get a Direction menu (side, up)
+2026-12-15 | done | non-PNG textures and icon (BMP, JPEG, WebP) converted to PNG on import; pack icon must be an image
+2026-12-15 | rejected | unsaved-changes indicator: leave-page warning already exists
+2026-12-15 | decision | all-in-one local tools without subscriptions is the growth plan
+2026-12-16 | decision | logo and name deferred until legal strategy
+2026-12-16 | decision | one shared press feedback for every button; pressed element must carry its own border
+2026-12-16 | decision | statuses: blue success and primary, dusty burgundy errors and delete, bronze notes and limits; colours defined only in styles.css tokens
+2026-12-16 | decision | list open animation stays as opacity fade on details content, no height animation; owner accepted
+2026-12-16 | decision | UI rebuild goes by layers with owner checking on phone, order in docs/open.md
+2026-12-16 | done | typography test knows five variants; owner reports latest commits green in Validate
+2026-12-16 | verified | owner reports manual checks of versions 0.9.103 to 0.9.124 as fine
+2026-12-16 | decision | docs are four live files: AGENTS, index (structure), open (todo), log-N (journal)

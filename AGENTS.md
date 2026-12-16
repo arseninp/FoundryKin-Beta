@@ -1,16 +1,16 @@
 # FoundryKin
-
 Static web app, no build step, no package.json. Bedrock resource-pack texture editor with 3D block preview. Hosted on GitHub Pages. Classic scripts (window globals) plus ES modules (.mjs). Owner: arseninp; talk to the owner in Russian, write docs and commit messages in English.
 
-Read order: this file, then docs/index.md (codemap and invariants), then docs/status.md (verified, open, planned). Every other .md in the repo except README.md is frozen history: do not read, cite or update it.
+Read order: this file, docs/index.md (structure), docs/open.md (todo). docs/log-N.md is the journal: do not read it whole, search it by keyword only when you need to know why something was decided. Every other .md in the repo except README.md is frozen history: do not read, cite or update it.
 
 ## Rules
 - Bump FK_V in shared/version.js in the same commit as every code change. It only busts caches. Docs-only commits need no bump.
 - Every tracked js/mjs/css/html/md/json/yml file must stay below 33000 bytes (scripts/validate.mjs). Split a file before it passes about 30000.
-- Each source file starts with a header comment: `path - purpose. Map: docs/index.md`. Keep it true when behaviour moves. To list all purposes: search the repo for `Map: docs/index.md`.
+- Each source file starts with a header comment: path - purpose. Map: docs/index.md. Keep it true when behaviour moves. To list all purposes: search the repo for Map: docs/index.md.
 - Page file lists live only in shared/boot.js. The html pages hold no versions and no file lists.
 - Never rename fk* identifiers, storage keys, or FKAPI/FKE names. Old class names (.ghost, .fkBtn) are cleaned up only while touching the same code, never in their own commit.
-- No test runner is available to the agent. Never claim tests or Validate passed unless the owner says so. The owner runs `node scripts/validate.mjs` (syntax check of every js/mjs, all tests/**/*.test.mjs, size limit).
+- No test runner is available to the agent. Never claim tests or Validate passed unless the owner says so. The owner runs node scripts/validate.mjs (syntax check of every js/mjs, all tests/**/*.test.mjs, size limit).
+- When a system changes (tokens, text variants, templates, counts), update the matching tests in tests/repo and docs/index.md in the same commit.
 - Ask before: mass edits, renames or deletes outside the code being changed, changing the pinned catalog commit, hand-editing data/catalog-candidate, adding a dependency or external script.
 - Owner checks behaviour by hand: after a change say what to open and what to look at, and what stays unverified.
 
@@ -28,7 +28,11 @@ Read order: this file, then docs/index.md (codemap and invariants), then docs/st
 - Garbage found outside the code being changed is reported to the owner, not removed silently.
 
 ## Docs rules
-- Write only verified facts. No history, no duplicates, no unverified suspicions.
-- A closed item is deleted from open lists and added to docs/status.md as one verified line.
+Four live kinds of file. Each fact lives in exactly one of them. Nothing else is written down.
+- AGENTS.md: rules. Changes rarely.
+- docs/index.md: structure only, the current skeleton: folders, files, how parts connect, invariants, known limits. No dates, versions, status or history. When a file, link or invariant is added, changed or removed, edit this file in place in the same commit and delete what no longer exists.
+- docs/open.md: only what is not done or not verified, one line each. When an item is finished, delete the line and add one line to the log.
+- docs/log-N.md: journal of owner decisions, owner checks, closed tasks and rejected ideas. Append only: never edit, reorder or delete old lines. Line format: YYYY-MM-DD | tag | text, tags decision, verified, done, rejected. Write verified only for what the owner reported. When the current file passes about 20000 bytes, start log-(N+1).md and keep writing there. The current log is the one with the highest N.
+- Do not record suspicions, unreproduced incidents, test results the owner did not report, or anything derivable from the code.
 - Name files and symbols, do not link line numbers (they go stale). Find code by file name or symbol search.
-- Formatting for humans is not needed. Short, plain, every character useful.
+- Plain short text for machines, no formatting for humans. Every character must be useful.

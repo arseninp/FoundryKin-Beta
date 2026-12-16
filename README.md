@@ -1,13 +1,3 @@
 # FoundryKin
-
-Мобильный редактор текстур Minecraft Bedrock: каталог, общий 3D/спрайт-просмотр, рисование и экспорт .mcpack.
-
-Приложение: https://arseninp.github.io/FoundryKin-Beta/app.html
-
-Состояние на 2026-12-01: кодовый HEAD main d1169f7. Версии в подписях пока разрознены; единый источник версии входит в рефакторинг. Точный опубликованный Pages SHA и свежий полный CI этой передачей не подтверждены.
-
-Реализовано: До/после с playback, PNG pan/zoom, явный выбор кисти, внутренний бэкап на пак, настройки, личные палитры и Mix, количество моделей 1/3/9 в меню формы. Питчер: переключатель «со стручком / без стручка» и стадии роста.
-
-Обучение отложено до аккаунтов и клиентской базы; облака и синхронизации нет.
-
-Новый чат: [CONTEXT](CONTEXT.md) → [TODO](TODO.md) → [структура](docs/structure.md) → [на потом](docs/backlog.md) → [ARCHITECTURE](ARCHITECTURE.md) → [ROADMAP](ROADMAP.md) → [правила](docs/review-principles.md). Рефакторинг структуры согласуется, не начат.
+Bedrock resource-pack texture editor with 3D block preview. App: https://arseninp.github.io/FoundryKin-Beta/app.html
+Contributors and agents: read AGENTS.md first.
