@@ -2,7 +2,7 @@
 Only what is not done or not verified. Finished: delete the line, add one line to the latest log file in docs.
 
 ## UI rebuild, in this order (each a separate commit, owner checks on phone)
-1. Status on remaining blocks: editor help errors and info (errText, catText, infoText in editor/panels.js) are plain p.lbl; the editor #msg in editor/editor.css is grey, while the shell #msg in app/app.css already reads --fk-fill and --fk-line; .card, .fkc, .fkError, .fkSettingsDanger set their own fill and border and hide status; .tcard already reads them.
+1. Status on the last blocks: the editor #msg in editor/editor.css is grey (the code that writes it is not read yet); .card, .fkc and .fkSettingsDanger set their own fill and border and would hide a status, but none takes a status today.
 2. Motion in shared/styles.css depends on inline style text [style*=display: none] and [style*=visibility: hidden]; a write without the space disables fade-out.
 3. Typography depends on rule order (typography section last among component rules, components use font:inherit); .fkStatePanel .fkStateValue{font-size:inherit} sits outside the section.
 4. Replace the parent.document couplings of the editor (see Shape in docs/index.md) with calls through FKE.

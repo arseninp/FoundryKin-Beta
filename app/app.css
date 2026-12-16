@@ -77,7 +77,8 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .fkRecovery .row{margin-bottom:0}
 .fkRecovery .lbl{color:var(--ink);line-height:1.45}
 .fkRecovery #fkPackRecoveryError:empty{display:none}
-.fkError{background:var(--panel);border:var(--fk-border) solid var(--fk-red-line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);color:var(--ink)}
+/* An error block (the editor load error #addErr and the recovery error line) is always burgundy: it takes the danger fill and line of the status template (shared/styles.css) and reads them back for its own background and border. */
+.fkError{--fk-fill:var(--fk-red-fill);--fk-line:var(--fk-red-line);background:var(--fk-fill);border:var(--fk-border) solid var(--fk-line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);color:var(--ink)}
 /* ===== section: settings groups (was inline in app.html) ===== */
 /* Settings groups reuse existing shell controls and handlers. */
 .fkSettingsBubble{background:var(--fk-tone-2);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:var(--fk-gap-m);margin:var(--fk-gap-m) 0}
