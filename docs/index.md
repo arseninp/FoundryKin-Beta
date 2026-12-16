@@ -16,7 +16,7 @@ Per-file purpose is in each file's first-line header (search Map: docs/index.md)
 - builder/ registry.mjs compiles models, core.mjs holds materials and textures, the rest are model builders by object family.
 - shared/ boot.js, version.js, base.js (FKLog diagnostics, FKM menu manager, FKModelState picker), i18n.js (FK, FK.t, FK.lang), guards.mjs, palettes.mjs (palette store), styles.css (tokens, templates, typography, motion).
 - data/catalog-candidate is generated catalog chunks plus manifest.json hashes; never hand-edited. Other files in data/ are family tables and audit output.
-- scripts/ validate.mjs is the gate; build-catalog-candidate.mjs and prepare-catalog-inputs.mjs generate data/catalog-candidate.
+- scripts/ validate.mjs is the gate; build-catalog-candidate.mjs and prepare-catalog-inputs.mjs generate data/catalog-candidate; the other scripts audit the catalog or run in CI.
 - tests/ mirrors the source folders; tests/repo holds repo-wide checks (typography, version, docs, import graph); tests/review holds review helpers.
 - docs/ holds index.md (this), open.md and the log files. .github/workflows holds validate.yml, catalog-audit.yml, catalog-candidate.yml.
 
