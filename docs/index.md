@@ -3,21 +3,20 @@ Per-file purpose is in each file's first-line header (search Map: docs/index.md)
 
 ## Shape
 - index.html is the editor (catalog search + pixel editor + 3D preview). app.html is the shell (packs, backups, settings). The shell embeds index.html in an iframe.
-- The shell talks to the editor only through app/editor-bridge.js (FKE) to window.FKAPI (defined in editor/core.js). Editor owns the mode (search/edit); the shell reads it.
+- The shell talks to the editor only through app/editor-bridge.js (FKE) to window.FKAPI (defined in editor/core.js). The editor owns the mode (search/edit); the shell reads it.
 - Pages are assembled by shared/boot.js from shared/version.js (FK_V): styles, scripts, import map, aliases. Old versioned import specifiers such as palettes.mjs?v=0.9.21 are aliases in boot.js, not stale.
 
 ## Folders
-- app/ shell: shell.js (flow), settings.js, packs-storage.mjs (normalize, writer, committer, clear, import, editor save), packs-screens.mjs, packs-recovery.mjs (other-tab conflict UI), backups.mjs, editor-bridge.js, app.css.
-- editor/ core.js (state, FKAPI, selection, frames, undo), tools.js (tools, colour sheet, settings), canvas.js (pixel grid, PNG viewport), panels.js (Find grid, help, category menu), palettes.mjs (personal palettes), session.mjs (selection, resource usage, before/after), view.js (FKView renderer), editor.css.
-- catalog/ loader.js (FKCatalogData: fetch, verify, compile), build.mjs (assembleChunks), lookup.mjs (access, describe, search, normalizeBlock), policy.mjs, rules-*.mjs (rule tables).
-- preview/ resolver.mjs (selection to plan), runtime.mjs (prepared preview, image source, vanilla texture loader), controls-*.mjs and labels-*.mjs (preview menus and their text), variants.mjs, banner.mjs.
-- builder/ registry.mjs (compileModelCatalog, model descriptors), core.mjs (materials, textures), creatures, furniture, machines, plants, wild, workshop (3D model builders by object family).
-- shared/ boot.js, version.js, base.js (FK, FKM menus), i18n.js (FK.t, FK.lang), guards.mjs, palettes.mjs (palette store), styles.css (tokens, templates, typography, motion).
-- data/ catalog-candidate (generated catalog chunks + manifest.json), catalog-families, catalog-audit.json.
-- scripts/ validate.mjs (the gate), build-catalog-candidate.mjs and prepare-catalog-inputs.mjs (generate data/catalog-candidate), audit and coverage scripts, ci-*.mjs.
-- tests/ mirrors source folders (app, builder, catalog, editor, preview, shared) plus helpers (three-mock), repo (repo-wide checks: typography, version, size), review.
-- docs/ index.md (this), open.md, log-N.md. Everything else in docs/ is frozen history.
-- .github/workflows validate.yml, catalog-audit.yml, catalog-candidate.yml.
+- app/ is the shell. shell.js is the flow; packs-storage.mjs owns pack data, writer, import and editor save; packs-recovery.mjs is the other-tab conflict UI; backups.mjs, packs-screens.mjs, settings.js are screens.
+- editor/ is the editor document. core.js holds state and FKAPI; session.mjs selection and resource groups; panels.js the Find grid, help and category menu; tools.js, canvas.js, palettes.mjs, view.js (the 3D renderer).
+- catalog/ loader.js fetches, verifies and compiles the catalog in the browser; build.mjs assembles chunks; lookup.mjs is access and normalizeBlock; policy.mjs and rules-*.mjs are rule tables.
+- preview/ resolver.mjs turns a selection into a plan; runtime.mjs prepares previews and loads vanilla textures; controls-*.mjs and labels-*.mjs are the preview menus and their text.
+- builder/ registry.mjs compiles models, core.mjs holds materials and textures, the rest are model builders by object family.
+- shared/ boot.js, version.js, base.js (FK, FKM menus, FKLog), i18n.js (FK.t), guards.mjs, palettes.mjs (palette store), styles.css (tokens, templates, typography, motion).
+- data/catalog-candidate is generated catalog chunks plus manifest.json hashes; never hand-edited. Other files in data/ are family tables and audit output.
+- scripts/ validate.mjs is the gate; build-catalog-candidate.mjs and prepare-catalog-inputs.mjs generate data/catalog-candidate.
+- tests/ mirrors the source folders; tests/repo holds repo-wide checks (typography, version, docs, import graph); tests/review holds review helpers.
+- docs/ holds index.md (this), open.md and the log files. .github/workflows holds validate.yml, catalog-audit.yml, catalog-candidate.yml.
 
 ## Data flow
 data/catalog-candidate/*.json -> catalog/loader.js (sha256 per file from manifest.json) -> catalog/build.mjs assembleChunks -> builder/registry.mjs compileModelCatalog + catalog/lookup.mjs + preview/resolver.mjs -> preview/runtime.mjs -> builder/core.mjs materials -> editor/view.js scene.
@@ -26,11 +25,11 @@ Icons: a carried image that is the same on all faces, not a world texture and no
 
 ## UI system (shared/styles.css, one place for each rule)
 - Colours only in :root and the two dark blocks. Blue is primary and success, --red (dusty burgundy) is errors and delete, --warn (bronze) is notes and limits. Other tints derive via color-mix.
-- Status: data-status on blocks, data-kind (danger, warning) on buttons, .fkNote for text blocks, #msg toast takes status by message key. A block that sets its own background or border hides the status; read --fk-fill and --fk-line instead.
+- Status: data-status on blocks, data-kind (danger, warning) on buttons, .fkNote for text blocks, the #msg toast takes status by message key. A block that sets its own background or border hides the status; read --fk-fill and --fk-line instead.
 - Templates: .btn, .fkBtn, .fkBubble, .fkResourceRow (shared-texture and resource-group rows; the row itself carries the frame).
 - Press feedback: one rule for button, summary, .btn, .fkBtn, .ghost, [role=button]; darken and 1px down. A pressable element must carry its own border. Colour swatches do not darken.
 - Typography: sizes and weights only in the typography section at the end of the file, five variants t1, t2, t2b, t3, t4 (tokens --fk-t*), enforced by tests/repo/typography.test.mjs.
-- Motion: one motion section. Pages and sheets fade with --fk-anim, details open and close with an opacity transition on ::details-content with content-visibility, --fk-anim-fast. No height animation. Reduced motion respected.
+- Motion: one motion section. Pages and sheets fade with --fk-anim; details open and close with an opacity transition on ::details-content with content-visibility, --fk-anim-fast. No height animation. Reduced motion respected.
 - shared/version.js is the only place with the version.
 
 ## Invariants

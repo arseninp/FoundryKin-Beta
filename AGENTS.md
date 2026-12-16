@@ -1,7 +1,7 @@
 # FoundryKin
 Static web app, no build step, no package.json. Bedrock resource-pack texture editor with 3D block preview. Hosted on GitHub Pages. Classic scripts (window globals) plus ES modules (.mjs). Owner: arseninp; talk to the owner in Russian, write docs and commit messages in English.
 
-Read order: this file, docs/index.md (structure), docs/open.md (todo). docs/log-N.md is the journal: do not read it whole, search it by keyword only when you need to know why something was decided. Every other .md in the repo except README.md is frozen history: do not read, cite or update it.
+Read order: this file, docs/index.md (structure), docs/open.md (todo). The journal is the docs/log-N.md with the highest N: never read it whole, search it by keyword only to learn why something was decided. These are the only live docs. Ignore every other .md except README.md.
 
 ## Rules
 - Bump FK_V in shared/version.js in the same commit as every code change. It only busts caches. Docs-only commits need no bump.
@@ -29,10 +29,12 @@ Read order: this file, docs/index.md (structure), docs/open.md (todo). docs/log-
 
 ## Docs rules
 Four live kinds of file. Each fact lives in exactly one of them. Nothing else is written down.
+- Live files hold only the current truth. Never leave a decision and then its reversal: rewrite the line. Only the log keeps history.
 - AGENTS.md: rules. Changes rarely.
-- docs/index.md: structure only, the current skeleton: folders, files, how parts connect, invariants, known limits. No dates, versions, status or history. When a file, link or invariant is added, changed or removed, edit this file in place in the same commit and delete what no longer exists.
+- docs/index.md: structure only, the current skeleton: folders, how parts connect, invariants, known limits. Per-file purpose lives in file headers, not here. No dates, versions, status or history. When a file, link or invariant is added, changed or removed, edit this file in place in the same commit and delete what no longer exists.
 - docs/open.md: only what is not done or not verified, one line each. When an item is finished, delete the line and add one line to the log.
-- docs/log-N.md: journal of owner decisions, owner checks, closed tasks and rejected ideas. Append only: never edit, reorder or delete old lines. Line format: YYYY-MM-DD | tag | text, tags decision, verified, done, rejected. Write verified only for what the owner reported. When the current file passes about 20000 bytes, start log-(N+1).md and keep writing there. The current log is the one with the highest N.
+- docs/log-N.md: journal of owner decisions, owner checks, closed tasks and rejected ideas. Append only: never edit, reorder or delete old lines. Line format: YYYY-MM-DD | tag | text, tags decision, verified, done, rejected. Write verified only for what the owner reported. When the current file passes about 20000 bytes, start log-(N+1).md and keep writing there.
+- tests/repo/docs.test.mjs fails when docs/index.md or docs/open.md names a file that is not tracked. Name files by full path from the repo root; name symbols by plain name, never by line number.
 - Do not record suspicions, unreproduced incidents, test results the owner did not report, or anything derivable from the code.
-- Name files and symbols, do not link line numbers (they go stale). Find code by file name or symbol search.
+- On request: audit docs/index.md and docs/open.md against the code and fix every drift in one commit.
 - Plain short text for machines, no formatting for humans. Every character must be useful.

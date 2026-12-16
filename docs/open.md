@@ -1,5 +1,5 @@
 # Open
-Only what is not done or not verified. Finished: delete the line, add one line to the latest docs/log-N.md.
+Only what is not done or not verified. Finished: delete the line, add one line to the latest log file in docs.
 
 ## UI rebuild, in this order (each a separate commit, owner checks on phone)
 1. editor/session.mjs .fkResourceRow is in no typography list, so it renders t2b while neighbour buttons (#slots button) are t3: add it to the t3 list. Remove unused token --find in :root.

@@ -20,3 +20,7 @@
 2026-12-16 | decision | docs are four live files: AGENTS, index (structure), open (todo), log-N (journal)
 2026-12-16 | decision | file size limit stays 33000 bytes: agent tools do not show a file much past 40000 and the owner would send it by hand
 2026-12-16 | decision | one task is one commit with one version bump, all its files together
+2026-12-16 | decision | live docs hold only the current truth; a changed decision is rewritten in place, never written as decision plus reversal; history only in the log
+2026-12-16 | decision | owner moves old docs into an archive folder by hand; live docs do not mention it
+2026-12-16 | decision | links to code are file paths and plain symbol names, no line numbers
+2026-12-16 | done | tests/repo/docs.test.mjs added: index.md and open.md may name only tracked files; version 0.9.125; not run by the agent
