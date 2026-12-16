@@ -156,10 +156,9 @@ window.FKAPI.closeMenu=C.closeMenu;
 /* panel */
 var UI={};
 function sheet(title){
-  var back=mk('div','fkBack'),sh=mk('div','fkSheet'),head=mk('div','fkHead'),ok=btn('fkOk','check',T('ui.done')),body=mk('div','');
-  head.appendChild(mk('span','fkTitle',title));head.appendChild(ok);sh.appendChild(head);sh.appendChild(body);back.appendChild(sh);document.body.appendChild(back);
-  back.addEventListener('click',function(e){if(e.target===back)FKM.close()});
-  return {body:body,ok:ok,show:function(){back.classList.add('on')},hide:function(){back.classList.remove('on')}};
+  var ok=btn('fkOk','check',T('ui.done')),ui=FKM.createSheet({ok:ok});
+  ui.title.textContent=title;
+  return {body:ui.body,ok:ok,show:ui.show,hide:ui.hide};
 }
 function setTool(t){
   tool=t;
