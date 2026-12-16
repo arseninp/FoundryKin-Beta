@@ -224,11 +224,6 @@ function create(anchor,changed,options){
   if(previous&&previous.previews)previous.previews.cancel();
   if(previous){previous.trigger.setAttribute('aria-expanded','false');if(previous.restore!==false&&!disposed&&!blocked&&!host.hidden&&previous.trigger.isConnected)previous.trigger.focus()}
  }};
- panel.addEventListener('keydown',function(e){
-  var manager=getManager();if(disposed||!manager||manager.cur!==menu||e.key!=='Tab')return;
-  var buttons=Array.prototype.slice.call(panel.querySelectorAll('button')),i=buttons.indexOf(doc.activeElement),step=e.shiftKey?-1:1;
-  e.preventDefault();buttons[(i+step+buttons.length)%buttons.length].focus();
- });
  function select(id,spec,initial){
   if(disposed)throw new Error('Preview picker is disposed');
   if(typeof id!=='string')throw new Error('Invalid preview object ID');
