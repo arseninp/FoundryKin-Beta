@@ -13,7 +13,7 @@ Only what is not done or not verified. Finished: delete the line, add one line t
 9. Replace the parent.document couplings of the editor (see Shape in docs/index.md) with calls through FKE.
 10. meta color-scheme only light in app.html and index.html while a dark theme exists; dark look of system controls not checked.
 11. Help buttons b1 (header) and b2 (#fkSvc) are built by one mkBtn() and open one sheet.
-12. Not fully read, may hold more inline styles: editor/tools.js, editor/canvas.js, editor/session.mjs, app/packs-screens.mjs, shared/base.js.
+12. The texture row in app/packs-screens.mjs writes an inline style on the file name label (flex, margin, word-break): make it a class. Not fully read, may hold more inline styles: editor/tools.js, editor/canvas.js, editor/session.mjs, shared/base.js.
 
 ## Features and data
 - Find search by file name (query dye_powder shows cards using that file). Decide first: what counts as a file name, all faces and states, how to show which file matched.
