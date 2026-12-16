@@ -14,7 +14,7 @@ Per-file purpose is in each file's first-line header (search Map: docs/index.md)
 - catalog/ loader.js fetches, verifies and compiles the catalog in the browser; build.mjs assembles chunks; lookup.mjs is access and normalizeBlock; policy.mjs and rules-*.mjs are rule tables.
 - preview/ resolver.mjs turns a selection into a plan; runtime.mjs prepares previews and loads vanilla textures; controls-*.mjs and labels-*.mjs are the preview menus and their text.
 - builder/ registry.mjs compiles models, core.mjs holds materials and textures, the rest are model builders by object family.
-- shared/ boot.js, version.js, base.js (FK, FKM menus, FKLog), i18n.js (FK.t), guards.mjs, palettes.mjs (palette store), styles.css (tokens, templates, typography, motion).
+- shared/ boot.js, version.js, base.js (FKLog diagnostics, FKM menu manager, FKModelState picker), i18n.js (FK, FK.t, FK.lang), guards.mjs, palettes.mjs (palette store), styles.css (tokens, templates, typography, motion).
 - data/catalog-candidate is generated catalog chunks plus manifest.json hashes; never hand-edited. Other files in data/ are family tables and audit output.
 - scripts/ validate.mjs is the gate; build-catalog-candidate.mjs and prepare-catalog-inputs.mjs generate data/catalog-candidate.
 - tests/ mirrors the source folders; tests/repo holds repo-wide checks (typography, version, docs, import graph); tests/review holds review helpers.
@@ -31,7 +31,7 @@ Icons: icon files are linked to blocks in the item atlas by catalog/rules-identi
 - Templates: .btn, .fkBtn, .fkBubble, .fkResourceRow (shared-texture and resource-group rows; the row itself carries the frame).
 - Press feedback: one rule for button, summary, .btn, .fkBtn, .ghost, [role=button]; darken and 1px down. A pressable element must carry its own border. Colour swatches do not darken.
 - Typography: sizes and weights only in the typography section of shared/styles.css, five variants t1, t2, t2b, t3, t4 (tokens --fk-t*), enforced by tests/repo/typography.test.mjs.
-- Motion: one motion section. Pages and sheets fade with --fk-anim; details open and close with an opacity transition on ::details-content with content-visibility, --fk-anim-fast. No height animation. Reduced motion respected.
+- Motion: one motion section. Pages and sheets fade with --fk-anim; details open and close with an opacity transition on ::details-content with content-visibility, --fk-anim-fast, without any height animation. Reduced motion respected.
 
 ## Invariants
 - The pinned Bedrock samples commit is written in catalog/loader.js COMMIT, preview/runtime.mjs PIN, scripts/build-catalog-candidate.mjs COMMIT, scripts/model-coverage.mjs PIN, .github/workflows/catalog-candidate.yml (twice) and recorded in data/catalog-candidate/manifest.json, data/catalog-families/manifest.json and data/catalog-audit.json. All must hold the same value; changing it needs the owner. Code comments that cite the commit are provenance and stay.
