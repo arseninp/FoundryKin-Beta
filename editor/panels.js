@@ -118,11 +118,12 @@ function errText(e){
   return t===k?e.code+(e.detail?': '+e.detail:''):t;
 }
 
-var panel=mk('div','fkBack'),card=mk('div','fkSheet'),text=mk('div',''),state=mk('div','');
+var ui=M.createSheet({id:'fkHelpDialog'}),text=mk('div',''),state=mk('div','');
 var row=mk('div','row'),close=mk('button','ghost',T('ui.close'));
 close.type='button';row.appendChild(close);
+ui.title.textContent=T('ui.help');
 ['help.p1','help.p2','help.p3','help.p4'].forEach(function(k){text.appendChild(mk('p','lbl',T(k)))});
-card.appendChild(text);card.appendChild(state);card.appendChild(row);panel.appendChild(card);document.body.appendChild(panel);
+ui.body.appendChild(text);ui.body.appendChild(state);ui.body.appendChild(row);
 
 function fill(){
   state.innerHTML='';
@@ -142,10 +143,9 @@ var b1=mkBtn(),b2=mkBtn(),slot1=document.getElementById('fkHelpSlot'),svc=docume
 if(slot1)slot1.appendChild(b1);
 if(svc)svc.appendChild(b2);
 function flag(v){b1.setAttribute('aria-expanded',v);b2.setAttribute('aria-expanded',v)}
-var menu={triggers:[b1,b2],show:function(){fill();panel.classList.add('on');flag('true')},hide:function(){panel.classList.remove('on');flag('false')}};
+var menu={triggers:[b1,b2],show:function(){fill();ui.show();flag('true')},hide:function(){ui.hide();flag('false')}};
 b1.addEventListener('click',function(){M.toggle(menu)});
 b2.addEventListener('click',function(){M.toggle(menu)});
 close.addEventListener('click',function(){M.close()});
-panel.addEventListener('click',function(e){if(e.target===panel)M.close()});
-A.subscribe(function(){if(panel.classList.contains('on'))fill()});
+A.subscribe(function(){if(ui.panel.classList.contains('on'))fill()});
 })();

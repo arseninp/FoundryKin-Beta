@@ -2,7 +2,7 @@
 Only what is not done or not verified. Finished: delete the line, add one line to the latest log file in docs.
 
 ## UI rebuild, in this order (each a separate commit, owner checks on phone)
-1. One sheet component FKM.createSheet (shared/base.js) builds the shell settings sheet (app/settings.js), the state picker (shared/base.js), the palette sheet (editor/palettes.mjs) and the editor settings and colour sheets (sheet() in editor/tools.js). Move the last one: help (editor/panels.js). app/backups.mjs uses no sheet. Then update docs/index.md (shared/ line); the state picker keeps only its Tab handler, drop it when tests/shared/model-state-ui.test.mjs is changed to the manager Tab handling.
+1. The state picker (shared/base.js) keeps its own Tab handler on its sheet; drop it when tests/shared/model-state-ui.test.mjs is changed to the manager Tab handling.
 2. One button template in the editor instead of id rules in editor/editor.css (#fkTop button, #tools .seg button, #shapes button, #frames button, #fkPalBtn, .fkPick, .fkMenu button, #fkPaletteDialog .fkPaletteDelete) and the bare button reset; they override data-kind. Remove .ghost from editor/panels.js, app/settings.js, editor/palettes.mjs, editor/tools.js and shared/base.js, and the class fkHelpBtn (made by mkBtn in editor/panels.js, styled in shared/styles.css and editor/editor.css).
 3. Category menu in editor/panels.js sets width 224px, max-height 65vh and position from JS: use the sheet or a class.
 4. Title pill in app/shell.js head(name,pill) is an HTML string; .fkTn 20px and .fkTf 12px shrink 1 and 3; .fkHead serves pill and sheets with a #top .fkHead patch in app/app.css. Make a component, keep .fkHead for sheets only.

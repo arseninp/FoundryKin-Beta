@@ -32,3 +32,4 @@
 2026-12-16 | done | state picker moved to FKM.createSheet (close function, Escape and arrows from the sheet); version 0.9.128; not run by the agent
 2026-12-16 | done | palette sheet moved to FKM.createSheet; its own backdrop and key handlers removed; version 0.9.129; not run by the agent
 2026-12-16 | done | editor settings and colour sheets (sheet() in editor/tools.js) moved to FKM.createSheet; version 0.9.130; not run by the agent
+2026-12-16 | done | help sheet (editor/panels.js) moved to FKM.createSheet and now has a titled head; docs/index.md names FKM.createSheet as the one sheet builder; version 0.9.131; not run by the agent
