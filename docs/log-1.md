@@ -26,3 +26,4 @@
 2026-12-16 | done | tests/repo/docs.test.mjs added: index.md and open.md may name only tracked files; version 0.9.125; not run by the agent
 2026-12-16 | done | owner moved all old docs to archive/ (commit 64a6da2); only AGENTS.md and README.md stay in the root, docs/ holds index, open and log
 2026-12-16 | verified | owner ran Validate after the move on version 0.9.125: 869 tests pass, 0 fail, including docs.test.mjs
+2026-12-16 | done | .fkResourceRow added to the t3 typography list; unused --find token removed; version 0.9.126; not run by the agent
