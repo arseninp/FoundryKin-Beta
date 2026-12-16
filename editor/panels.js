@@ -125,15 +125,16 @@ ui.title.textContent=T('ui.help');
 ['help.p1','help.p2','help.p3','help.p4'].forEach(function(k){text.appendChild(mk('p','lbl',T(k)))});
 ui.body.appendChild(text);ui.body.appendChild(state);ui.body.appendChild(row);
 
+/* Each state line is a note with its status: burgundy for a failed catalog and for errors, bronze for reference lines (file, catalog, block info). */
 function fill(){
   state.innerHTML='';
   var s=A.state,o=null;
   try{o=A.grid().obj()}catch(e){}
-  function p(t){state.appendChild(mk('p','lbl',t))}
-  if(o&&o.file)p(T('help.file',{name:o.file}));
-  p(catText(s));
-  if(s.info)p(infoText(s.info));
-  s.errors.forEach(function(e){p(errText(e))});
+  function p(t,status){var n=mk('div','fkNote');n.dataset.status=status;n.appendChild(mk('p','lbl',t));state.appendChild(n)}
+  if(o&&o.file)p(T('help.file',{name:o.file}),'warning');
+  p(catText(s),s.status==='failed'?'danger':'warning');
+  if(s.info)p(infoText(s.info),'warning');
+  s.errors.forEach(function(e){p(errText(e),'danger')});
 }
 function mkBtn(){
   var b=mk('button','btn fkHelpBtn');b.type='button';b.innerHTML=DOTS;
