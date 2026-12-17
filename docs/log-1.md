@@ -36,3 +36,8 @@
 2026-12-16 | done | .ghost replaced by .btn in the state picker (shared/base.js); version 0.9.132; not run by the agent
 2026-12-16 | done | .ghost replaced by .btn in editor/panels.js, app/settings.js and editor/palettes.mjs; version 0.9.133; not run by the agent
 2026-12-16 | done | .ghost replaced by .btn in editor/tools.js; no script uses .ghost any more, the stylesheets still hold the selectors; version 0.9.134; not run by the agent
+2026-12-17 | done | blocks that an item name opens (doors, beds) are listed under items and blocks again: catalog.alsoCategories built in catalog/build.mjs, read in editor/panels.js, test added; version 0.9.178; not run by the agent
+2026-12-17 | done | FKAPI.grid().select(id, view) passes an optional view into the selection request; version 0.9.179; not run by the agent
+2026-12-17 | done | under the Items filter the Find grid opens such a card in the Icon view (view sprite); version 0.9.180; not run by the agent
+2026-12-17 | decision | item icon note (flat sprite, no rotation) removed from the editor: obvious from the preview; session.mjs appendResourceUsage; version 0.9.181; not run by the agent
+2026-12-17 | done | docs updated for the item-listed block cards; version 0.9.182
