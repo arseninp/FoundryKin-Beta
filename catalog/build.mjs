@@ -4,7 +4,7 @@ import {resourceSignature, resourceVariants, normalizeBlock, powerRules, compile
 import {bedSourcePlan, normalizeBedSource, attachSignSource, attachChestSource, attachShulkerSource, attachBannerSource, attachCopperGolemSource, attachSkullSource, attachDecoratedPotSource, attachConduitSource, attachBellSource} from './rules-sources.mjs';
 import {blockIconLinks, duplicateRules, familyRules, familyDefault, attachDependencies} from './rules-identity.mjs';
 import {ITEM_ALIASES} from './rules-inventory.mjs';
-import {armorModel, MODELS_CATEGORY} from './rules-armor.mjs';
+import {armorMember, armorSheets, elytraSheet, ARMOR_PIECES, MODELS_CATEGORY} from './rules-armor.mjs';
 import {KINDS} from './kinds.mjs';
 
 /* ── identity (was catalog/identity.mjs) ── */
@@ -59,9 +59,9 @@ function resolveIcons(items, references) {
   });
   return [...new Set(paths)];
 }
-/* Each inventory entry is an item card kept in items, unless a block already shows its file as an icon: then the item name opens that block (routes). Block ids are never reused. A worn-armor card also owns its model sheet (rules-armor.mjs): the sprite stays first in paths and is the icon, the sheet is bound for the model view (binding values are arrays of paths, as in block records). */
+/* Each inventory entry is an item card kept in items, unless a block already shows its file as an icon: then the item name opens that block (routes). Block ids are never reused. Worn armor is one card per material (rules-armor.mjs): the four piece names become item aliases of it (worn), the card lists the piece sprites first, then its sheets, keeps the sprites as its icons and binds the outer sheet (and the inner one when it exists) for the model view, outer first (binding values are arrays of paths, as in block records). The elytra card owns its own sheet. A piece whose outer sheet is missing from the inventory stays a plain sprite card. */
 function compileInventory(table, records, items, aliases, existing) {
-  const icons = new Map(), kinds = {}, routes = {};
+  const icons = new Map(), kinds = {}, routes = {}, worn = {}, sets = new Map();
   for (const id of Object.keys(records).sort()) for (const path of records[id].icons ?? []) {
     if (!icons.has(path)) icons.set(path, []);
     icons.get(path).push(id);
@@ -71,14 +71,34 @@ function compileInventory(table, records, items, aliases, existing) {
     if (!/^[a-z0-9_]+$/.test(id) || typeof path !== 'string' || !own(existing, path)) throw new Error('Invalid inventory entry: ' + id);
     if (own(records, id) || own(aliases, id)) throw new Error('Inventory id is a block id: ' + id);
     if (icons.has(path)) {routes[id] = icons.get(path)[0];continue;}
+    const member = armorMember(id);
+    if (member && own(existing, armorSheets(member.sheet).outer)) {
+      if (own(items, id) && (items[id].paths.length !== 1 || items[id].paths[0] !== path)) throw new Error('Inventory id is an item atlas key with another file: ' + id);
+      if (!sets.has(member.set)) sets.set(member.set, {member, pieces: {}});
+      sets.get(member.set).pieces[member.piece] = {id, path};
+      continue;
+    }
     if (own(items, id)) {
       if (items[id].paths.length !== 1 || items[id].paths[0] !== path) throw new Error('Inventory id is an item atlas key with another file: ' + id);
     } else items[id] = {id, kind: 'sprite', paths: [path], variants: [path]};
     kinds[id] = 'item';
-    const worn = armorModel(id);
-    if (worn && own(existing, worn.path)) items[id] = {...items[id], paths: [path, worn.path], icons: [path], model: worn.model, bindings: {armor: [worn.path]}};
+    const wings = elytraSheet(id);
+    if (wings && own(existing, wings)) items[id] = {...items[id], paths: [path, wings], icons: [path], model: 'armor_elytra', bindings: {armor: [wings]}};
   }
-  return {kinds, routes};
+  for (const [setId, {member, pieces}] of [...sets].sort(([a], [b]) => a.localeCompare(b))) {
+    const {outer, inner} = armorSheets(member.sheet), layered = member.layers === 2 && own(existing, inner);
+    const order = ARMOR_PIECES.filter(piece => own(pieces, piece)), sprites = order.map(piece => pieces[piece].path);
+    const keeps = own(pieces, 'helmet') && pieces.helmet.id === setId;
+    if (own(records, setId) || own(aliases, setId) || own(kinds, setId) || own(routes, setId) || (own(items, setId) && !keeps)) throw new Error('Armor card id is taken: ' + setId);
+    const paths = [...sprites, outer, ...(layered ? [inner] : [])];
+    for (const piece of order) if (pieces[piece].id !== setId) {
+      delete items[pieces[piece].id];
+      worn[pieces[piece].id] = setId;
+    }
+    items[setId] = {id: setId, kind: 'sprite', paths, variants: [...paths], icons: [...sprites], model: 'armor', bindings: {outer: [outer], ...(layered ? {inner: [inner]} : {})}};
+    kinds[setId] = 'item';
+  }
+  return {kinds, routes, worn};
 }
 
 /* ── compile (was catalog/compile.mjs) ── */
@@ -160,7 +180,7 @@ function compileCatalog(input) {
   }
   const cards = [...states.cards.filter(id => !owners.has(id)), ...Object.keys(families).filter(base => !own(records, base))].sort();
   const sprites = compileInventory(requireObject(input.inventory ?? {}, 'item inventory'), records, items, identity.aliases, inventory);
-  const itemAliases = {...sprites.routes};
+  const itemAliases = {...sprites.routes, ...sprites.worn};
   for (const [id, target] of Object.entries(ITEM_ALIASES)) {
     if (!own(sprites.kinds, target)) continue;
     if (own(sprites.kinds, id) || own(records, id) || own(identity.aliases, id) || own(itemAliases, id)) throw new Error('Item alias is taken: ' + id);
@@ -175,7 +195,7 @@ function compileCatalog(input) {
     if (!allCards.includes(card)) throw new Error('Item name opens a block without a card: ' + target);
     alsoCategories[card] = [KINDS.item.category];
   }
-  /* An item card with a model sheet (worn armor, leather, the elytra) is also listed under the models section, named after the folder textures/models; its id and its items category stay. */
+  /* An item card with a model sheet (worn armor, the elytra) is also listed under the models section, named after the folder textures/models; its id and its items category stay. */
   for (const id of spriteCards) if (own(items[id], 'model')) alsoCategories[id] = [MODELS_CATEGORY];
   const resources = new Map();
   function add(path, owner) {
