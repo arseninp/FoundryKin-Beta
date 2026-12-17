@@ -3,11 +3,15 @@ import {own, dictionary} from '../shared/guards.mjs';
 import {modelPartBindings} from './rules-parts.mjs';
 
 /* ── access (was catalog/access.mjs) ── */
-/* Queries retain the source object, family form and explicit preview state. */
+/* Queries retain the source object, family form and explicit preview state. An id takes its kind from catalog.kinds (item cards) and catalog.itemAliases (item names that open an item card or a block); every other id is a block. */
 function createCatalogAccess(catalog) {
   if (!catalog || catalog.schema !== 1 || !['records', 'items', 'aliases', 'families', 'resources'].every(key => dictionary(catalog[key]))) throw new Error('Invalid compiled catalog');
   const routes = catalog.stateRoutes ?? {}, groups = catalog.stateGroups ?? {}, defaults = catalog.familyDefaults ?? {};
   if (!dictionary(routes) || !dictionary(groups) || !dictionary(defaults)) throw new Error('Invalid state or family tables');
+  const kinds = catalog.kinds ?? {}, itemAliases = catalog.itemAliases ?? {};
+  if (!dictionary(kinds) || !dictionary(itemAliases)) throw new Error('Invalid item card tables');
+  for (const [id, kind] of Object.entries(kinds)) if (kind !== 'item' || !own(catalog.items, id) || own(catalog.records, id)) throw new Error('Invalid card kind: ' + id);
+  for (const [id, target] of Object.entries(itemAliases)) if (typeof target !== 'string' || !(own(kinds, target) || own(catalog.records, target)) || own(kinds, id) || own(catalog.records, id) || own(catalog.aliases, id)) throw new Error('Invalid item alias: ' + id);
   for (const base of Object.keys(defaults)) if (!own(catalog.families, base)) throw new Error('Unknown family default: ' + base);
   const family = new Map();
   for (const [base, forms] of Object.entries(catalog.families)) {
@@ -38,10 +42,20 @@ function createCatalogAccess(catalog) {
     if (!dictionary(group) || !dictionary(group.variants) || !own(group.variants, group.default) || !Object.values(group.variants).includes(card)) throw new Error('Invalid state group: ' + card);
     for (const id of Object.values(group.variants)) if (!own(routes, id) || routes[id].card !== card) throw new Error('Missing state route: ' + id);
   }
-  function describe(id, kind = 'block', form) {
+  function kindOf(id) {
+    if (typeof id !== 'string') return 'block';
+    if (own(kinds, id)) return 'item';
+    return own(itemAliases, id) && own(kinds, itemAliases[id]) ? 'item' : 'block';
+  }
+  function describe(id, kind, form) {
+    if (kind === undefined) kind = kindOf(id);
     if (kind !== 'block' && kind !== 'item') throw new Error('Invalid catalog category');
     if (form !== undefined && (kind !== 'block' || typeof form !== 'string' || !/^[a-z][a-z0-9_]*$/.test(form))) throw new Error('Invalid family form selection');
-    if (kind === 'item') return typeof id === 'string' && own(catalog.items, id) ? {kind, id, card: id, form: null} : null;
+    if (kind === 'item') {
+      const target = typeof id === 'string' && !own(catalog.items, id) && own(itemAliases, id) ? itemAliases[id] : id;
+      return typeof target === 'string' && own(catalog.items, target) ? {kind, id: target, card: target, form: null} : null;
+    }
+    if (typeof id === 'string' && own(itemAliases, id)) id = itemAliases[id];
     let target = canonical(id);
     if (!target && typeof id === 'string' && own(catalog.families, id)) {
       const initial = own(defaults, id) ? defaults[id] : 'native';
@@ -90,7 +104,7 @@ function createCatalogAccess(catalog) {
     if (candidates.length === 1) return {status: 'found', object: candidates[0]};
     return {status: candidates.length ? 'ambiguous' : 'missing', candidates};
   }
-  return Object.freeze({describe, locate});
+  return Object.freeze({describe, locate, kindOf});
 }
 
 /* ── resources (was catalog/resources.mjs) ── */
