@@ -41,7 +41,7 @@ pre.rep{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menl
 .big{display:flex;width:100%;margin:var(--fk-gap-m) 0}
 
 /* cards: a pack card is a .fkBubble (its buttons are one tone darker); only layout is here. A block that takes a status (data-status, for example the backup warning, a .tcard) reads its fill and line back from --fk-fill and --fk-line, because this rule would otherwise hide them. */
-.card{background:var(--panel);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);padding:0;margin:var(--fk-gap-m) 0;overflow:hidden}
+.card{background:var(--fk-fill,var(--panel));border:var(--fk-border) solid var(--fk-line,var(--line));border-radius:var(--fk-radius);padding:0;margin:var(--fk-gap-m) 0;overflow:hidden}
 .pk{display:flex;gap:var(--fk-gap-m);align-items:center;padding:var(--fk-gap-m)}
 .pk img,.ico{width:56px;height:56px;image-rendering:pixelated;border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);background:var(--fk-check-a);flex:none;object-fit:cover}
 .pk .n{flex:1;min-width:0}
