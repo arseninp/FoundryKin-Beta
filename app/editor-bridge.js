@@ -1,6 +1,7 @@
 /* app/editor-bridge.js — bridge to the editor document (FKE). Map: docs/index.md */
 /* FKE: bridge between the app shell and the editor document (index.html inside the iframe).
-   The editor owns the mode; FKE forwards calls to window.FKAPI and reports changes to the shell. */
+   The editor owns the mode; FKE forwards calls to window.FKAPI and reports changes to the shell.
+   FKE.host is the one door the other way: the editor calls it as parent.FKE.host (theme, back button, loading screen) and never reads the shell document itself. */
 var FKE=(function(){
 var src='';try{src=String(document.currentScript.src||'')}catch(e){}
 var vm=/[?&]v=([\d.]+)/.exec(src),VERSION=vm?vm[1]:'?';
@@ -114,8 +115,15 @@ function info(){
     catalogError:s&&s.error?{code:safeText(s.error.code,40),detail:safeText(s.error.detail,240)}:null
   };
 }
+/* What the editor may ask of the shell: the theme of the shell, the shell back button and whether the shell loading screen is still in the page. */
+var host={
+  theme:function(){return document.documentElement.getAttribute('data-theme')},
+  watchTheme:function(fn){new MutationObserver(fn).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})},
+  back:function(){var b=document.getElementById('back');if(b)b.click()},
+  splashUp:function(){return !!document.getElementById('fkSplash')}
+};
 return {
-  version:VERSION,
+  version:VERSION,host:host,
   open:open,editTexture:editTexture,info:info,cancelPendingEdit:cancelPendingEdit,
   captureSave:captureSave,isSaveCurrent:isSaveCurrent,markSaved:markSaved,
   getMode:function(){return mode},
