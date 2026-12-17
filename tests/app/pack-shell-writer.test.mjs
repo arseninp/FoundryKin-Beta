@@ -1,4 +1,3 @@
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -14,8 +13,8 @@ async function flush(){for(let i=0;i<30;i++)await Promise.resolve()}
 function shared(){const map=new Map([[KEY,JSON.stringify({active:'p',packs:[{id:'p',name:'P',textures:[]},{id:'q',name:'Q',textures:[]}]})]]);const s={map,writes:0,fail:false,hold:false,queue:[]};s.storage={getItem:k=>map.has(k)?map.get(k):null,setItem(k,v){if(k===KEY&&s.fail)throw Object.assign(Error('quota'),{name:'QuotaExceededError'});map.set(k,v);if(k===KEY)s.writes++}};s.locks={request(name,options,action){assert.equal(name,KEY+':write');if(!s.hold)return Promise.resolve().then(action);return new Promise((ok,no)=>s.queue.push(()=>{try{ok(action())}catch(e){no(e)}}))}};s.release=()=>{s.hold=false;for(const action of s.queue.splice(0))action()};return s}
 async function fixture(s=shared(),config={}){
  const nodes=new Map(),events={},captured={};
- function node(id){if(!nodes.has(id))nodes.set(id,{id,style:{},dataset:{},value:'',textContent:'',innerHTML:'',classList:{toggle(){}},setAttribute(){},addEventListener(){},querySelectorAll:()=>[]});return nodes.get(id)}
- const document={currentScript:{src:'https://example.test/fk-app.js?v=0.9.34'},body:node('body'),documentElement:node('html'),hidden:false,querySelector:selector=>node(selector.startsWith('#')?selector.slice(1):selector),querySelectorAll:()=>[]};
+ function node(id){if(!nodes.has(id))nodes.set(id,{id,style:{},dataset:{},value:'',textContent:'',innerHTML:'',className:'',hidden:false,classList:{toggle(){}},setAttribute(){},addEventListener(){},querySelectorAll:()=>[],appendChild(){},replaceChildren(){},insertAdjacentHTML(){}});return nodes.get(id)}
+ const document={currentScript:{src:'https://example.test/fk-app.js?v=0.9.34'},body:node('body'),documentElement:node('html'),hidden:false,createElement:()=>({style:{},dataset:{},className:'',textContent:'',classList:{toggle(){}},setAttribute(){},addEventListener(){},appendChild(){},insertAdjacentHTML(){}}),createTextNode:text=>({textContent:String(text)}),querySelector:selector=>node(selector.startsWith('#')?selector.slice(1):selector),querySelectorAll:()=>[]};
  let mode='search',callbacks={};const FKE={getMode:()=>mode,dirtyNow:()=>false,busy:()=>false,pendingEdit:()=>false,cancelPendingEdit(){},reset(){},closeMenu:()=>false,objInfo:()=>({id:'stone',paths:[]}),current:()=> 'stone',open(f,url,c){callbacks=c;mode='search';c.onMode?.('search')},setMode(m){mode=m;callbacks.onMode?.(m)}};
  function control(){return {fill(){},leave(){},render(){},renderCards(){},renderScreen(){},busy:()=>false,dirty:()=>false,title:()=> 'Backup'}}
  const modules={
