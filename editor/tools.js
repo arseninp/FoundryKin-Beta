@@ -241,8 +241,8 @@ function build(root){
   C.onRes=markRes;
 
   /* palette sheet: HSV square, hue, opacity, RGBA fields, hex */
-  var ps=sheet(T('pal.title')),svw=mk('div','fkSvW'),svc=mk('canvas',''),mark=mk('div','fkMark');
-  svc.id='fkSV';svc.width=240;svc.height=170;svw.appendChild(svc);svw.appendChild(mark);
+  var ps=sheet(T('pal.title')),svw=mk('div','fkSvW'),svCanvas=mk('canvas',''),mark=mk('div','fkMark');
+  svCanvas.id='fkSV';svCanvas.width=240;svCanvas.height=170;svw.appendChild(svCanvas);svw.appendChild(mark);
   var r1=mk('div','fkRow'),prev=mk('div','fkPrev'),sl=mk('div','fkSl');
   var prevSample=colorCanvas(44,44);prev.appendChild(prevSample);
   var hue=mk('input','fkR');hue.id='fkHue';hue.type='range';hue.min='0';hue.max='360';hue.value='0';hue.setAttribute('aria-label',T('pal.hue'));
@@ -255,7 +255,7 @@ function build(root){
   [svw,r1,fl,hx].forEach(function(e){ps.body.appendChild(e)});
   function rgb(){return hsv2rgb(P.h,P.s,P.v)}
   function drawSV(){
-    var g=svc.getContext('2d'),w=svc.width,h=svc.height,gr=g.createLinearGradient(0,0,w,0);
+    var g=svCanvas.getContext('2d'),w=svCanvas.width,h=svCanvas.height,gr=g.createLinearGradient(0,0,w,0);
     gr.addColorStop(0,'#fff');gr.addColorStop(1,'hsl('+P.h+',100%,50%)');g.fillStyle=gr;g.fillRect(0,0,w,h);
     var gv=g.createLinearGradient(0,0,0,h);gv.addColorStop(0,'rgba(0,0,0,0)');gv.addColorStop(1,'#000');g.fillStyle=gv;g.fillRect(0,0,w,h);
     mark.style.left=(P.s*100)+'%';mark.style.top=((1-P.v)*100)+'%';
@@ -268,11 +268,11 @@ function build(root){
     if(skip!=='x')hx.value=(hex6(r,g,b)+h2(a)).toUpperCase();
   }
   function setRgba(r,g,b,a){var h=rgb2hsv(r,g,b);if(!(r===g&&g===b))P.h=h[0];P.s=h[1];P.v=h[2];P.a=a}
-  function svAt(e){var rc=svc.getBoundingClientRect();P.s=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width));P.v=1-Math.max(0,Math.min(1,(e.clientY-rc.top)/rc.height));paint()}
+  function svAt(e){var rc=svCanvas.getBoundingClientRect();P.s=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width));P.v=1-Math.max(0,Math.min(1,(e.clientY-rc.top)/rc.height));paint()}
   var drag=false;
-  svc.addEventListener('pointerdown',function(e){e.preventDefault();drag=true;try{svc.setPointerCapture(e.pointerId)}catch(x){}svAt(e)});
-  svc.addEventListener('pointermove',function(e){if(drag)svAt(e)});
-  svc.addEventListener('pointerup',function(){drag=false});svc.addEventListener('pointercancel',function(){drag=false});
+  svCanvas.addEventListener('pointerdown',function(e){e.preventDefault();drag=true;try{svCanvas.setPointerCapture(e.pointerId)}catch(x){}svAt(e)});
+  svCanvas.addEventListener('pointermove',function(e){if(drag)svAt(e)});
+  svCanvas.addEventListener('pointerup',function(){drag=false});svCanvas.addEventListener('pointercancel',function(){drag=false});
   hue.addEventListener('input',function(){P.h=+hue.value;paint()});
   al.addEventListener('input',function(){P.a=+al.value;paint()});
   ['R','G','B','A'].forEach(function(k){fin[k].addEventListener('change',function(){
