@@ -81,8 +81,12 @@ function previewControlSpec(catalog,plan) {
  }
  return {schema:schema.length?schema:null,state};
 }
-/* The display menu (block or icon) is offered only for cards that declare icons. It is added here, outside previewControlSpec, so model schemas stay unchanged. */
+/* The display menu (block or icon, model or icon for an item) is offered only for cards that declare icons; an item card also needs a model. It is added here, outside previewControlSpec, so model schemas stay unchanged. */
 function iconPaths(catalog,plan) {
+ if(plan.object.kind==='item') {
+  const item=catalog.items?.[plan.object.id];
+  return item&&typeof item.model==='string'&&Array.isArray(item.icons)?item.icons:[];
+ }
  const record=catalog.records?.[plan.object.id];
  if(!record||record.model==='sprite')return [];
  const route=catalog.stateRoutes?.[plan.object.id],group=route?catalog.stateGroups?.[route.card]:null;
@@ -93,7 +97,7 @@ function iconPaths(catalog,plan) {
 function previewMenuSpec(catalog,plan) {
  const base=previewControlSpec(catalog,plan);
  if(!iconPaths(catalog,plan).length)return base;
- const view={key:'view',label:['Display','Вид'],values:[{value:'model',label:['Block','Блок']},{value:'sprite',label:['Icon','Иконка']}]};
+ const view={key:'view',label:['Display','Вид'],values:[{value:'model',label:plan.object.kind==='item'?['Model','Модель']:['Block','Блок']},{value:'sprite',label:['Icon','Иконка']}]};
  if(plan.mode==='sprite')return {schema:[view],state:{view:'sprite'}};
  const schema=base.schema?[...base.schema]:[];
  schema.splice(schema[0]?.key==='form'?1:0,0,view);

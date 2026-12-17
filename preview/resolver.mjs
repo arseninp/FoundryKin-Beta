@@ -240,9 +240,11 @@ export function createPreviewResolver(catalog, registry, Three) {
   const forms=kind==='block'&&own(catalog.families,selected.card)?catalog.families[selected.card]:null;
   const members=forms?Object.values(forms):[selected.id];
   const available=[...new Set(forms?members.flatMap(id=>catalog.stateGroups?.[id]?.paths??catalog.records[id].paths):group?group.paths:record.paths)];
-  const slot=request.slot??(kind==='block'&&request.view!=='sprite'?record.bindings?.sheet?.[0]:undefined)??record.paths[0];
+  /* An item card with a model and bindings opens in the Model view and edits its model sheet first; a plain item stays an Icon. */
+  const modelled=kind==='item'&&own(record,'model')&&typeof record.model==='string'&&!!record.model&&dictionary(record.bindings);
+  const view=request.view??(kind==='item'&&!modelled?'sprite':'model');
+  const slot=request.slot??(kind==='block'&&view!=='sprite'?record.bindings?.sheet?.[0]:undefined)??(modelled&&view==='model'?Object.values(record.bindings)[0]?.[0]:undefined)??record.paths[0];
   if (typeof slot!=='string'||!available.includes(slot)) throw new Error('Texture is outside the selected object');
-  const view=request.view??(kind==='item'?'sprite':'model');
   if (view!=='model'&&view!=='sprite') throw new Error('Invalid preview view');
   if (kind==='item'&&view==='model'&&(!own(record,'model')||typeof record.model!=='string'||!record.model||!dictionary(record.bindings))) throw new Error('Item model view is not assigned');
   if (kind==='block'&&view==='sprite') {

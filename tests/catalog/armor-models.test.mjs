@@ -35,9 +35,9 @@ test('an armor card lists its sprite first, then its sheet, and keeps the sprite
   assert.deepEqual(helmet.paths, [ICON, SHEET]);
   assert.deepEqual(helmet.icons, [ICON]);
   assert.equal(helmet.model, 'armor_helmet');
-  assert.deepEqual(helmet.bindings, {armor: SHEET});
+  assert.deepEqual(helmet.bindings, {armor: [SHEET]});
   assert.deepEqual(catalog.items.iron_leggings.paths, ['textures/items/iron_leggings', SHEET2]);
-  assert.deepEqual(catalog.items.iron_leggings.bindings, {armor: SHEET2});
+  assert.deepEqual(catalog.items.iron_leggings.bindings, {armor: [SHEET2]});
   assert.equal(catalog.kinds.iron_helmet, 'item');
   assert.equal(catalog.category.iron_helmet, 'items');
   assert.deepEqual(catalog.resources[SHEET].map(owner => owner.id).sort(), ['iron_chestplate', 'iron_helmet']);
