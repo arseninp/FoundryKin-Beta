@@ -242,7 +242,7 @@ var API={
  },
  diagnostics:function(){return {rejected:Object.keys(rejected).map(function(path){return {path:path,error:rejected[path].message}})}},
  stats:function(){return {frames:frames,webgl:gl,res:res,slots:slots.length}},
- grid:function(){return {catalog:catalog,files:files,dirty:dirty,select:function(id){return selectCompiled({id})},edited:isEdited,preview:previewCompiled,search:unified?q=>selection.compiledSearchIds(unified,q):null,
+ grid:function(){return {catalog:catalog,files:files,dirty:dirty,select:function(id,view){return selectCompiled(view?{id,view}:{id})},edited:isEdited,preview:previewCompiled,search:unified?q=>selection.compiledSearchIds(unified,q):null,
   discard:function(){cancelCompiled();slots.forEach(function(s){ph[s.id]=true})},
   obj:function(){return API.busy?{id:API.pending||null,paths:[]}:{id:cur||null,paths:cur?familyPaths(cur):[]}},
   setPack:setPack,
