@@ -46,10 +46,10 @@ test('an armor card lists its sprite first, then its sheet, and keeps the sprite
   assert.deepEqual(catalog.resources[SHEET].map(owner => owner.id).sort(), ['iron_chestplate', 'iron_helmet']);
   assert.equal('model' in catalog.items.apple, false);
 });
-test('a card with a model sheet is also listed under the equipment filter, a plain item is not', () => {
+test('a card with a model sheet is also listed under the models section, a plain item is not', () => {
   const catalog = compileCatalog(input({apple: 'textures/items/apple', iron_helmet: ICON, iron_chestplate: 'textures/items/iron_chestplate'}, [SHEET]));
-  assert.deepEqual(catalog.alsoCategories.iron_helmet, ['equipment']);
-  assert.deepEqual(catalog.alsoCategories.iron_chestplate, ['equipment']);
+  assert.deepEqual(catalog.alsoCategories.iron_helmet, ['models']);
+  assert.deepEqual(catalog.alsoCategories.iron_chestplate, ['models']);
   assert.equal('apple' in catalog.alsoCategories, false);
   assert.equal(catalog.category.iron_helmet, 'items');
   assert.deepEqual(catalog.cards.filter(id => id.endsWith('_helmet')), ['iron_helmet']);
@@ -61,7 +61,7 @@ test('the elytra card lists its sprite first, then the elytra sheet', () => {
   assert.deepEqual(catalog.items.elytra.icons, [sprite]);
   assert.equal(catalog.items.elytra.model, 'armor_elytra');
   assert.deepEqual(catalog.items.elytra.bindings, {armor: [sheet]});
-  assert.deepEqual(catalog.alsoCategories.elytra, ['equipment']);
+  assert.deepEqual(catalog.alsoCategories.elytra, ['models']);
 });
 test('a leather card owns the leather sheet of the worn armor', () => {
   const sprite = 'textures/items/leather_helmet', sheet = 'textures/models/armor/leather_1';

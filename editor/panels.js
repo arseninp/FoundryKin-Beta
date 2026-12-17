@@ -8,7 +8,7 @@ function $(s){return document.querySelector(s)}
 var PAGE=60,box=$('#fkGrid'),more=$('#fkMore'),qi=$('#q');
 var pv={},generation=0,lastPack=null,lastCat=null,lastSig='',prevMode='search',savedY=0,clicked=false;
 var ids=[],shown=0,tmr=null,category='all',M=window.FKM;
-var categories=[['all','All','Всё'],['blocks','Blocks','Блоки'],['items','Items','Предметы'],['entities','Entities','Сущности'],['particles','Particles','Частицы'],['ui','UI','Интерфейс'],['environment','Environment','Окружение'],['colormap','Colormap','Карты цветов'],['paintings','Paintings','Картины'],['maps','Maps','Карты'],['equipment','Equipment','Экипировка'],['other','Other','Прочее']];
+var categories=[['all','All','Всё'],['blocks','Blocks','Блоки'],['items','Items','Предметы'],['entities','Entities','Сущности'],['particles','Particles','Частицы'],['ui','UI','Интерфейс'],['environment','Environment','Окружение'],['colormap','Colormap','Карты цветов'],['paintings','Paintings','Картины'],['maps','Maps','Карты'],['models','Models','Модели'],['other','Other','Прочее']];
 function categoryLabel(row){return row[FK.lang()==='ru'?2:1]}
 /* A card is listed under its own category and under the ones in catalog.alsoCategories (a block that an item name opens is also an item). */
 function ownCategory(cat,id){return cat.category&&cat.category[id]||'blocks'}
