@@ -4,8 +4,8 @@ var FKView=(function(){
 'use strict';
 var renderer=null,preview=null,lost=false;
 var ANGLE_X=.6155,ANGLE_Y=-Math.PI/4,EXTENT=.95;
-/* Initial view only: model placement, UVs and user orbit remain independent. */
-var FRONT_VIEW_MODELS=['skull','copper_golem_statue','dried_ghast','chest','banner','big_dripleaf','tripwire_hook','sign'];
+/* Initial view only: model placement, UVs and user orbit remain independent. These models face -Z, away from the default camera, so their first view is turned by 180 degrees. */
+var FRONT_VIEW_MODELS=['skull','copper_golem_statue','dried_ghast','chest','banner','big_dripleaf','tripwire_hook','sign','armor','armor_elytra'];
 function getRenderer(){
   if(!renderer){
     /* No multisampling, on purpose: a pixel that a face covers only in part takes its UV from outside the face (no centroid sampling), so the border of a transparent part of a face showed a texel of the next region of the sheet, as seam lines on armor, fences and other models. Do not turn antialias on without centroid UVs in the model materials (docs/index.md, Invariants). */

@@ -45,7 +45,18 @@ test('inflation grows each cube around its Mojang box', () => {
   near(chest[1].position.x, -6 / 16);near(chest[2].position.x, 6 / 16);
   const legs = build('armor', ONLY('leggings')).meshes;
   [9, 13, 5].forEach((value, index) => near(legs[0].geometry.size[index], value / 16));
-  [4.98, 12.98, 4.98].forEach((value, index) => near(legs[1].geometry.size[index], value / 16));
+  [4.96, 12.96, 4.96].forEach((value, index) => near(legs[1].geometry.size[index], value / 16));
+  [4.98, 12.98, 4.98].forEach((value, index) => near(legs[2].geometry.size[index], value / 16));
+});
+test('the two legs never have a face in the plane of a face of the other leg, and the left one is the larger', () => {
+  for (const piece of ['leggings', 'boots']) {
+    const [right, left] = build('armor', ONLY(piece)).meshes.slice(piece === 'leggings' ? 1 : 0);
+    assert.ok(right.position.x < 0 && left.position.x > 0, piece);
+    [0, 1, 2].forEach(axis => assert.ok(left.geometry.size[axis] > right.geometry.size[axis], piece + ' axis ' + axis));
+  }
+  const [right, left] = build('armor', ONLY('boots')).meshes;
+  [6, 14, 6].forEach((value, index) => near(right.geometry.size[index], value / 16));
+  [6.02, 14.02, 6.02].forEach((value, index) => near(left.geometry.size[index], value / 16));
 });
 test('every UV stays inside the 64x32 sheet and the left limb is mirrored', () => {
   for (const {meshes} of [build('armor'), build('armor', {pose: 'running'}), build('armor_elytra', {}, {armor: WINGS})]) {
