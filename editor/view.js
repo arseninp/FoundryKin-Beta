@@ -8,7 +8,8 @@ var ANGLE_X=.6155,ANGLE_Y=-Math.PI/4,EXTENT=.95;
 var FRONT_VIEW_MODELS=['skull','copper_golem_statue','dried_ghast','chest','banner','big_dripleaf','tripwire_hook','sign'];
 function getRenderer(){
   if(!renderer){
-    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+    /* Trial: no multisampling. A pixel that a face covers only in part takes its UV from outside the face (no centroid sampling), so the border of a transparent part of a face can show a texel of the next region of the sheet. */
+    renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});
     renderer.setClearColor(0x000000,0);
     renderer.domElement.addEventListener('webglcontextlost',function(e){e.preventDefault();lost=true});
     renderer.domElement.addEventListener('webglcontextrestored',function(){lost=false});
