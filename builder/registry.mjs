@@ -6,6 +6,7 @@ import {createFixtureModels, createFittingModels, createMetalModels, createWorks
 import {createDoorModels, createBedModels, createSignModels, createChestModels, createShulkerBoxModels, createBannerModels, createBarrelModels} from './furniture.mjs';
 import {createCopperGolemStatueModels, createSkullModels, createAmethystModels, createSculkModels, createDriedGhastModels} from './creatures.mjs';
 import {createBambooModels, createPlantModels, createGrowthModels, createFlowerbedModels, createPitcherModels, createStemModels, createPropaguleModels} from './plants.mjs';
+import {createArmorModels} from './armor.mjs';
 import {compileCatalog} from '../catalog/build.mjs';
 import {planModelAssignments, materialFamilyRules} from '../catalog/policy.mjs';
 import {declaredDependencies} from '../catalog/rules-identity.mjs';
@@ -78,7 +79,7 @@ function createModelRegistry() {
 /* ── library (was models/library.mjs) ── */
 /* Model registration, coverage and the compiler admission boundary. */
 /* Builder factories in registration order; each takes Three and returns model entries. */
-const BUILDERS = [createPrimitiveModels, createGelModels, createStrandModels, createLightModels, createPlanarModels, createFixtureModels, createDoorModels, createBedModels, createSignModels, createChestModels, createShulkerBoxModels, createBannerModels, createCopperGolemStatueModels, createSkullModels, createAmethystModels, createAzaleaModels, createPottedAzaleaModels, createBambooModels, createMossModels, createRedstoneModels, createFittingModels, createPlantModels, createSpecialModels, createGrowthModels, createMechanismModels, createFlowerbedModels, createPitcherModels, createWireModels, createTrackModels, createMetalModels, createWorkshopModels, createDripleafModels, createSculkModels, createDriedGhastModels, createBarrelModels, createStructureModels, createCaveVineModels, createStemModels, createAquaticModels, createPropaguleModels, createLiquidModels];
+const BUILDERS = [createPrimitiveModels, createGelModels, createStrandModels, createLightModels, createPlanarModels, createFixtureModels, createDoorModels, createBedModels, createSignModels, createChestModels, createShulkerBoxModels, createBannerModels, createCopperGolemStatueModels, createSkullModels, createAmethystModels, createAzaleaModels, createPottedAzaleaModels, createBambooModels, createMossModels, createRedstoneModels, createFittingModels, createPlantModels, createSpecialModels, createGrowthModels, createMechanismModels, createFlowerbedModels, createPitcherModels, createWireModels, createTrackModels, createMetalModels, createWorkshopModels, createDripleafModels, createSculkModels, createDriedGhastModels, createBarrelModels, createStructureModels, createCaveVineModels, createStemModels, createAquaticModels, createPropaguleModels, createLiquidModels, createArmorModels];
 function createModelLibrary(Three) {
  const registry = createModelRegistry();
  registry.register(BUILDERS.flatMap(create => create(Three)));
@@ -95,7 +96,7 @@ function inspectModelCoverage(records, registry) {
   if (!target.has(record.model)) target.set(record.model, []);
   target.get(record.model).push(id);
  }
- const sorted = map => Object.fromEntries([...map].sort(([a],[b]) => a.localeCompare(b)));
+ const sorted = map => Object.fromEntries([...map].sort(([a], [b]) => a.localeCompare(b)));
  return {total: Object.keys(records).length, ready: missing.size === 0 && invalid.length === 0, assigned: sorted(assigned), missing: sorted(missing), invalid};
 }
 function bindCatalogModels(catalog, Three) {
