@@ -11,7 +11,8 @@ var ids=[],shown=0,tmr=null,category='all',M=window.FKM;
 var categories=[['all','All','Всё'],['blocks','Blocks','Блоки'],['items','Items','Предметы'],['entities','Entities','Сущности'],['particles','Particles','Частицы'],['ui','UI','Интерфейс'],['environment','Environment','Окружение'],['colormap','Colormap','Карты цветов'],['paintings','Paintings','Картины'],['maps','Maps','Карты'],['equipment','Equipment','Экипировка'],['other','Other','Прочее']];
 function categoryLabel(row){return row[FK.lang()==='ru'?2:1]}
 /* A card is listed under its own category and under the ones in catalog.alsoCategories (a block that an item name opens is also an item). */
-function inCategory(cat,id,name){var own=cat.category&&cat.category[id]||'blocks',also=cat.alsoCategories&&cat.alsoCategories[id]||[];return own===name||also.indexOf(name)>=0}
+function ownCategory(cat,id){return cat.category&&cat.category[id]||'blocks'}
+function inCategory(cat,id,name){var also=cat.alsoCategories&&cat.alsoCategories[id]||[];return ownCategory(cat,id)===name||also.indexOf(name)>=0}
 var filterHost=document.createElement('span'),filterButton=document.createElement('button');
 filterHost.className='fk-header-help';filterButton.type='button';filterButton.className='btn fkHelpBtn';
 filterButton.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h9m4 0h3"/><path d="M13 3v6M7 9v6m6 0v6"/></svg>';
@@ -87,7 +88,8 @@ function restoreScroll(y){var de=document.documentElement;while(shown<ids.length
 qi.addEventListener('input',function(){invalidatePreviews();clearTimeout(tmr);tmr=setTimeout(render,150)});
 window.addEventListener('scroll',warm,{passive:true});
 document.addEventListener('visibilitychange',function(){if(document.hidden){invalidatePreviews()}else if(A.state.mode==='search'){var changed=applyPack();if(changed||A.grid().catalog!==lastCat)render();else refresh();mobs.unobserve(more);mobs.observe(more);warm()}});
-box.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.fkc'):null;if(!b)return;savedY=window.scrollY;clicked=true;A.grid().select(b.getAttribute('data-id'));A.setMode('edit')});
+/* Under the Items filter a block card that an item name opens opens in the Icon view, as the item looks in the inventory. */
+box.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.fkc'):null;if(!b)return;savedY=window.scrollY;clicked=true;var c=A.grid(),id=b.getAttribute('data-id');c.select(id,category==='items'&&ownCategory(c.catalog,id)!=='items'?'sprite':undefined);A.setMode('edit')});
 $('#fkBack').addEventListener('click',function(){try{parent.FKE.host.back()}catch(e){}});
 A.subscribe(function(s){var force=false,y=0;if(s.mode!==prevMode){if(s.mode==='edit'){if(M.cur===filterMenu)M.close();invalidatePreviews();if(!clicked)savedY=0;clicked=false}else if(prevMode==='edit'){discardEdits();force=true;y=savedY}prevMode=s.mode}if(s.mode!=='search')return;var c=A.grid(),changed=applyPack();if(!c.catalog){note(statusNote(s));return}if(force||changed||c.catalog!==lastCat)render();else if(sig(c)!==lastSig){lastSig=sig(c);refresh()}if(y)restoreScroll(y);warm()});
 applyPack();render();
