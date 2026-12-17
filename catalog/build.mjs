@@ -4,6 +4,7 @@ import {resourceSignature, resourceVariants, normalizeBlock, powerRules, compile
 import {bedSourcePlan, normalizeBedSource, attachSignSource, attachChestSource, attachShulkerSource, attachBannerSource, attachCopperGolemSource, attachSkullSource, attachDecoratedPotSource, attachConduitSource, attachBellSource} from './rules-sources.mjs';
 import {blockIconLinks, duplicateRules, familyRules, familyDefault, attachDependencies} from './rules-identity.mjs';
 import {ITEM_ALIASES} from './rules-inventory.mjs';
+import {armorModel} from './rules-armor.mjs';
 import {KINDS} from './kinds.mjs';
 
 /* ── identity (was catalog/identity.mjs) ── */
@@ -58,7 +59,7 @@ function resolveIcons(items, references) {
   });
   return [...new Set(paths)];
 }
-/* Each inventory entry is an item card kept in items, unless a block already shows its file as an icon: then the item name opens that block (routes). Block ids are never reused. */
+/* Each inventory entry is an item card kept in items, unless a block already shows its file as an icon: then the item name opens that block (routes). Block ids are never reused. A worn-armor card also owns its model sheet (rules-armor.mjs): the sprite stays first in paths and is the icon, the sheet is bound for the model view. */
 function compileInventory(table, records, items, aliases, existing) {
   const icons = new Map(), kinds = {}, routes = {};
   for (const id of Object.keys(records).sort()) for (const path of records[id].icons ?? []) {
@@ -74,6 +75,8 @@ function compileInventory(table, records, items, aliases, existing) {
       if (items[id].paths.length !== 1 || items[id].paths[0] !== path) throw new Error('Inventory id is an item atlas key with another file: ' + id);
     } else items[id] = {id, kind: 'sprite', paths: [path], variants: [path]};
     kinds[id] = 'item';
+    const worn = armorModel(id);
+    if (worn && own(existing, worn.path)) items[id] = {...items[id], paths: [path, worn.path], icons: [path], model: worn.model, bindings: {armor: worn.path}};
   }
   return {kinds, routes};
 }
