@@ -1,4 +1,4 @@
-/* shared/tga.mjs — strict TGA decoder shared by the preview image loader and the pack import. Map: docs/index.md */
+/* shared/tga.mjs — strict TGA decoder and 32-bit encoder shared by the preview loader, the pack import and the pack export. Map: docs/index.md */
 const MAX_TGA_PIXELS=16777216;
 /* Strict TGA reader: any truncated, overflowing or unsupported file is rejected instead of being padded with zeros. Returns {width,height,data} with RGBA bytes, or null. */
 function decodeTga(buffer){
@@ -29,4 +29,14 @@ function decodeTga(buffer){
  }
  return {width,height,data};
 }
-export {decodeTga};
+/* Uncompressed 32-bit TGA 2.0, top-left origin, 8 alpha bits, with the file footer. rgba holds width*height*4 bytes. */
+function encodeTga(width,height,rgba){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>65535||height>65535||width*height>MAX_TGA_PIXELS||!rgba||rgba.length!==width*height*4)throw new Error('Invalid TGA image');
+ const out=new Uint8Array(18+rgba.length+26);
+ out[2]=2;out[12]=width&255;out[13]=width>>8;out[14]=height&255;out[15]=height>>8;out[16]=32;out[17]=40;
+ for(let i=0;i<rgba.length;i+=4){const target=18+i;out[target]=rgba[i+2];out[target+1]=rgba[i+1];out[target+2]=rgba[i];out[target+3]=rgba[i+3];}
+ const footer=18+rgba.length+8,signature='TRUEVISION-XFILE.';
+ for(let i=0;i<signature.length;i++)out[footer+i]=signature.charCodeAt(i);
+ return out;
+}
+export {decodeTga, encodeTga};

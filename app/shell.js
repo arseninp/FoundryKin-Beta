@@ -17,7 +17,7 @@ function save(k,v){try{if(k!==SKEY)throw new Error('Pack writes must use commitD
 var data={active:null,packs:[]};
 var settings=load(SKEY,{theme:'auto',url:DEF_URL});
 if(!settings.url)settings.url=DEF_URL;if(!settings.theme)settings.theme='auto';
-var backupHost=null,backups=null,packList=null,packTextures=null,editorSave=null,packImport=null,packClear=null,packCommitter=null,packRecovery=null;
+var backupHost=null,backups=null,packList=null,packTextures=null,editorSave=null,packImport=null,packClear=null,packCommitter=null,packRecovery=null,packFiles=null;
 var stack=['home'],mt=null,editDirty=false,editNew=false,lastTitle='';
 /* Toast kinds: the toast takes the status template by its message key. Burgundy: errors and failures. Blue: done and saved. Bronze: hints, limits and things to do first, and every key that is not listed, so a toast never looks like the page. */
 var MSG_KIND={
@@ -27,7 +27,7 @@ var MSG_KIND={
 };
 function say(key,p){showMessage(key?T(key,p):'',key?MSG_KIND[key]:'')}
 function showMessage(t,kind){var m=$('#msg');m.textContent=t;if(t)m.dataset.status=kind||'warning';else delete m.dataset.status;m.style.display=t?'block':'none';clearTimeout(mt);if(t)mt=setTimeout(function(){m.style.display='none'},t.length>90?7000:3500)}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]})}
 function nice(id){var s=String(id||'').replace(/_/g,' ').trim();return s.charAt(0).toUpperCase()+s.slice(1)}
 function byId(id){return data.packs.filter(function(p){return p.id===id})[0]||null}
 function active(){return byId(data.active)}
@@ -190,11 +190,14 @@ function manifest(p,u1,u2){
 }
 function exportPack(p){
   if(typeof JSZip==='undefined'){say('msg.no_jszip');return}
+  if(!packFiles){say('msg.save_failed',{detail:'Pack export is not ready'});return}
   var name=p.name,z=new JSZip(),m=p.keep?manifest(p,p.id,p.mod):manifest(p,uuid(),uuid());
   z.file('manifest.json',JSON.stringify(m,null,2));
   if(p.icon)z.file('pack_icon.png',p.icon.split(',')[1],{base64:true});
-  p.textures.forEach(function(t){z.file('textures/'+t.path+'.png',t.data.split(',')[1],{base64:true})});
-  z.generateAsync({type:'blob',mimeType:'application/octet-stream'}).then(function(b){download(b,name+'.mcpack')},function(e){say('msg.zip_error',{detail:e.message})});
+  packFiles(p).then(function(entries){
+    entries.forEach(function(entry){z.file(entry.name,entry.base64,{base64:true})});
+    return z.generateAsync({type:'blob',mimeType:'application/octet-stream'});
+  }).then(function(b){download(b,name+'.mcpack')},function(e){say('msg.zip_error',{detail:e.message})});
 }
 $('#impF').onchange=function(){
   var file=this.files[0];this.value='';if(!file)return;
@@ -204,6 +207,7 @@ $('#impF').onchange=function(){
 };
 syncImport();
 import('./packs-storage.mjs?v='+MODULE_V).then(function(module){
+  packFiles=module.exportEntries;
   packImport=module.createPackImport({getData:function(){return data},getZip:function(){return typeof JSZip==='undefined'?null:JSZip},uuid:uuid,commitData:commitData,say:say,
     current:function(){return top()==='create'},changed:syncImport,saved:function(){renderPacks()}});
   syncImport();

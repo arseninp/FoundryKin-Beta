@@ -1,6 +1,47 @@
-/* app/packs-storage.mjs — pack data, writer, commits, clearing, import and editor save. Map: docs/index.md */
+/* app/packs-storage.mjs — pack data, writer, commits, clearing, import, export and editor save. Map: docs/index.md */
 import {dictionary} from '../shared/guards.mjs';
-import {decodeTga} from '../shared/tga.mjs';
+import {decodeTga, encodeTga} from '../shared/tga.mjs';
+/* ===== section: fk-pack-files.mjs ===== */
+/* Texture files of a pack. A record read from a TGA entry keeps src {ext, bytes, fp}: the original file in base64 and a fingerprint of the PNG preview held in data. While data still matches fp the export writes the original bytes; after an editor save or a replace the file is encoded again as a 32-bit TGA under the same name. A record never exports as both formats. */
+function fingerprint(text){
+ let hash=0x811c9dc5;
+ for(let index=0;index<text.length;index++){hash^=text.charCodeAt(index);hash=Math.imul(hash,0x01000193);}
+ return (hash>>>0).toString(16)+':'+text.length;
+}
+function bytesToBase64(bytes){
+ let text='';
+ for(let index=0;index<bytes.length;index+=8192)text+=String.fromCharCode.apply(null,bytes.subarray(index,index+8192));
+ return btoa(text);
+}
+/* The browser decodes the saved PNG; the colour under fully transparent pixels is not kept by the canvas. */
+function pngToRgba(url){
+ return new Promise((resolve,reject)=>{
+  if(typeof Image==='undefined'||typeof document==='undefined'){reject(new Error('Saved texture could not be decoded'));return;}
+  const image=new Image();
+  image.onload=()=>{
+   try{
+    const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+    const context=canvas.getContext('2d');context.drawImage(image,0,0);
+    const pixels=context.getImageData(0,0,canvas.width,canvas.height);
+    resolve({width:pixels.width,height:pixels.height,data:pixels.data});
+   }catch(error){reject(error);}
+  };
+  image.onerror=()=>reject(new Error('Saved texture could not be decoded'));
+  image.src=url;
+ });
+}
+/* Files of a pack's textures folder as {name, base64}, in the order of the pack. */
+async function exportEntries(pack,toRgba=pngToRgba){
+ const entries=[];
+ for(const texture of pack.textures){
+  const base='textures/'+texture.path,source=texture.src;
+  if(!source){entries.push({name:base+'.png',base64:texture.data.split(',')[1]});continue;}
+  if(fingerprint(texture.data)===source.fp){entries.push({name:base+'.'+source.ext,base64:source.bytes});continue;}
+  const image=await toRgba(texture.data);
+  entries.push({name:base+'.tga',base64:bytesToBase64(encodeTga(image.width,image.height,image.data))});
+ }
+ return entries;
+}
 /* ===== section: fk-pack-data.mjs ===== */
 const {normalizePackData}=(()=>{
 /* Validate and normalize the shell's saved record without writing storage. */
@@ -18,6 +59,7 @@ function normalizePackData(value){
    if(!dictionary(texture)||typeof texture.path!=='string'||typeof texture.data!=='string')invalid();
    if(texture.obj!=null&&typeof texture.obj!=='string')invalid();
    if(texture.all!=null&&(!Array.isArray(texture.all)||texture.all.some(path=>typeof path!=='string')))invalid();
+   if(texture.src!=null&&(!dictionary(texture.src)||texture.src.ext!=='tga'||typeof texture.src.bytes!=='string'||typeof texture.src.fp!=='string'))invalid();
   }
   delete pack.fresh;
   pack.author=pack.author||'';pack.game=pack.game||'1.21.0';pack.icon=pack.icon||'';
@@ -167,7 +209,7 @@ async function toPngBase64(encoded){
   return url.startsWith('data:image/png;base64,')?url.slice('data:image/png;base64,'.length):null;
  }catch(error){return null;}
 }
-/* A .tga entry is decoded by the strict reader in shared/tga.mjs and stored as PNG under the same extension-less path (the game finds a texture by path, whatever its extension). A file the reader rejects, or a missing canvas, gives null and the caller reports the file. */
+/* The PNG preview of a .tga entry, made by the strict reader in shared/tga.mjs. The preview is for the screens and the editor only; the file itself is kept in the record. A file the reader rejects, or a missing canvas, gives null. */
 async function tgaToPngBase64(encoded){
  if(typeof document==='undefined'||typeof ImageData!=='function')return null;
  try{
@@ -203,17 +245,20 @@ function createPackImport(options){
    try{document=JSON.parse(text.replace(/^\uFEFF/,''));}catch(error){options.say('msg.bad_manifest');return false;}
    const header=document.header||{},modules=document.modules||[];
    const names=Object.keys(archive.files).filter(name=>name.indexOf(prefix+'textures/')===0&&/\.(?:png|tga)$/i.test(name)&&!archive.files[name].dir);
-   const textures=[],seen=new Set(),bad=[],badTga=[];let total=0;
+   const textures=[],seen=new Set(),bad=[];let total=0;
    for(const name of names){
     const path=texturePath(name,prefix),key=path.toLowerCase();
     if(seen.has(key))throw new Error('Duplicate texture path: '+name);
     seen.add(key);
     let encoded=await archive.file(name).async('base64');if(!current(operation))return false;
     if(/\.tga$/i.test(name)){
-     const converted=await tgaToPngBase64(encoded);if(!current(operation))return false;
-     if(!converted){badTga.push(name+' ['+describeBytes(encoded)+']');continue;}
-     encoded=converted;
-    }else if(!encoded.startsWith('iVBORw0KGgo')){
+     const png=await tgaToPngBase64(encoded);if(!current(operation))return false;
+     const preview=png?'data:image/png;base64,'+png:'';
+     total+=encoded.length+preview.length;if(total>4000000){options.say('msg.too_big');return false;}
+     textures.push({path,data:preview,src:{ext:'tga',bytes:encoded,fp:fingerprint(preview)}});
+     continue;
+    }
+    if(!encoded.startsWith('iVBORw0KGgo')){
      const converted=await toPngBase64(encoded);if(!current(operation))return false;
      if(!converted){bad.push(name+' ['+describeBytes(encoded)+']');continue;}
      encoded=converted;
@@ -222,7 +267,6 @@ function createPackImport(options){
     textures.push({path,data:'data:image/png;base64,'+encoded});
    }
    if(bad.length)throw new Error('Not a PNG file: '+bad.slice(0,3).join('; ')+(bad.length>3?'; ...':'')+' ('+bad.length+' of '+names.length+' textures)');
-   if(badTga.length)throw new Error('Unreadable TGA file: '+badTga.slice(0,3).join('; ')+(badTga.length>3?'; ...':'')+' ('+badTga.length+' of '+names.length+' textures)');
    const iconFile=archive.file(prefix+'pack_icon.png');
    let icon=iconFile?await iconFile.async('base64'):'';if(!current(operation))return false;
    if(icon&&!icon.startsWith('iVBORw0KGgo')){
@@ -282,8 +326,10 @@ function createEditorSave(options){
    const textures=pack.textures.slice();
    for(const file of captured.files){
     const path=file.path.replace(/^textures\//,'').replace(/\.png$/,'');
+    const previous=textures.find(texture=>texture.path===path);
     for(let index=textures.length-1;index>=0;index--)if(textures[index].path===path)textures.splice(index,1);
     const record={path,data:file.data};
+    if(previous&&previous.src)record.src=previous.src;
     if(captured.object?.id){record.obj=captured.object.id;record.all=captured.object.paths.slice();}
     textures.push(record);
    }
@@ -308,4 +354,4 @@ function createEditorSave(options){
 }
 return {createEditorSave};
 })();
-export {normalizePackData, createPackCommitter, createPackWriter, createPackClear, createPackImport, createEditorSave};
+export {normalizePackData, createPackCommitter, createPackWriter, createPackClear, createPackImport, createEditorSave, exportEntries, fingerprint};
