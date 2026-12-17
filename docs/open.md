@@ -5,6 +5,9 @@ Rule: every leftover found while working (unused code, duplicates, strings, note
 ## Features and data
 - Find search by file name (query dye_powder shows cards using that file). Today editor/session.mjs compiledSearchIds matches card, source, alias and family ids only. Decide first: what counts as a file name, all faces and states, how to show which file matched.
 - Icon files with no link: leaf_litter, lantern, soul_lantern, resin_clump, candles under textures/items. Link only to the same item, only on owner decision.
+- Entities are not loaded. Until they are, catalog/rules-inventory.mjs leaves out the spawn eggs (88 registry items) and every file under textures/entity (IGNORED, with the reason). When entity cards exist: remove those two rules and link each spawn egg to its entity card.
+- An item name that opens a block (catalog.itemAliases, items whose file a block shows as its icon) opens the Block view. Opening it in the Icon view needs an initial view in the selection request (editor/core.js).
+- The banner item has no item texture of its own and no card (NO_ICON in catalog/rules-inventory.mjs); the shield image is an entity texture.
 - Preview states: separate loading, empty, error and transparent image; do not fix by geometry or hiding frames.
 - TGA import (entries in packs are ignored now).
 - All-in-one local tools without subscriptions: pack check and fix first, then ZIP to mcpack, then Java to Bedrock and Bedrock to Java texture converters, with a report of what was converted and skipped.

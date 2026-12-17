@@ -3,6 +3,7 @@ import {own, dictionary} from '../shared/guards.mjs';
 import {resourceSignature, resourceVariants, normalizeBlock, powerRules, compileStateGroups} from './lookup.mjs';
 import {bedSourcePlan, normalizeBedSource, attachSignSource, attachChestSource, attachShulkerSource, attachBannerSource, attachCopperGolemSource, attachSkullSource, attachDecoratedPotSource, attachConduitSource, attachBellSource} from './rules-sources.mjs';
 import {blockIconLinks, duplicateRules, familyRules, familyDefault, attachDependencies} from './rules-identity.mjs';
+import {ITEM_ALIASES} from './rules-inventory.mjs';
 import {KINDS} from './kinds.mjs';
 
 /* ── identity (was catalog/identity.mjs) ── */
@@ -56,6 +57,25 @@ function resolveIcons(items, references) {
     return [items[key].variants[index]];
   });
   return [...new Set(paths)];
+}
+/* Each inventory entry is an item card kept in items, unless a block already shows its file as an icon: then the item name opens that block (routes). Block ids are never reused. */
+function compileInventory(table, records, items, aliases, existing) {
+  const icons = new Map(), kinds = {}, routes = {};
+  for (const id of Object.keys(records).sort()) for (const path of records[id].icons ?? []) {
+    if (!icons.has(path)) icons.set(path, []);
+    icons.get(path).push(id);
+  }
+  for (const id of Object.keys(table).sort()) {
+    const path = table[id];
+    if (!/^[a-z0-9_]+$/.test(id) || typeof path !== 'string' || !own(existing, path)) throw new Error('Invalid inventory entry: ' + id);
+    if (own(records, id) || own(aliases, id)) throw new Error('Inventory id is a block id: ' + id);
+    if (icons.has(path)) {routes[id] = icons.get(path)[0];continue;}
+    if (own(items, id)) {
+      if (items[id].paths.length !== 1 || items[id].paths[0] !== path) throw new Error('Inventory id is an item atlas key with another file: ' + id);
+    } else items[id] = {id, kind: 'sprite', paths: [path], variants: [path]};
+    kinds[id] = 'item';
+  }
+  return {kinds, routes};
 }
 
 /* ── compile (was catalog/compile.mjs) ── */
@@ -136,6 +156,14 @@ function compileCatalog(input) {
     if (entries && Object.keys(entries).length === 1 && entries.native === base) {delete families[base];delete familyDefaults[base];}
   }
   const cards = [...states.cards.filter(id => !owners.has(id)), ...Object.keys(families).filter(base => !own(records, base))].sort();
+  const sprites = compileInventory(requireObject(input.inventory ?? {}, 'item inventory'), records, items, identity.aliases, inventory);
+  const itemAliases = {...sprites.routes};
+  for (const [id, target] of Object.entries(ITEM_ALIASES)) {
+    if (!own(sprites.kinds, target)) continue;
+    if (own(sprites.kinds, id) || own(records, id) || own(identity.aliases, id) || own(itemAliases, id)) throw new Error('Item alias is taken: ' + id);
+    itemAliases[id] = target;
+  }
+  const spriteCards = Object.keys(sprites.kinds), allCards = [...cards, ...spriteCards].sort();
   const resources = new Map();
   function add(path, owner) {
     if (!resources.has(path)) resources.set(path, []);
@@ -154,7 +182,8 @@ function compileCatalog(input) {
     represented.add(id);
   }
   if (represented.size !== Object.keys(records).length) throw new Error('Unreachable catalog record');
-  return {schema: 1, records, items, cards, category: Object.fromEntries(cards.map(id => [id, KINDS.block.category])), families, familyDefaults, aliases: identity.aliases, decisions: identity.decisions, stateGroups: states.groups, stateRoutes: states.routes, resources: Object.fromEntries([...resources].sort(([a], [b]) => a.localeCompare(b)))};
+  const itemTables = spriteCards.length || Object.keys(itemAliases).length ? {kinds: sprites.kinds, itemAliases} : {};
+  return {schema: 1, records, items, cards: allCards, category: Object.fromEntries(allCards.map(id => [id, own(sprites.kinds, id) ? KINDS.item.category : KINDS.block.category])), families, familyDefaults, aliases: identity.aliases, decisions: identity.decisions, stateGroups: states.groups, stateRoutes: states.routes, resources: Object.fromEntries([...resources].sort(([a], [b]) => a.localeCompare(b))), ...itemTables};
 }
 
 /* ── load (was catalog/load.mjs) ── */
