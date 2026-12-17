@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPackImport} from '../../app/packs-storage.mjs';
+import {createPackImport, fingerprint} from '../../app/packs-storage.mjs';
 const PNG=Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),Buffer.from([0,0,0,13,0x49,0x48,0x44,0x52])]).toString('base64');
 const JPEG=Buffer.from([0xff,0xd8,0xff,0xe0,0,0,0,0,0,0,0,0]).toString('base64');
 const MANIFEST=JSON.stringify({header:{name:'Demo',uuid:'11111111-1111-4111-8111-111111111111',version:[1,2,3]},modules:[]});
@@ -56,7 +56,7 @@ test('archive under a folder prefix keeps paths relative to its textures folder'
  const {ok,state}=await run({'pack/manifest.json':MANIFEST,'pack/textures/blocks/dirt.png':PNG});
  assert.equal(ok,true);assert.deepEqual(state.commits[0].packs[0].textures.map(texture=>texture.path),['blocks/dirt']);
 });
-test('a TGA entry is decoded and stored as a PNG under the same extension-less path',async()=>{
+test('a TGA entry keeps the original file and gets a PNG preview under the same extension-less path',async()=>{
  const canvas=fakeCanvas();
  try{
   const {ok,state}=await run({'manifest.json':MANIFEST,'textures/models/armor/leather_1.tga':TGA.toString('base64'),'textures/blocks/stone.png':PNG});
@@ -64,18 +64,21 @@ test('a TGA entry is decoded and stored as a PNG under the same extension-less p
   const textures=state.commits[0].packs[0].textures;
   assert.deepEqual(textures.map(texture=>texture.path),['models/armor/leather_1','blocks/stone']);
   assert.equal(textures[0].data,'data:image/png;base64,'+PNG);
+  assert.deepEqual(textures[0].src,{ext:'tga',bytes:TGA.toString('base64'),fp:fingerprint(textures[0].data)});
+  assert.equal('src' in textures[1],false);
   assert.equal(canvas.seen.image.width,2);assert.equal(canvas.seen.image.height,1);
   assert.deepEqual([...canvas.seen.image.data],[30,20,10,255,3,2,1,128]);
  }finally{canvas.restore();}
 });
-test('a TGA the reader rejects fails the whole import and names the file',async()=>{
+test('a TGA the reader rejects is kept as it is with an empty preview',async()=>{
  const canvas=fakeCanvas();
  try{
-  for(const data of [TGA.subarray(0,20),Buffer.alloc(0)]){
-   const {ok,state}=await run({'manifest.json':MANIFEST,'textures/models/armor/leather_1.tga':data.toString('base64')});
-   assert.equal(ok,false);assert.equal(state.commits.length,0);
-   assert.match(state.said.at(-1)[1].detail,/Unreadable TGA file: textures\/models\/armor\/leather_1\.tga/);
-  }
+  const damaged=TGA.subarray(0,20).toString('base64');
+  const {ok,state}=await run({'manifest.json':MANIFEST,'textures/models/armor/leather_1.tga':damaged});
+  assert.equal(ok,true);
+  const [texture]=state.commits[0].packs[0].textures;
+  assert.equal(texture.data,'');
+  assert.deepEqual(texture.src,{ext:'tga',bytes:damaged,fp:fingerprint('')});
  }finally{canvas.restore();}
 });
 test('a TGA and a PNG at the same path are duplicates',async()=>{

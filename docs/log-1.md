@@ -51,3 +51,8 @@
 2026-12-17 | verified | owner reports Validate green on 0.9.187
 2026-12-17 | decision | elytra goes ahead of the shared entity view structure: its geometry.elytra is its own, not an entity model
 2026-12-17 | done | elytra card owns textures/models/armor/elytra and opens in the Model view: armor_elytra in builder/armor.mjs, rule in catalog/rules-armor.mjs, tests; registry holds 118 models; scale 0.8 is a guess; version 0.9.188; not run by the agent
+2026-12-17 | verified | owner reports Validate green on 0.9.188
+2026-12-18 | decision | leather armor wears leather_N: the attachables leather_*.json of the pinned samples name textures/models/armor/leather_1 as the worn texture; cloth_N is not referenced there
+2026-12-18 | done | .tga entries of an imported pack decoded to PNG, decoder moved to shared/tga.mjs, leather cards own leather_N; version 0.9.189 (commit 30a31695); not run by the agent
+2026-12-18 | decision | owner: a pack must keep its TGA files as TGA, without any conversion; the 0.9.189 conversion is replaced; localStorage stays, IndexedDB waits for the preservation of every other pack file because the app, writer, backups and recovery are synchronous
+2026-12-18 | done | an imported TGA is kept as src {ext, bytes, fp}; exportEntries writes the original bytes, or a 32-bit TGA (encodeTga) after an edit or replace; editor save keeps src; code in aa816738, tests and docs here; version 0.9.190; not run by the agent
