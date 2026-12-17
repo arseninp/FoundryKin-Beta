@@ -184,8 +184,7 @@ function resourceUsages(runtime,paths){
  for(const [path,cards] of results)results.set(path,[...cards.values()].sort((a,b)=>a.card.localeCompare(b.card)).map(card=>({card:card.card,uses:[...card.uses.values()].map(use=>({...use,sources:[...use.sources].sort(),roles:[...use.roles].sort()})).sort((a,b)=>a.id.localeCompare(b.id)||a.relation.localeCompare(b.relation))})));
  return results;
 }
-export function resourceUsage(runtime,path){return resourceUsages(runtime,[path]).get(path);}
-export function resourceUsageInfo(runtime,selection){
+function resourceUsageInfo(runtime,selection){
  const path=selection.plan.slot,borrowedPaths=[...new Set(selection.borrowed)].sort(),results=resourceUsages(runtime,[path,...borrowedPaths]),users=results.get(path),borrowed=borrowedPaths.map(path=>({path,users:results.get(path)}));
  const identities=new Set(users.flatMap(card=>card.uses.map(use=>use.id)));
  return {path,users,objectCount:identities.size,shared:identities.size>1,borrowed};
@@ -268,7 +267,7 @@ export function createComparison(makeCanvas){
   };
 }
 /* ===== section: catalog/editor-comparison-controls.mjs ===== */
-/* Shared comparison button; playback and rendering remain owned by fk-core. It is a .fkBtn placed by editor/editor.css next to Play; while Before is shown it is burgundy (data-kind=danger), like the locked drawing window. */
+/* Shared comparison button; playback and rendering remain owned by core.js. It is a .fkBtn placed by editor/editor.css next to Play; while Before is shown it is burgundy (data-kind=danger), like the locked drawing window. */
 export function createComparisonControls(stage,comparison,onToggle,ru){
   const button=stage.ownerDocument.createElement('button');
   button.type='button';button.id='fCompare';button.className='fkBtn';button.hidden=true;

@@ -44,7 +44,7 @@ root.FKPixelGrid={create:create};
 })(window);
 /* ===== section: fk-png-viewport.js ===== */
 /* PNG view only: preserve the existing canvas, pixels and editing history.
-   Load after fk-core.js and before fk-tools.js so navigation gates input before drawing tools. */
+   Loads after core.js and before tools.js so navigation gates input before drawing tools. */
 (function(root){
 'use strict';
 function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
