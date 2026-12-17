@@ -153,10 +153,10 @@ close.addEventListener('click',function(){M.close()});
 A.subscribe(function(){if(ui.panel.classList.contains('on'))fill()});
 })();
 /* ===== section: fk-message.js ===== */
-/* The editor message line #msg takes its status from the key of the current message (FKAPI.state.message, set by say() in editor/core.js): burgundy for a failure, blue for a saved result, no status for other keys. The shell toast does the same by its own table (MSG_KIND in app/shell.js). */
+/* The editor message line #msg takes its status from the key of the current message (FKAPI.state.message, set by say() in editor/core.js): burgundy for a failure, blue for a saved result, bronze for every other key, so a message never looks like the page. The shell toast does the same by its own table (MSG_KIND in app/shell.js). */
 (function(){
 var A=window.FKAPI,line=document.getElementById('msg');
 if(!A||!line)return;
-function kind(key){return /fail|error|unreadable|invalid/.test(key)?'danger':/saved|added|replaced|imported|copied/.test(key)?'accent':''}
-A.subscribe(function(s){var key=s.message&&s.message.key,status=key?kind(String(key)):'';if(status)line.dataset.status=status;else delete line.dataset.status});
+function kind(key){return /fail|error|unreadable|invalid/.test(key)?'danger':/saved|added|replaced|imported|copied/.test(key)?'accent':'warning'}
+A.subscribe(function(s){var key=s.message&&s.message.key;if(key)line.dataset.status=kind(String(key));else delete line.dataset.status});
 })();
