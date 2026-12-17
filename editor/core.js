@@ -9,7 +9,7 @@ var files={},cur='',dirty={},catalog=null,queuedPack=null,rejected=Object.create
 var selection=null,unified=null,choice=null,controlTools=null,reader=null,resourceTools=null,iconTools=null,selTok=0;
 var comparison=null,compareControls=null;
 var $=function(s){return document.querySelector(s)};
-try{var PD=parent.document.documentElement;var syncTheme=function(){document.documentElement.setAttribute('data-theme',PD.getAttribute('data-theme')||'light')};syncTheme();new MutationObserver(syncTheme).observe(PD,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+try{var H=parent.FKE.host,syncTheme=function(){document.documentElement.setAttribute('data-theme',H.theme()||'light')};syncTheme();H.watchTheme(syncTheme)}catch(e){}
 var ed=$('#ed'),ectx=ed.getContext('2d'),listeners=[],stateUi=window.FKModelState.create($('#shapesRow'),function(key){if(!choice||API.busy)return false;var value=stateUi.value(),count=value.preview_count;delete value.preview_count;if(key==='preview_count'){if(!gl)return false;try{V.setCopies(view,count);requestRender()}catch(error){showErr('render',error.message);return false}}else selectCompiled({id:cur,...controlTools.previewControlSelection(choice.plan,{...value,texture:slot})})},{preview:previewStateOption,copies:true});
 var S={mode:'search',status:'loading',source:'',count:0,filtered:true,refreshing:false,refreshFailed:'',error:null,errors:[],info:null,message:null},ctx={onHistory:null,onRes:null};
 function emit(){listeners.forEach(function(f){try{f(S)}catch(e){}})}
