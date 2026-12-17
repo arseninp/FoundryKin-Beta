@@ -30,6 +30,8 @@ button svg{display:block;width:22px;height:22px;margin:0 auto;pointer-events:non
 #ed{width:100%;aspect-ratio:1/1;display:block;image-rendering:pixelated;touch-action:none;border-radius:var(--fk-radius);border:var(--fk-border) solid var(--line);
 background:conic-gradient(var(--fk-check-a) 25%,var(--fk-check-b) 0 50%,var(--fk-check-a) 0 75%,var(--fk-check-b) 0) 0 0/24px 24px}
 #msg{color:var(--mute);margin:var(--fk-gap-s) 0}#msg:empty{display:none}
+/* A message with a status (data-status, set by editor/panels.js from the message key) is a note: the frame, the status fill and line, and ink text. */
+#msg[data-status]{padding:var(--fk-pad);border:var(--fk-border) solid var(--fk-line);border-radius:var(--fk-radius);color:var(--ink)}
 body.fk-search .fk-edit-part,body.fk-edit .fk-search-part{display:none!important}
 /* Find content; header components are defined only in shared/styles.css. */
 #searchPart{margin-top:0}

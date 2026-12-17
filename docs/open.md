@@ -2,7 +2,7 @@
 Only what is not done or not verified. Finished: delete the line, add one line to the latest log file in docs.
 
 ## UI rebuild, in this order (each a separate commit, owner checks on phone)
-1. Status on the last blocks: the editor #msg in editor/editor.css is grey (the code that writes it is not read yet); .card, .fkc and .fkSettingsDanger set their own fill and border and would hide a status, but none takes a status today.
+1. Status on the last blocks: .card, .fkc and .fkSettingsDanger set their own fill and border and would hide a status, but none takes a status today. The editor message line #msg takes its status only for keys with fail, error, unreadable or invalid (burgundy) and saved, added, replaced, imported or copied (blue); other message keys of editor/core.js are not listed anywhere and show no status.
 2. Motion in shared/styles.css depends on inline style text [style*=display: none] and [style*=visibility: hidden]; a write without the space disables fade-out.
 3. Replace the parent.document couplings of the editor (see Shape in docs/index.md) with calls through FKE.
 4. Help buttons b1 (header) and b2 (#fkSvc) are built by one mkBtn() and open one sheet.
