@@ -58,7 +58,7 @@ function resolveIcons(items, references) {
   });
   return [...new Set(paths)];
 }
-/* Each inventory entry is an item card kept in items, unless a block already shows its file as an icon: then the item name opens that block (routes). Block ids are never reused. Capital letters are accepted only because the saved candidate data may still hold the old variant ids until the next candidate build. */
+/* Each inventory entry is an item card kept in items, unless a block already shows its file as an icon: then the item name opens that block (routes). Block ids are never reused. */
 function compileInventory(table, records, items, aliases, existing) {
   const icons = new Map(), kinds = {}, routes = {};
   for (const id of Object.keys(records).sort()) for (const path of records[id].icons ?? []) {
@@ -67,7 +67,7 @@ function compileInventory(table, records, items, aliases, existing) {
   }
   for (const id of Object.keys(table).sort()) {
     const path = table[id];
-    if (!/^[A-Za-z0-9_]+$/.test(id) || typeof path !== 'string' || !own(existing, path)) throw new Error('Invalid inventory entry: ' + id);
+    if (!/^[a-z0-9_]+$/.test(id) || typeof path !== 'string' || !own(existing, path)) throw new Error('Invalid inventory entry: ' + id);
     if (own(records, id) || own(aliases, id)) throw new Error('Inventory id is a block id: ' + id);
     if (icons.has(path)) {routes[id] = icons.get(path)[0];continue;}
     if (own(items, id)) {
