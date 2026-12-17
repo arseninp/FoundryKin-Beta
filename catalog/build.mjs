@@ -4,7 +4,7 @@ import {resourceSignature, resourceVariants, normalizeBlock, powerRules, compile
 import {bedSourcePlan, normalizeBedSource, attachSignSource, attachChestSource, attachShulkerSource, attachBannerSource, attachCopperGolemSource, attachSkullSource, attachDecoratedPotSource, attachConduitSource, attachBellSource} from './rules-sources.mjs';
 import {blockIconLinks, duplicateRules, familyRules, familyDefault, attachDependencies} from './rules-identity.mjs';
 import {ITEM_ALIASES} from './rules-inventory.mjs';
-import {armorModel} from './rules-armor.mjs';
+import {armorModel, EQUIPMENT_CATEGORY} from './rules-armor.mjs';
 import {KINDS} from './kinds.mjs';
 
 /* ── identity (was catalog/identity.mjs) ── */
@@ -175,6 +175,8 @@ function compileCatalog(input) {
     if (!allCards.includes(card)) throw new Error('Item name opens a block without a card: ' + target);
     alsoCategories[card] = [KINDS.item.category];
   }
+  /* An item card with a model sheet (worn armor, leather, the elytra) is also listed under the equipment category; its id and its items category stay. */
+  for (const id of spriteCards) if (own(items[id], 'model')) alsoCategories[id] = [EQUIPMENT_CATEGORY];
   const resources = new Map();
   function add(path, owner) {
     if (!resources.has(path)) resources.set(path, []);
