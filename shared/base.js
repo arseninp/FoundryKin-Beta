@@ -158,15 +158,6 @@ function create(anchor,changed,options){
  var ui=root.FKM.createSheet({id:'fkStateDialog'+(++serial),doc:doc,close:function(){close()}}),panel=ui.panel,sheet=ui.sheet,title=ui.title,choices=mk('div','fkStateOptions');
  choices.setAttribute('role','radiogroup');ui.body.appendChild(choices);
  function visible(){host.hidden=(blocked&&!calm)||!schema;host.inert=blocked}
- /* When the fields of the panel change (another form, the icon view, another object) the panel grows or shrinks to its new height and the new rows fade in, both over --fk-anim from the motion section of shared/styles.css. A rebuild with the same fields makes no motion, so the panel does not blink when a value is chosen. Nothing happens for users who reduce motion or without the animation API. */
- function swap(from){
-  try{
-   if(typeof host.animate!=='function'||(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-   var to=host.offsetHeight,ms=Math.round(parseFloat(root.getComputedStyle(doc.documentElement).getPropertyValue('--fk-anim'))*1000)||220,timing={duration:ms,easing:'ease-out'};
-   Array.prototype.forEach.call(host.children,function(child){child.animate([{opacity:0},{opacity:1}],timing)});
-   if(to&&to!==from)host.animate([{height:from+'px',overflow:'hidden'},{height:to+'px',overflow:'hidden'}],timing);
-  }catch(e){}
- }
  function close(restore){
   if(opened&&restore===false)opened.restore=false;
   var manager=getManager();if(manager&&manager.cur===menu)manager.close();else if(opened)menu.hide();
@@ -238,10 +229,9 @@ function create(anchor,changed,options){
    }
    if(!own(state,item.key)||!item.values.some(function(option){return option.value===state[item.key]}))state[item.key]=item.values[0].value;
   });
-  var before=0,signature=next?next.map(function(item){return item.key+':'+item.values.length}).join('|'):'';
-  try{before=host.hidden?0:(host.offsetHeight||0)}catch(e){}
-  var animate=before>0&&signature!==lastSignature;lastSignature=signature;
-  close(false);current=id;schema=next;values[id]=state;host.textContent='';visible();if(!schema)return;
+  /* When the fields of the panel change (another form, the icon view, another object) the class fkSwap is set for this rebuild and shared/styles.css fades the new rows in. A rebuild with the same fields, or the first appearance of the panel, sets none, so the panel does not blink when a value is chosen. */
+  var signature=next?next.map(function(item){return item.key+':'+item.values.length}).join('|'):'',animate=!host.hidden&&signature!==lastSignature;lastSignature=signature;
+  close(false);current=id;schema=next;values[id]=state;host.textContent='';host.classList.toggle('fkSwap',animate);visible();if(!schema)return;
   host.appendChild(mk('p','lbl',text(['Model state — preview only','Состояние модели — только просмотр'])));
   schema.forEach(function(item){
    var button=mk('button','btn fkStateRow'),valueNode=mk('span','fkStateValue');button.type='button';
@@ -257,7 +247,6 @@ function create(anchor,changed,options){
     opened={id:current,schema:schema,item:item,trigger:button,valueNode:valueNode,restore:true};menu.triggers=[button];manager.toggle(menu);
    });host.appendChild(button);
   });
-  if(animate)swap(before);
  }
  visible();
  return {select:select,
