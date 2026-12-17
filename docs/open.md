@@ -3,8 +3,7 @@ Only what is not done or not verified. Finished: delete the line, add one line t
 
 ## UI rebuild, in this order (each a separate commit, owner checks on phone)
 1. Status on the last blocks: .card (app/app.css) and .fkc (editor/editor.css) now read their fill and line from --fk-fill and --fk-line, but no code puts data-status on them yet; decide where a pack card or a Find card should show a status. .fkSettingsDanger stays burgundy by its place and takes no status. The editor message line #msg takes its status for keys with fail, error, unreadable or invalid (burgundy) and saved, added, replaced, imported or copied (blue); the editor itself says only msg.saved and msg.save_failed (editor/tools.js, found by a code search that returns fragments, so not proven complete).
-2. Inline styles: editor/tools.js, editor/canvas.js and editor/session.mjs set only dynamic geometry inline, and the category menu in editor/panels.js sets left and top from the button position. Nothing is left to move to classes unless the owner wants those moved too.
-3. shared/base.js swap() animates the state panel height and rows in JavaScript (Web Animations, reads --fk-anim), outside the motion section of shared/styles.css: move it to CSS or accept it.
+2. shared/base.js swap() animates the state panel height and rows in JavaScript (Web Animations, reads --fk-anim), outside the motion section of shared/styles.css: move it to CSS or accept it.
 
 ## Features and data
 - Find search by file name (query dye_powder shows cards using that file). Today editor/session.mjs compiledSearchIds matches card, source, alias and family ids only. Decide first: what counts as a file name, all faces and states, how to show which file matched.
