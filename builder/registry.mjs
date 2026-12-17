@@ -32,6 +32,10 @@ function describe(entry) {
     if(typeof entry.depthWrite!=='boolean')throw new Error('Invalid model depth-write policy: '+entry.id);
     result.depthWrite=entry.depthWrite;
   }else if(mode==='volume'&&DEPTH_WRITING_VOLUMES.has(entry.id))result.depthWrite=true;
+  if(Object.hasOwn(entry,'cutout')) {
+    if(typeof entry.cutout!=='boolean')throw new Error('Invalid model cutout policy: '+entry.id);
+    result.cutout=entry.cutout;
+  }
   if(Object.hasOwn(entry,'emissiveRoles')) {
     const roles=entry.emissiveRoles;
     if(!Array.isArray(roles)||!roles.length||new Set(roles).size!==roles.length||Array.from(roles).some(role=>typeof role!=='string'||!/^[a-z][a-z0-9_]*$/.test(role)))throw new Error('Invalid emissive roles: '+entry.id);

@@ -241,11 +241,15 @@ function createPlanarModels(Three) {
 /* ── materials (was models/materials.mjs) ── */
 /* Caller-owned materials for one resolved model. Textures are borrowed, never cloned or disposed. */
 const ROLE=/^[a-z][a-z0-9_]*$/;
+/* A cutout model (descriptor.cutout) draws every pixel with alpha above 0 solid and drops alpha 0: no blending, depth written. Used where the alpha channel is a dye or emissive mask, not a visibility value (worn armor). One alpha step is 1/255, so the test sits below it. */
+const CUTOUT_ALPHA=.002;
 function createModelMaterials(Three,descriptor,bindings,textures) {
  if(!Three||typeof Three.MeshLambertMaterial!=='function'||typeof Three.MeshBasicMaterial!=='function'||Three.FrontSide===undefined)throw new Error('Model materials require Three');
  if(!dictionary(descriptor)||!['volume','sprite'].includes(descriptor.mode)||!dictionary(bindings)||!Object.keys(bindings).length)throw new Error('Invalid model material input');
  const depthWrite=own(descriptor,'depthWrite')?descriptor.depthWrite:undefined;
  if(own(descriptor,'depthWrite')&&typeof depthWrite!=='boolean')throw new Error('Invalid model depth-write policy');
+ const cutout=own(descriptor,'cutout')?descriptor.cutout:false;
+ if(typeof cutout!=='boolean')throw new Error('Invalid model cutout policy');
  const depthWriteRoles=own(descriptor,'depthWriteRoles')?descriptor.depthWriteRoles:{};
  if(!dictionary(depthWriteRoles)||Object.entries(depthWriteRoles).some(([role,value])=>!ROLE.test(role)||!own(bindings,role)||typeof value!=='boolean'))throw new Error('Invalid model role depth-write policy');
  const roles=own(descriptor,'emissiveRoles')?descriptor.emissiveRoles:[];
@@ -270,6 +274,7 @@ function createModelMaterials(Three,descriptor,bindings,textures) {
   });
  }
  function policy(texture,write) {
+  if(cutout)return {map:texture,transparent:false,alphaTest:CUTOUT_ALPHA,depthWrite:write??true};
   const semi=texture.userData.semi;
   return {map:texture,transparent:semi,alphaTest:semi?0:.05,depthWrite:write??!semi};
  }
