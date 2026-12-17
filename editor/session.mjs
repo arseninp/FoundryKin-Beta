@@ -79,12 +79,12 @@ export function compiledResourceGroups(runtime,id,paths){
  add('other',['Other resources','Другие ресурсы'],available.filter(path=>!used.has(path)));
  return Object.freeze(groups);
 }
-/* An item card is resolved as kind item (a flat sprite); a block request is passed on as it came. */
+/* An item card is resolved as kind item (a flat sprite, or its model when the card has one); a block request is passed on as it came. */
 export function compiledSelection(runtime,request){
  const {catalog}=runtime,initial=compiledObject(runtime,request.id),base=initial.kind==='item'&&request.kind===undefined?{...request,kind:'item'}:request;
- /* The view (model or icon) is chosen only through the display menu; a request never switches it. The icon view always draws a declared icon, but the edited texture stays the one the request names: only the displayed resources come from the icon. */
+ /* The view (model or icon) is chosen only through the display menu; a request never switches it. The icon view always draws a declared icon, but the edited texture stays the one the request names: only the displayed resources come from the icon. The icons of a block are in catalog.records, those of an item card in catalog.items. */
  let asked=base;
- if(request.view==='sprite'){const icons=familySources(runtime,request.id).flatMap(source=>catalog.records[source]?.icons??[]);if(icons.length&&!icons.includes(request.slot))asked={...base,slot:icons[0]};}
+ if(request.view==='sprite'){const icons=familySources(runtime,request.id).flatMap(source=>(catalog.records[source]??catalog.items?.[source])?.icons??[]);if(icons.length&&!icons.includes(request.slot))asked={...base,slot:icons[0]};}
  const resolved=runtime.resolve(asked);
  const plan=asked===base||typeof request.slot!=='string'?resolved:{...resolved,slot:request.slot};
  if(!Array.isArray(plan.modelResourcePaths))throw new Error('Missing explicit editor model resources');

@@ -41,3 +41,8 @@
 2026-12-17 | done | under the Items filter the Find grid opens such a card in the Icon view (view sprite); version 0.9.180; not run by the agent
 2026-12-17 | decision | item icon note (flat sprite, no rotation) removed from the editor: obvious from the preview; session.mjs appendResourceUsage; version 0.9.181; not run by the agent
 2026-12-17 | done | docs updated for the item-listed block cards; version 0.9.182
+2026-12-17 | done | worn-armor item cards own their model sheet: catalog/rules-armor.mjs, compileInventory adds model and bindings, test added; version 0.9.183; not run by the agent
+2026-12-17 | done | builder/armor.mjs: four armor models from player_armor.json, registry holds 117 models, test added; version 0.9.184; not run by the agent
+2026-12-17 | done | an item card with a model opens in the Model view with a Model/Icon display menu; armor bindings fixed to arrays of paths; version 0.9.185; not run by the agent
+2026-12-17 | done | the Icon view of an item card draws its declared icon (compiledSelection), test added; docs updated for worn armor; version 0.9.186; not run by the agent
+2026-12-17 | decision | leather armor left out until the owner decides its sheet and dye; armor model scale and facing not yet seen in the app
