@@ -94,7 +94,10 @@ MODEL_FIELDS.repeater=[['delay',[1,2,3,4].map(value=>[String(value),value]),1]];
 MODEL_FIELDS.comparator=[['subtract',bool,false]];
 const powerOptions=[['off','off'],['on','on']];
 MODEL_FIELDS.lightning_rod=[['powered',powerOptions,'off']];
+/* Worn armor: one switch per piece, every piece worn by default (builder/armor.mjs draws all pieces when every switch is off). */
+MODEL_FIELDS.armor=['helmet','chestplate','leggings','boots'].map(piece=>[piece,bool,true]);
 const MECHANISM_LABELS={piston_extended:['Extension','Выдвижение'],piston_extended_off:['Retracted','Втянут'],piston_extended_on:['Extended','Выдвинут'],repeater_delay:['Delay','Задержка'],comparator_subtract:['Mode','Режим'],comparator_subtract_off:['Compare','Сравнение'],comparator_subtract_on:['Subtract','Вычитание'],track_curved:['Track shape','Форма рельсов'],track_curved_off:['Straight','Прямые'],track_curved_on:['Curved','Изогнутые'],track_powered:['Power','Сигнал'],track_powered_off:['Off','Нет'],track_powered_on:['On','Есть'],lightning_rod_powered:['Power','Сигнал'],lightning_rod_powered_off:['Off','Нет'],lightning_rod_powered_on:['On','Есть']};
+Object.assign(MECHANISM_LABELS,{armor_helmet:['Head','Голова'],armor_helmet_off:['None','Нет'],armor_helmet_on:['Helmet','Шлем'],armor_chestplate:['Body','Тело'],armor_chestplate_off:['None','Нет'],armor_chestplate_on:['Chestplate','Нагрудник'],armor_leggings:['Legs','Ноги'],armor_leggings_off:['None','Нет'],armor_leggings_on:['Leggings','Поножи'],armor_boots:['Feet','Ступни'],armor_boots_off:['None','Нет'],armor_boots_on:['Boots','Ботинки']});
 function trackFields(plan) {
  if(plan.model!=='track')return [];
  if(!['rail','golden_rail','detector_rail','activator_rail'].includes(plan.object.id))throw new Error('Unknown rail control object');

@@ -1,4 +1,4 @@
-/* tests/preview/armor-preview.test.mjs - an armor card has a Model view and an Icon view; the resolver keeps the Icon as the item default. Map: docs/index.md */
+/* tests/preview/armor-preview.test.mjs - an armor card has a Model view with a switch per piece and an Icon view; the resolver keeps the Icon as the item default. Map: docs/index.md */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileCatalog} from '../../catalog/build.mjs';
@@ -7,10 +7,10 @@ import {createPreviewResolver} from '../../preview/resolver.mjs';
 import {createPreviewControls} from '../../preview/controls-core.mjs';
 import {TEXT} from '../../preview/labels-ui.mjs';
 import {createThreeMock, meshesOf} from '../helpers/three-mock.mjs';
-const ICON = 'textures/items/iron_helmet', SHEET = 'textures/models/armor/iron_1';
+const HELMET = 'textures/items/iron_helmet', CHEST = 'textures/items/iron_chestplate', OUTER = 'textures/models/armor/iron_1', INNER = 'textures/models/armor/iron_2';
 function setup() {
   const existing = {};
-  for (const path of ['textures/blocks/stone', 'textures/items/stone_icon', 'textures/items/apple', ICON, SHEET]) existing[path] = 1;
+  for (const path of ['textures/blocks/stone', 'textures/items/stone_icon', 'textures/items/apple', HELMET, CHEST, OUTER, INNER]) existing[path] = 1;
   const catalog = compileCatalog({
     blocks: {stone: {textures: 'stone'}},
     terrain: {stone: {textures: 'textures/blocks/stone'}},
@@ -18,34 +18,43 @@ function setup() {
     models: {stone: {model: 'cube'}},
     items: {stone_icon: {textures: 'textures/items/stone_icon'}},
     icons: {stone: ['stone_icon']},
-    inventory: {apple: 'textures/items/apple', iron_helmet: ICON}
+    inventory: {apple: 'textures/items/apple', iron_chestplate: CHEST, iron_helmet: HELMET}
   });
   const Three = createThreeMock(), registry = createModelLibrary(Three);
   return {catalog, Three, resolve: createPreviewResolver(catalog, registry, Three), controls: createPreviewControls(TEXT)};
 }
-const MODEL = {id: 'iron_helmet', kind: 'item', view: 'model', slot: SHEET};
-test('an armor card resolves in the Model view on its model sheet when asked', () => {
+const MODEL = {id: 'iron_armor', kind: 'item', view: 'model', slot: OUTER};
+function mats() {
+  return {[OUTER]: {}, [INNER]: {}};
+}
+test('an armor card resolves in the Model view on its sheets when asked', () => {
   const {resolve, Three} = setup(), plan = resolve(MODEL);
   assert.equal(plan.object.kind, 'item');
-  assert.equal(plan.model, 'armor_helmet');
+  assert.equal(plan.object.id, 'iron_armor');
+  assert.equal(plan.model, 'armor');
   assert.equal(plan.mode, 'volume');
-  assert.equal(plan.slot, SHEET);
-  assert.deepEqual(plan.paths, [ICON, SHEET]);
-  assert.deepEqual(plan.bindings, {armor: SHEET});
+  assert.equal(plan.slot, OUTER);
+  assert.deepEqual(plan.paths, [HELMET, CHEST, OUTER, INNER]);
+  assert.deepEqual(plan.bindings, {outer: OUTER, inner: INNER});
   const group = new Three.Group();
-  plan.build({group, mats: {[SHEET]: {}}});
-  assert.equal(meshesOf(group).length, 2);
+  plan.build({group, mats: mats()});
+  assert.equal(meshesOf(group).length, 10);
 });
-test('without a view the resolver keeps an item card as an Icon on its icon', () => {
-  const {resolve} = setup(), plan = resolve({id: 'iron_helmet', kind: 'item'});
+test('a piece name opens the same card', () => {
+  const {resolve} = setup(), plan = resolve({id: 'iron_helmet', kind: 'item', view: 'model', slot: OUTER});
+  assert.equal(plan.object.id, 'iron_armor');
+  assert.equal(plan.model, 'armor');
+});
+test('without a view the resolver keeps an item card as an Icon on its first icon', () => {
+  const {resolve} = setup(), plan = resolve({id: 'iron_armor', kind: 'item'});
   assert.equal(plan.model, 'sprite');
-  assert.equal(plan.slot, ICON);
+  assert.equal(plan.slot, HELMET);
 });
 test('the Icon view of an armor card is the flat sprite on the icon', () => {
-  const {resolve} = setup(), plan = resolve({id: 'iron_helmet', kind: 'item', view: 'sprite'});
+  const {resolve} = setup(), plan = resolve({id: 'iron_armor', kind: 'item', view: 'sprite', slot: CHEST});
   assert.equal(plan.model, 'sprite');
   assert.equal(plan.mode, 'sprite');
-  assert.equal(plan.slot, ICON);
+  assert.equal(plan.slot, CHEST);
 });
 test('a plain item card offers no display menu', () => {
   const {resolve, controls, catalog} = setup(), plan = resolve({id: 'apple', kind: 'item'});
@@ -53,14 +62,27 @@ test('a plain item card offers no display menu', () => {
   assert.equal(plan.slot, 'textures/items/apple');
   assert.equal(controls.previewMenuSpec(catalog, plan).schema, null);
 });
-test('an armor card offers Model and Icon in the display menu', () => {
+test('an armor card offers Display and one switch per piece', () => {
   const {resolve, controls, catalog} = setup();
   const model = controls.previewMenuSpec(catalog, resolve(MODEL));
-  assert.deepEqual(model.schema, [{key: 'view', label: ['Display', 'Вид'], values: [{value: 'model', label: ['Model', 'Модель']}, {value: 'sprite', label: ['Icon', 'Иконка']}]}]);
-  assert.equal(model.state.view, 'model');
-  const icon = controls.previewMenuSpec(catalog, resolve({id: 'iron_helmet', kind: 'item', view: 'sprite'}));
+  assert.deepEqual(model.schema.map(field => field.key), ['view', 'helmet', 'chestplate', 'leggings', 'boots']);
+  assert.deepEqual(model.state, {helmet: true, chestplate: true, leggings: true, boots: true, view: 'model'});
+  const head = model.schema.find(field => field.key === 'helmet');
+  assert.deepEqual(head.label, ['Head', 'Голова']);
+  assert.deepEqual(head.values, [{value: false, label: ['None', 'Нет']}, {value: true, label: ['Helmet', 'Шлем']}]);
+  assert.deepEqual(model.schema.find(field => field.key === 'boots').label, ['Feet', 'Ступни']);
+  const icon = controls.previewMenuSpec(catalog, resolve({id: 'iron_armor', kind: 'item', view: 'sprite'}));
   assert.deepEqual(icon.schema.map(field => field.key), ['view']);
   assert.deepEqual(icon.state, {view: 'sprite'});
+});
+test('switching a piece off in the menu removes its cubes from the model', () => {
+  const {resolve, controls, Three} = setup(), plan = resolve(MODEL);
+  const selection = controls.previewControlSelection(plan, {helmet: false, texture: OUTER, view: 'model'});
+  const next = resolve({id: 'iron_armor', kind: 'item', ...selection});
+  assert.equal(next.state.helmet, false);
+  const group = new Three.Group();
+  next.build({group, mats: mats()});
+  assert.equal(meshesOf(group).length, 8);
 });
 test('a block card keeps its Block label', () => {
   const {resolve, controls, catalog} = setup(), plan = resolve({id: 'stone'});
