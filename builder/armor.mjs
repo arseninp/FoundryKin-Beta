@@ -1,5 +1,5 @@
-/* builder/armor.mjs — worn armor on the player body. Sources: armor. Map: docs/index.md */
-/* Cubes, UVs and inflation from Mojang/bedrock-samples@46ba6ea985fb5a92d79a9419198f10dda14c199d resource_pack/models/entity/player_armor.json (geometry.player.armor1 for layer 1, armor2 for layer 2). Each piece builds only the bones its geometry keeps. The sheet is 64x32 while prism divides both axes by one size, so every V is doubled, as the cube skulls do. Static pose: no animation, no baby sheet, no enchant glint, no dye. */
+/* builder/armor.mjs — worn armor on the player body, and the elytra. Sources: armor. Map: docs/index.md */
+/* Cubes, UVs and inflation from Mojang/bedrock-samples@46ba6ea985fb5a92d79a9419198f10dda14c199d resource_pack/models/entity/player_armor.json (geometry.player.armor1 for layer 1, armor2 for layer 2). The elytra is geometry.elytra in resource_pack/models/mobs.json of the same commit: two wings of 10x20x2 at UV 22,0 with no inflation, the right wing mirrored. Each piece builds only the bones its geometry keeps. The sheet is 64x32 while prism divides both axes by one size, so every V is doubled, as the cube skulls do. Static pose: no animation (the wings stand unfolded and unrotated), no baby sheet, no enchant glint, no dye. */
 import {composeShape, requireRoles, requireShapeThree, sheetRects} from './core.mjs';
 /* Bone to [origin, size, uv, mirror]; Y is up, the front is -Z. */
 const CUBES = Object.freeze({
@@ -9,14 +9,17 @@ const CUBES = Object.freeze({
   rightArm: [[-8, 12, -2], [4, 12, 4], [40, 16]],
   leftArm: [[4, 12, -2], [4, 12, 4], [40, 16], true],
   rightLeg: [[-3.9, 0, -2], [4, 12, 4], [0, 16]],
-  leftLeg: [[-0.1, 0, -2], [4, 12, 4], [0, 16], true]
+  leftLeg: [[-0.1, 0, -2], [4, 12, 4], [0, 16], true],
+  leftWing: [[-10, 0, 0], [10, 20, 2], [22, 0]],
+  rightWing: [[0, 0, 0], [10, 20, 2], [22, 0], true]
 });
 /* Piece to the bones it keeps with their inflation in pixels. */
 const PIECES = Object.freeze({
   armor_helmet: {scale: 1.4, parts: [['head', 1], ['hat', 1.5]]},
   armor_chestplate: {scale: 1, parts: [['body', 1.01], ['rightArm', 1], ['leftArm', 1]]},
   armor_leggings: {scale: 1, parts: [['body', 0.5], ['rightLeg', 0.49], ['leftLeg', 0.49]]},
-  armor_boots: {scale: 1.2, parts: [['rightLeg', 1], ['leftLeg', 1]]}
+  armor_boots: {scale: 1.2, parts: [['rightLeg', 1], ['leftLeg', 1]]},
+  armor_elytra: {scale: 0.8, parts: [['leftWing', 0], ['rightWing', 0]]}
 });
 function sheetUv(w, h, d, u, v, mirror) {
   let rects = sheetRects(w, h, d, u, v);

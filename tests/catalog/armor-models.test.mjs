@@ -1,4 +1,4 @@
-/* tests/catalog/armor-models.test.mjs - worn-armor item cards own their model sheet. Map: docs/index.md */
+/* tests/catalog/armor-models.test.mjs - worn-armor item cards and the elytra card own their model sheet. Map: docs/index.md */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileCatalog} from '../../catalog/build.mjs';
@@ -25,9 +25,10 @@ test('the rule table names the layer and the model of each piece', () => {
   assert.deepEqual(armorModel('golden_boots'), {model: 'armor_boots', path: 'textures/models/armor/gold_1'});
   assert.deepEqual(armorModel('chainmail_leggings'), {model: 'armor_leggings', path: 'textures/models/armor/chain_2'});
   assert.deepEqual(armorModel('turtle_helmet'), {model: 'armor_helmet', path: 'textures/models/armor/turtle_1'});
+  assert.deepEqual(armorModel('elytra'), {model: 'armor_elytra', path: 'textures/models/armor/elytra'});
 });
 test('items that are not worn armor, and leather, have no sheet', () => {
-  for (const id of ['apple', 'iron_pickaxe', 'leather_helmet', 'elytra', 'helmet']) assert.equal(armorModel(id), null);
+  for (const id of ['apple', 'iron_pickaxe', 'leather_helmet', 'broken_elytra', 'helmet']) assert.equal(armorModel(id), null);
 });
 test('an armor card lists its sprite first, then its sheet, and keeps the sprite as its icon', () => {
   const catalog = compileCatalog(input({apple: 'textures/items/apple', iron_chestplate: 'textures/items/iron_chestplate', iron_helmet: ICON, iron_leggings: 'textures/items/iron_leggings'}, [SHEET, SHEET2]));
@@ -42,6 +43,14 @@ test('an armor card lists its sprite first, then its sheet, and keeps the sprite
   assert.equal(catalog.category.iron_helmet, 'items');
   assert.deepEqual(catalog.resources[SHEET].map(owner => owner.id).sort(), ['iron_chestplate', 'iron_helmet']);
   assert.equal('model' in catalog.items.apple, false);
+});
+test('the elytra card lists its sprite first, then the elytra sheet', () => {
+  const sprite = 'textures/items/elytra', sheet = 'textures/models/armor/elytra';
+  const catalog = compileCatalog(input({elytra: sprite}, [sprite, sheet]));
+  assert.deepEqual(catalog.items.elytra.paths, [sprite, sheet]);
+  assert.deepEqual(catalog.items.elytra.icons, [sprite]);
+  assert.equal(catalog.items.elytra.model, 'armor_elytra');
+  assert.deepEqual(catalog.items.elytra.bindings, {armor: [sheet]});
 });
 test('a card whose sheet is not in the inventory stays a plain sprite', () => {
   const catalog = compileCatalog(input({iron_helmet: ICON}, []));
