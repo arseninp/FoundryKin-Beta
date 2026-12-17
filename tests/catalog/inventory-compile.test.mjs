@@ -21,6 +21,7 @@ test('inventory entries become item cards in the items category', () => {
   assert.deepEqual(catalog.cards, ['apple', 'golden_apple', 'stone']);
   assert.equal(catalog.category.apple, 'items');
   assert.equal(catalog.category.stone, 'blocks');
+  assert.deepEqual(catalog.alsoCategories, {});
   assert.deepEqual(catalog.kinds, {apple: 'item', golden_apple: 'item'});
   assert.deepEqual(catalog.items.apple.paths, ['textures/items/apple']);
   assert.deepEqual(catalog.resources['textures/items/apple'], [{kind: 'item', id: 'apple'}]);
@@ -35,9 +36,15 @@ test('an item whose file a block shows as its icon opens that block and has no c
   assert.equal(object.kind, 'block');
   assert.equal(object.card, 'stone');
 });
+test('a block card that an item name opens is listed under the items category too', () => {
+  const catalog = compileCatalog(input({stone_item: 'textures/items/stone_icon'}));
+  assert.equal(catalog.category.stone, 'blocks');
+  assert.deepEqual(catalog.alsoCategories, {stone: ['items']});
+});
 test('a second registry id for one file is an alias of the card', () => {
   const catalog = compileCatalog(input({golden_apple: 'textures/items/apple_golden'}));
   assert.equal(catalog.itemAliases.enchanted_golden_apple, 'golden_apple');
+  assert.deepEqual(catalog.alsoCategories, {});
   assert.equal(createCatalogAccess(catalog).describe('enchanted_golden_apple').id, 'golden_apple');
 });
 test('without an inventory section nothing is added', () => {
@@ -45,6 +52,7 @@ test('without an inventory section nothing is added', () => {
   assert.deepEqual(catalog.cards, ['stone']);
   assert.equal('kinds' in catalog, false);
   assert.equal('itemAliases' in catalog, false);
+  assert.equal('alsoCategories' in catalog, false);
 });
 test('an inventory entry that reuses a block id or names a missing file is an error', () => {
   assert.throws(() => compileCatalog(input({stone: 'textures/items/apple'})), /Inventory id is a block id: stone/);

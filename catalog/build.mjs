@@ -164,6 +164,14 @@ function compileCatalog(input) {
     itemAliases[id] = target;
   }
   const spriteCards = Object.keys(sprites.kinds), allCards = [...cards, ...spriteCards].sort();
+  /* A block card that an item name opens is also listed under the items category. */
+  const alsoCategories = {};
+  for (const target of Object.values(itemAliases)) {
+    if (!own(records, target)) continue;
+    const base = canonical(target), card = owners.has(base) ? owners.get(base) : base;
+    if (!allCards.includes(card)) throw new Error('Item name opens a block without a card: ' + target);
+    alsoCategories[card] = [KINDS.item.category];
+  }
   const resources = new Map();
   function add(path, owner) {
     if (!resources.has(path)) resources.set(path, []);
@@ -182,7 +190,7 @@ function compileCatalog(input) {
     represented.add(id);
   }
   if (represented.size !== Object.keys(records).length) throw new Error('Unreachable catalog record');
-  const itemTables = spriteCards.length || Object.keys(itemAliases).length ? {kinds: sprites.kinds, itemAliases} : {};
+  const itemTables = spriteCards.length || Object.keys(itemAliases).length ? {kinds: sprites.kinds, itemAliases, alsoCategories} : {};
   return {schema: 1, records, items, cards: allCards, category: Object.fromEntries(allCards.map(id => [id, own(sprites.kinds, id) ? KINDS.item.category : KINDS.block.category])), families, familyDefaults, aliases: identity.aliases, decisions: identity.decisions, stateGroups: states.groups, stateRoutes: states.routes, resources: Object.fromEntries([...resources].sort(([a], [b]) => a.localeCompare(b))), ...itemTables};
 }
 
