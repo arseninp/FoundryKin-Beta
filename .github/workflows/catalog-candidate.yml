@@ -41,6 +41,7 @@ jobs:
             resource_pack/textures/blocks/polished_cinnabar.texture_set.json
             resource_pack/textures/blocks/polished_cinnabar_mers.tga
             metadata/vanilladata_modules/mojang-blocks.json
+            metadata/vanilladata_modules/mojang-items.json
       - name: Inspect original cinnabar TGA and production decoding
         run: |
           node --input-type=module <<'NODE'
