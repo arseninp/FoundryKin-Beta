@@ -37,8 +37,8 @@ function discardEdits(){invalidatePreviews();var c=A.grid();c.discard();var m=pa
 /* Previews are prepared about twelve rows ahead of the screen (2000px), in document order, so scrolling finds them ready. */
 var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&A.state.mode==='search'&&!document.hidden){obs.unobserve(e.target);paint(e.target)}})},{rootMargin:'2000px 0px'});
 var mobs=new IntersectionObserver(function(es){if(A.state.mode==='search'&&!document.hidden&&es[0].isIntersecting&&shown<ids.length){addPage();mobs.unobserve(more);mobs.observe(more)}},{rootMargin:'400px'});
-/* While the loading screen of the shell is still in the page, previews wait: they are heavy and not needed on the home screen, and they would make its fade-out stutter. The wait ends when the screen is gone (or after 13 seconds, in case it was never removed); then every card is observed again and the background preparation starts. */
-function splashUp(){try{return !!parent.document.getElementById('fkSplash')&&performance.now()<13000}catch(e){return false}}
+/* While the loading screen of the shell is still in the page, previews wait: they are heavy and not needed on the home screen, and they would make its fade-out stutter. The wait ends when the screen is gone (or after 13 seconds, in case it was never removed); then every card is observed again and the background preparation starts. The shell is asked through parent.FKE.host (app/editor-bridge.js). */
+function splashUp(){try{return !!parent.FKE.host.splashUp()&&performance.now()<13000}catch(e){return false}}
 var holdTimer=null;
 function hold(){if(holdTimer)return true;if(!splashUp())return false;holdTimer=setTimeout(function(){holdTimer=null;if(splashUp()){hold();return}Array.prototype.forEach.call(box.querySelectorAll('.fkc'),function(k){obs.unobserve(k);obs.observe(k)});warm()},200);return true}
 function paint(card){
@@ -87,7 +87,7 @@ qi.addEventListener('input',function(){invalidatePreviews();clearTimeout(tmr);tm
 window.addEventListener('scroll',warm,{passive:true});
 document.addEventListener('visibilitychange',function(){if(document.hidden){invalidatePreviews()}else if(A.state.mode==='search'){var changed=applyPack();if(changed||A.grid().catalog!==lastCat)render();else refresh();mobs.unobserve(more);mobs.observe(more);warm()}});
 box.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.fkc'):null;if(!b)return;savedY=window.scrollY;clicked=true;A.grid().select(b.getAttribute('data-id'));A.setMode('edit')});
-$('#fkBack').addEventListener('click',function(){try{var b=parent.document.getElementById('back');if(b)b.click()}catch(e){}});
+$('#fkBack').addEventListener('click',function(){try{parent.FKE.host.back()}catch(e){}});
 A.subscribe(function(s){var force=false,y=0;if(s.mode!==prevMode){if(s.mode==='edit'){if(M.cur===filterMenu)M.close();invalidatePreviews();if(!clicked)savedY=0;clicked=false}else if(prevMode==='edit'){discardEdits();force=true;y=savedY}prevMode=s.mode}if(s.mode!=='search')return;var c=A.grid(),changed=applyPack();if(!c.catalog){note(statusNote(s));return}if(force||changed||c.catalog!==lastCat)render();else if(sig(c)!==lastSig){lastSig=sig(c);refresh()}if(y)restoreScroll(y);warm()});
 applyPack();render();
 })();
