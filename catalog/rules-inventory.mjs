@@ -34,7 +34,7 @@ const NO_ICON = {
 };
 /* Two registry ids with one file are one card. */
 export const ITEM_ALIASES = {enchanted_golden_apple: 'golden_apple'};
-/* Variants of one registry entry that the inventory lists separately get a card named after the file. */
+/* Variants of one registry entry that the inventory lists separately get a card named after the file, in snake_case (damageBoost becomes damage_boost). */
 const VARIANT_FILES = /^textures\/items\/(?:potion_bottle_|tipped_arrow_)[A-Za-z_]+$/;
 /* Files that are not inventory entries, with the reason. Spawn eggs wait for the entity step. */
 const IGNORED = [
@@ -100,8 +100,9 @@ export function inventoryCards({items, blocks, atlas, iconFiles}) {
     const ignored = IGNORED.find(([pattern]) => pattern.test(path));
     if (ignored) {excluded.push({id: stem, reason: ignored[1]});continue;}
     if (VARIANT_FILES.test(path)) {
-      if (own(inventory, stem)) throw new Error('Variant card id is taken: ' + stem);
-      inventory[stem] = path;claimed.add(path);continue;
+      const card = stem.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+      if (own(inventory, card)) throw new Error('Variant card id is taken: ' + card);
+      inventory[card] = path;claimed.add(path);continue;
     }
     unclassified.push(path);
   }

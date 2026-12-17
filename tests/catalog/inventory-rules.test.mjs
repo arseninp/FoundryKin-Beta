@@ -36,6 +36,11 @@ test('potion and arrow variants become cards named after the file', () => {
   const result = run({items: ['potion'], files: ['potion_bottle_drinkable', 'potion_bottle_heal', 'tipped_arrow_poison']});
   assert.deepEqual(Object.keys(result.inventory), ['potion', 'potion_bottle_heal', 'tipped_arrow_poison']);
 });
+test('a capital letter in a variant file name becomes snake_case in the card id', () => {
+  const result = run({items: [], files: ['potion_bottle_damageBoost', 'potion_bottle_lingering_nightVision']});
+  assert.deepEqual(Object.keys(result.inventory), ['potion_bottle_damage_boost', 'potion_bottle_lingering_night_vision']);
+  assert.equal(result.inventory.potion_bottle_damage_boost, 'textures/items/potion_bottle_damageBoost');
+});
 test('a file nobody classified is an error', () => {
   assert.throws(() => run({items: ['apple'], files: ['apple', 'mystery']}), /Unclassified item file: textures\/items\/mystery/);
 });
