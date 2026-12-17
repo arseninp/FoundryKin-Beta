@@ -7,10 +7,11 @@ import {createPreviewResolver} from '../../preview/resolver.mjs';
 import {createPreviewControls} from '../../preview/controls-core.mjs';
 import {TEXT} from '../../preview/labels-ui.mjs';
 import {createThreeMock,meshesOf} from './three-mock.mjs';
+/* A chosen subset of blocks is compiled without the item inventory, so its card list holds only those blocks; the full fixture keeps the inventory. */
 export function createCompiledModelFixture(ids){
  const input=readCandidate(fileURLToPath(new URL('../../data/catalog-candidate/',import.meta.url))),Three=createThreeMock();
  const blocks=ids?Object.fromEntries(ids.map(id=>{if(!Object.hasOwn(input.blocks,id))throw new Error('Missing fixture source: '+id);return [id,input.blocks[id]];})):input.blocks;
- const runtime=compileModelCatalog({...input,blocks},Three),{catalog,registry}=runtime,access=createCatalogAccess(catalog),resolve=createPreviewResolver(catalog,registry,Three),controls=createPreviewControls(TEXT);
+ const runtime=compileModelCatalog({...input,blocks,...(ids?{inventory:undefined}:{})},Three),{catalog,registry}=runtime,access=createCatalogAccess(catalog),resolve=createPreviewResolver(catalog,registry,Three),controls=createPreviewControls(TEXT);
  function render(request){const plan=resolve(request),group=new Three.Group(),mats=Object.fromEntries(plan.modelResourcePaths.map(path=>[path,{path}]));plan.build({group,mats});return {plan,group,meshes:meshesOf(group)};}
  return {...runtime,input,Three,access,resolve,controls,render};
 }
