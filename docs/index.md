@@ -4,7 +4,7 @@ Per-file purpose is in each file's first-line header (search Map: docs/index.md)
 ## Shape
 - index.html is the editor (catalog search + pixel editor + 3D preview). app.html is the shell (packs, backups, settings). The shell embeds index.html in an iframe.
 - The shell talks to the editor only through app/editor-bridge.js (FKE) to window.FKAPI (defined in editor/core.js). The editor owns the mode (search/edit); the shell reads it.
-- The editor reaches the shell only through FKE.host (app/editor-bridge.js: theme(), watchTheme(fn), back(), splashUp()), called as parent.FKE.host inside try/catch so the editor still starts alone: editor/core.js copies data-theme from the shell, editor/panels.js presses the shell button #back and waits for the shell loading screen #fkSplash to leave before it prepares previews. editor/core.js also reads parent.FK_V for the editor version.
+- The editor reaches the shell only through FKE.host (app/editor-bridge.js: theme(), watchTheme(fn), back(), splashUp(), version()), called as parent.FKE.host inside try/catch so the editor still starts alone: editor/core.js copies data-theme and the version from the shell, editor/panels.js presses the shell button #back and waits for the shell loading screen #fkSplash to leave before it prepares previews.
 - Pages are assembled by shared/boot.js from shared/version.js (FK_V): styles, scripts, import map, aliases. Old versioned import specifiers such as palettes.mjs?v=0.9.21 are aliases in boot.js, not stale.
 - External libraries are pinned: Three r128 (editor page, listed in shared/boot.js) and JSZip 3.10.1 (script tag in app.html), both from cdnjs; the Montserrat font is linked from the html heads. Changing any of them needs the owner.
 

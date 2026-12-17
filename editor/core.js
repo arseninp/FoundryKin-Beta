@@ -212,23 +212,23 @@ function setPack(map){
 async function loadCatalog(){
  const begin=Date.now();diagnostic('info','catalog','Catalog loading',{stage:'imports'});
  try{
-  const [selected,runtime,controls,labels,images,resources,icons,compare,buttons,vanilla]=await Promise.all([import('./session.mjs'),FKCatalogData.loadCompiled(THREE),import('../preview/controls-core.mjs'),import('../preview/labels-ui.mjs'),import('../preview/runtime.mjs'),import('./session.mjs'),import('../catalog/rules-identity.mjs'),import('./session.mjs'),import('./session.mjs'),import('../preview/runtime.mjs')]);
-  comparison=compare.createComparison(makeCanvas);
-  compareControls=buttons.createComparisonControls(stage,comparison,function(){
+  const [selected,runtime,controls,labels,images,icons]=await Promise.all([import('./session.mjs'),FKCatalogData.loadCompiled(THREE),import('../preview/controls-core.mjs'),import('../preview/labels-ui.mjs'),import('../preview/runtime.mjs'),import('../catalog/rules-identity.mjs')]);
+  comparison=selected.createComparison(makeCanvas);
+  compareControls=selected.createComparisonControls(stage,comparison,function(){
    if(API.busy||!choice)return;
    if(framePointer!==null&&ed.hasPointerCapture(framePointer))ed.releasePointerCapture(framePointer);
    releaseFramePointer();comparison.toggle();refreshTex();drawEd();frameUi();
   },FK.lang()==='ru');
-  selection=selected;unified=runtime;resourceTools=resources;iconTools=icons;
+  selection=selected;unified=runtime;resourceTools=selected;iconTools=icons;
   controlTools=controls.createPreviewControls({en:{...labels.TEXT.en,powered:'Power',powered_off:'Off',powered_on:'On'},ru:{...labels.TEXT.ru,powered:'Сигнал',powered_off:'Нет',powered_on:'Есть'}});
-  reader=images.createImageSource(vanilla.loadVanillaImage,data=>new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>fail(new Error('Saved PNG decode failed'));im.src=data}),{onDiagnostic:function(level,message,details,error){diagnostic(level,'image',message,details,error)}});
+  reader=images.createImageSource(images.loadVanillaImage,data=>new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>fail(new Error('Saved PNG decode failed'));im.src=data}),{onDiagnostic:function(level,message,details,error){diagnostic(level,'image',message,details,error)}});
   if(queuedPack){setPack(queuedPack);queuedPack=null}
   catalog=runtime.catalog;S.status='ready';S.source='compiled';S.count=catalog.cards.length;S.error=null;diagnostic('info','catalog','Catalog ready',{stage:'ready',count:S.count,duration:Date.now()-begin});emit();
  }catch(error){diagnostic('error','catalog','Catalog failed',{stage:'load',duration:Date.now()-begin},error);S.status='failed';S.error={code:'catalog_fetch',detail:error.message};emit()}
 }
 var API={
  edits:0,busy:false,want:null,block:'',pending:'',state:S,ctx:ctx,
- version:(function(){try{return parent.FK_V||'?'}catch(e){return '?'}})(),subscribe:function(f){listeners.push(f)},
+ version:(function(){try{return H.version()||'?'}catch(e){return '?'}})(),subscribe:function(f){listeners.push(f)},
  setMode:function(m){S.mode=m;document.body.classList.toggle('fk-search',m==='search');document.body.classList.toggle('fk-edit',m==='edit');try{scrollTo(0,0)}catch(e){}if(m==='edit')resizeStage();else{stopPlayback();endDrag();cancelRender()}emit()},
  cur:function(){return cur},files:function(){return cur?familyFiles():[]},
  loading:function(quiet){API.busy=true;stopPlayback();loadingUi(true,quiet);emit()},
