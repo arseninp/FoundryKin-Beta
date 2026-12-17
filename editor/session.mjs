@@ -79,9 +79,12 @@ export function compiledResourceGroups(runtime,id,paths){
  add('other',['Other resources','Другие ресурсы'],available.filter(path=>!used.has(path)));
  return Object.freeze(groups);
 }
-/* An item card is resolved as kind item (a flat sprite, or its model when the card has one); a block request is passed on as it came. */
+/* An item card is resolved as kind item (a flat sprite by default); a block request is passed on as it came. An item card that declares a model and bindings opens in the Model view on its first bound file when the request names no view; the resolver itself keeps the Icon as the default of every item. */
 export function compiledSelection(runtime,request){
- const {catalog}=runtime,initial=compiledObject(runtime,request.id),base=initial.kind==='item'&&request.kind===undefined?{...request,kind:'item'}:request;
+ const {catalog}=runtime,initial=compiledObject(runtime,request.id);
+ let base=initial.kind==='item'&&request.kind===undefined?{...request,kind:'item'}:request;
+ const item=initial.kind==='item'?catalog.items?.[initial.id]:null,sheet=item&&typeof item.model==='string'&&item.model&&item.bindings&&typeof item.bindings==='object'&&!Array.isArray(item.bindings)?Object.values(item.bindings)[0]?.[0]:undefined;
+ if(typeof sheet==='string'&&request.view===undefined)base={...base,view:'model',...(request.slot===undefined?{slot:sheet}:{})};
  /* The view (model or icon) is chosen only through the display menu; a request never switches it. The icon view always draws a declared icon, but the edited texture stays the one the request names: only the displayed resources come from the icon. The icons of a block are in catalog.records, those of an item card in catalog.items. */
  let asked=base;
  if(request.view==='sprite'){const icons=familySources(runtime,request.id).flatMap(source=>(catalog.records[source]??catalog.items?.[source])?.icons??[]);if(icons.length&&!icons.includes(request.slot))asked={...base,slot:icons[0]};}

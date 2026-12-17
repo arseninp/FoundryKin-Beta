@@ -46,3 +46,5 @@
 2026-12-17 | done | an item card with a model opens in the Model view with a Model/Icon display menu; armor bindings fixed to arrays of paths; version 0.9.185; not run by the agent
 2026-12-17 | done | the Icon view of an item card draws its declared icon (compiledSelection), test added; docs updated for worn armor; version 0.9.186; not run by the agent
 2026-12-17 | decision | leather armor left out until the owner decides its sheet and dye; armor model scale and facing not yet seen in the app
+2026-12-17 | verified | owner ran Validate on 0.9.185: 909 of 914 tests pass; four armor-preview tests asked for items without kind item, and the resolver default for items was changed against the preview-parts test
+2026-12-17 | done | the Model view of an armor card is chosen in compiledSelection; the resolver default for items is the Icon again; armor-preview tests carry kind item; version 0.9.187; not run by the agent
