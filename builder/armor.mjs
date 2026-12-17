@@ -1,5 +1,5 @@
 /* builder/armor.mjs — the worn armor set on the player body, and the elytra. Sources: armor. Map: docs/index.md */
-/* Cubes, UVs and inflation from Mojang/bedrock-samples@46ba6ea985fb5a92d79a9419198f10dda14c199d resource_pack/models/mobs.json (geometry.humanoid.armor1 for layer 1, armor2 for layer 2; the same cubes are in player_armor.json). The elytra is geometry.elytra of the same file: two wings of 10x20x2 at UV 22,0 with no inflation, the right wing mirrored. The model armor draws the pieces helmet, chestplate, leggings and boots; state.<piece> false leaves a piece out, and when every piece is false the whole set is drawn. Layer outer (role outer) dresses helmet, chestplate and boots, layer inner (role inner) the leggings; without an inner sheet the leggings are left out. The sheet is 64x32 while prism divides both axes by one size, so every V is doubled, as the cube skulls do. Both sides of every face are drawn (the material is made double-sided here, for these two models only). Static pose: no animation (the wings stand unfolded and unrotated), no baby sheet, no enchant glint, no dye. */
+/* Cubes, UVs and inflation from Mojang/bedrock-samples@46ba6ea985fb5a92d79a9419198f10dda14c199d resource_pack/models/mobs.json (geometry.humanoid.armor1 for layer 1, armor2 for layer 2; the same cubes are in player_armor.json). The pieces are the game's own bone resets: helmet keeps head and hat, chestplate body and both arms, leggings (armor2) body and both legs, boots (armor1) both legs. The elytra is geometry.elytra of the same file: two wings of 10x20x2 at UV 22,0 with no inflation, the right wing mirrored. The model armor draws the pieces helmet, chestplate, leggings and boots; state.<piece> false leaves a piece out, and when every piece is false the whole set is drawn. Layer outer (role outer) dresses helmet, chestplate and boots, layer inner (role inner) the leggings; without an inner sheet the leggings are left out. The sheet is 64x32 while prism divides both axes by one size, so every V is doubled, as the cube skulls do. Both sides of every face are drawn (the material is made double-sided here, for these two models only). The two legs are 4 px boxes at x -3.9 and -0.1, inflated by 1 px (boots) or 0.49 px (leggings), so they overlap and their front, back and bottom faces coincide there; the game draws the bones in file order and the left leg wins, so every mesh gets a renderOrder in draw order and the winner does not change with the camera. state.pose is standing or running. Running turns the bones about their pivots (rightArm -5,22,0; leftArm 5,22,0; rightLeg -1.9,12,0; leftLeg 1.9,12,0) with the ratio of animation.humanoid.move.v1.0 in resource_pack/animations/skeleton.animations.v1.0.json: arms plus or minus t, legs minus or plus 1.4 t (a positive turn puts the foot forward, toward -Z). The file does not give t (it comes from variable.tcos0); 40 degrees is an estimate of a stride. No animation, no baby sheet, no enchant glint, no dye. */
 import {composeShape, readState, requireRoles, requireShapeThree, sheetRects} from './core.mjs';
 /* Bone to [origin, size, uv, mirror]; Y is up, the front is -Z. */
 const CUBES = Object.freeze({
@@ -13,7 +13,7 @@ const CUBES = Object.freeze({
   leftWing: [[-10, 0, 0], [10, 20, 2], [22, 0]],
   rightWing: [[0, 0, 0], [10, 20, 2], [22, 0], true]
 });
-/* Piece to its sheet layer and the bones it keeps with their inflation in pixels. */
+/* Piece to its sheet layer and the bones it keeps with their inflation in pixels, in the order they are drawn. */
 const PIECES = Object.freeze({
   helmet: {layer: 'outer', parts: [['head', 1], ['hat', 1.5]]},
   chestplate: {layer: 'outer', parts: [['body', 1.01], ['rightArm', 1], ['leftArm', 1]]},
@@ -22,6 +22,13 @@ const PIECES = Object.freeze({
 });
 const ORDER = Object.freeze(['helmet', 'chestplate', 'leggings', 'boots']);
 const WINGS = Object.freeze([['leftWing', 0], ['rightWing', 0]]);
+const STRIDE = 40 * Math.PI / 180;
+const POSES = Object.freeze({
+  standing: Object.freeze({}),
+  running: Object.freeze({rightArm: -STRIDE, leftArm: STRIDE, rightLeg: 1.4 * STRIDE, leftLeg: -1.4 * STRIDE})
+});
+/* Pivots of the turned bones in the block coordinates the shape painter uses: pixel x + 8, pixel height - 8, pixel z + 8. */
+const PIVOTS = Object.freeze({rightArm: [3, 14, 8], leftArm: [13, 14, 8], rightLeg: [6.1, 4, 8], leftLeg: [9.9, 4, 8]});
 function sheetUv(w, h, d, u, v, mirror) {
   let rects = sheetRects(w, h, d, u, v);
   if (mirror) {
@@ -30,31 +37,45 @@ function sheetUv(w, h, d, u, v, mirror) {
   }
   return Object.fromEntries(Object.entries(rects).map(([face, r]) => [face, [r[0], r[1] * 2, r[2], r[3] * 2]]));
 }
-function draw(p, parts, sheet) {
+function cube(p, name, inflate, sheet) {
+  const [origin, size, uv, mirror = false] = CUBES[name], [w, h, d] = size;
+  p.prism((w + 2 * inflate) / 16, (h + 2 * inflate) / 16, (d + 2 * inflate) / 16, (origin[0] + w / 2) / 16, (origin[1] + h / 2 - 16) / 16, (origin[2] + d / 2) / 16, sheet, sheetUv(w, h, d, uv[0], uv[1], mirror), 64);
+}
+function draw(p, parts, sheet, angles = {}) {
   for (const [name, inflate] of parts) {
-    const [origin, size, uv, mirror = false] = CUBES[name], [w, h, d] = size;
-    p.prism((w + 2 * inflate) / 16, (h + 2 * inflate) / 16, (d + 2 * inflate) / 16, (origin[0] + w / 2) / 16, (origin[1] + h / 2 - 16) / 16, (origin[2] + d / 2) / 16, sheet, sheetUv(w, h, d, uv[0], uv[1], mirror), 64);
+    if (angles[name]) p.tilted(PIVOTS[name], angles[name], inner => cube(inner, name, inflate, sheet));
+    else cube(p, name, inflate, sheet);
   }
 }
 function bothSides(Three, E, paths) {
   for (const path of new Set(paths)) {E.mats[path].side = Three.DoubleSide;E.mats[path].needsUpdate = true;}
+}
+function inDrawOrder(node, next) {
+  for (const child of node.children ?? []) {
+    if (child.geometry) child.renderOrder = next.count++;
+    inDrawOrder(child, next);
+  }
 }
 function createArmorModels(Three) {
   requireShapeThree(Three, 'Armor');
   return [
     {id: 'armor', scale: 1, mode: 'volume', build(E) {
       const bindings = requireRoles(E, ['outer'], 'armor'), state = readState(E, 'armor');
+      const pose = state.pose === undefined ? 'standing' : state.pose;
+      if (typeof pose !== 'string' || !Object.hasOwn(POSES, pose)) throw new Error('Invalid armor pose');
       const available = ORDER.filter(piece => PIECES[piece].layer === 'outer' || (typeof bindings.inner === 'string' && bindings.inner !== ''));
       const chosen = available.filter(piece => state[piece] !== false), shown = chosen.length ? chosen : available;
       composeShape(Three, E, p => {
-        for (const piece of shown) draw(p, PIECES[piece].parts, bindings[PIECES[piece].layer]);
+        for (const piece of shown) draw(p, PIECES[piece].parts, bindings[PIECES[piece].layer], POSES[pose]);
       });
       bothSides(Three, E, shown.map(piece => bindings[PIECES[piece].layer]));
+      inDrawOrder(E.group, {count: 0});
     }},
     {id: 'armor_elytra', scale: 0.8, mode: 'volume', build(E) {
       const sheet = requireRoles(E, ['armor'], 'armor').armor;
       composeShape(Three, E, p => draw(p, WINGS, sheet));
       bothSides(Three, E, [sheet]);
+      inDrawOrder(E.group, {count: 0});
     }}
   ];
 }
