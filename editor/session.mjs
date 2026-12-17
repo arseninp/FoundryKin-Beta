@@ -15,8 +15,9 @@ function familySources(runtime,id){
  }
  return [...sources];
 }
+/* An item card has no block record; its files are listed in catalog.items. */
 export function compiledFamilyPaths(runtime,id){
- return [...new Set(familySources(runtime,id).flatMap(source=>runtime.catalog.records[source]?.paths??[]))].sort();
+ return [...new Set(familySources(runtime,id).flatMap(source=>runtime.catalog.records[source]?.paths??runtime.catalog.items[source]?.paths??[]))].sort();
 }
 /* Resource grouping uses declared source roles, never filename or directory guesses. */
 export function compiledResourceGroups(runtime,id,paths){
@@ -78,13 +79,14 @@ export function compiledResourceGroups(runtime,id,paths){
  add('other',['Other resources','Другие ресурсы'],available.filter(path=>!used.has(path)));
  return Object.freeze(groups);
 }
+/* An item card is resolved as kind item (a flat sprite); a block request is passed on as it came. */
 export function compiledSelection(runtime,request){
- const {catalog}=runtime,initial=compiledObject(runtime,request.id);
+ const {catalog}=runtime,initial=compiledObject(runtime,request.id),base=initial.kind==='item'&&request.kind===undefined?{...request,kind:'item'}:request;
  /* The view (model or icon) is chosen only through the display menu; a request never switches it. The icon view always draws a declared icon, but the edited texture stays the one the request names: only the displayed resources come from the icon. */
- let asked=request;
- if(request.view==='sprite'){const icons=familySources(runtime,request.id).flatMap(source=>catalog.records[source]?.icons??[]);if(icons.length&&!icons.includes(request.slot))asked={...request,slot:icons[0]};}
+ let asked=base;
+ if(request.view==='sprite'){const icons=familySources(runtime,request.id).flatMap(source=>catalog.records[source]?.icons??[]);if(icons.length&&!icons.includes(request.slot))asked={...base,slot:icons[0]};}
  const resolved=runtime.resolve(asked);
- const plan=asked===request||typeof request.slot!=='string'?resolved:{...resolved,slot:request.slot};
+ const plan=asked===base||typeof request.slot!=='string'?resolved:{...resolved,slot:request.slot};
  if(!Array.isArray(plan.modelResourcePaths))throw new Error('Missing explicit editor model resources');
  const sourceId=Object.hasOwn(catalog.records,request.id)&&initial.id===plan.object.id?request.id:plan.object.id;
  const owned=compiledFamilyPaths(runtime,sourceId),owners=new Set(owned);
@@ -92,23 +94,27 @@ export function compiledSelection(runtime,request){
  const required=[...new Set([...plan.modelResourcePaths,plan.slot])],resourceGroups=compiledResourceGroups(runtime,sourceId,plan.paths);
  return Object.freeze({plan,sourceId,resourceGroups,owned:Object.freeze(owned),required:Object.freeze(required),editable:Object.freeze(required.filter(path=>owners.has(path))),borrowed:Object.freeze(required.filter(path=>!owners.has(path)))});
 }
+/* A file no block owns may belong to an item card; the block answer stays first. */
 export function compiledReopen(runtime,path,preferredId){
  const supplied=preferredId!==undefined&&preferredId!==null&&preferredId!=='';
  if(supplied&&(typeof preferredId!=='string'||!runtime.access.describe(preferredId)))return {status:'mismatch',candidates:[]};
- return runtime.access.locate(path,supplied?{preferredId}:{});
+ const found=runtime.access.locate(path,supplied?{preferredId}:{});
+ if(found.status!=='missing')return found;
+ const item=runtime.access.locate(path,supplied?{kind:'item',preferredId}:{kind:'item'});
+ return item.status==='missing'?found:item;
 }
 export function compiledSearchIds(runtime,query){
  const {catalog}=runtime,q=String(query??'').trim().toLowerCase().replace(/\s+/g,'_');
  if(!q)return [...catalog.cards];
  const matches=new Set(catalog.cards.filter(card=>card.includes(q)));
- for(const id of new Set([...Object.keys(catalog.records),...Object.keys(catalog.aliases),...Object.keys(catalog.families)])){
+ for(const id of new Set([...Object.keys(catalog.records),...Object.keys(catalog.aliases),...Object.keys(catalog.families),...Object.keys(catalog.itemAliases??{})])){
   if(!id.includes(q))continue;
   const object=runtime.access.describe(id);if(object)matches.add(object.card);
  }
  return catalog.cards.filter(card=>matches.has(card));
 }
 export function compiledInfo(runtime,id){
- const {catalog}=runtime,object=compiledObject(runtime,id),record=catalog.records[object.id];
+ const {catalog}=runtime,object=compiledObject(runtime,id),record=catalog.records[object.id]??catalog.items[object.id];
  const files=[...new Set([...(catalog.records[id]?.paths??[]),...record.paths])],shared=new Set();
  for(const path of files)for(const owner of catalog.resources[path]??[])if(owner.kind==='block'&&owner.id!==id&&owner.id!==object.id)shared.add(owner.id);
  return {id,files,shared:[...shared].sort(),forms:Object.keys(catalog.families[object.card]??{}).filter(form=>form!=='native'),note:'',kind:record.model==='door'?'door':'shape'};
