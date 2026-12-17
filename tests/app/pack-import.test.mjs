@@ -17,6 +17,17 @@ function setup(entries){
  return {state,importer};
 }
 const run=async entries=>{const ctx=setup(entries);const ok=await ctx.importer.importFile({name:'demo.mcpack'});return {...ctx,ok};};
+/* A 2x1 32-bit uncompressed TGA with the top-left origin: pixels are B,G,R,A. */
+const TGA=Buffer.concat([Buffer.from([0,0,2,0,0,0,0,0,0,0,0,0,2,0,1,0,32,40]),Buffer.from([10,20,30,255,1,2,3,128])]);
+/* The page canvas does not exist in node; this stand-in records what the importer draws. */
+function fakeCanvas(){
+ const seen={},previous={document:globalThis.document,ImageData:globalThis.ImageData};
+ globalThis.ImageData=class {constructor(data,width,height){this.data=data;this.width=width;this.height=height;}};
+ globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({putImageData:image=>{seen.image=image;}}),toDataURL:()=>'data:image/png;base64,'+PNG})};
+ return {seen,restore(){
+  for(const [key,value] of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
+ }};
+}
 test('valid PNG archive imports with normalized paths and one commit',async()=>{
  const {ok,state}=await run({'manifest.json':MANIFEST,'textures/blocks/stone.png':PNG,'textures/items/Apple.PNG':PNG});
  assert.equal(ok,true);assert.equal(state.commits.length,1);
@@ -44,4 +55,33 @@ test('files named .png without a PNG signature are rejected, including empty fil
 test('archive under a folder prefix keeps paths relative to its textures folder',async()=>{
  const {ok,state}=await run({'pack/manifest.json':MANIFEST,'pack/textures/blocks/dirt.png':PNG});
  assert.equal(ok,true);assert.deepEqual(state.commits[0].packs[0].textures.map(texture=>texture.path),['blocks/dirt']);
+});
+test('a TGA entry is decoded and stored as a PNG under the same extension-less path',async()=>{
+ const canvas=fakeCanvas();
+ try{
+  const {ok,state}=await run({'manifest.json':MANIFEST,'textures/models/armor/leather_1.tga':TGA.toString('base64'),'textures/blocks/stone.png':PNG});
+  assert.equal(ok,true);
+  const textures=state.commits[0].packs[0].textures;
+  assert.deepEqual(textures.map(texture=>texture.path),['models/armor/leather_1','blocks/stone']);
+  assert.equal(textures[0].data,'data:image/png;base64,'+PNG);
+  assert.equal(canvas.seen.image.width,2);assert.equal(canvas.seen.image.height,1);
+  assert.deepEqual([...canvas.seen.image.data],[30,20,10,255,3,2,1,128]);
+ }finally{canvas.restore();}
+});
+test('a TGA the reader rejects fails the whole import and names the file',async()=>{
+ const canvas=fakeCanvas();
+ try{
+  for(const data of [TGA.subarray(0,20),Buffer.alloc(0)]){
+   const {ok,state}=await run({'manifest.json':MANIFEST,'textures/models/armor/leather_1.tga':data.toString('base64')});
+   assert.equal(ok,false);assert.equal(state.commits.length,0);
+   assert.match(state.said.at(-1)[1].detail,/Unreadable TGA file: textures\/models\/armor\/leather_1\.tga/);
+  }
+ }finally{canvas.restore();}
+});
+test('a TGA and a PNG at the same path are duplicates',async()=>{
+ const canvas=fakeCanvas();
+ try{
+  const {ok,state}=await run({'manifest.json':MANIFEST,'textures/blocks/stone.tga':TGA.toString('base64'),'textures/blocks/stone.png':PNG});
+  assert.equal(ok,false);assert.equal(state.commits.length,0);assert.match(state.said.at(-1)[1].detail,/Duplicate texture path/);
+ }finally{canvas.restore();}
 });

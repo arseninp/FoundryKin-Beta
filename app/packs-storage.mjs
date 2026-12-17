@@ -1,5 +1,6 @@
 /* app/packs-storage.mjs — pack data, writer, commits, clearing, import and editor save. Map: docs/index.md */
 import {dictionary} from '../shared/guards.mjs';
+import {decodeTga} from '../shared/tga.mjs';
 /* ===== section: fk-pack-data.mjs ===== */
 const {normalizePackData}=(()=>{
 /* Validate and normalize the shell's saved record without writing storage. */
@@ -138,10 +139,10 @@ return {createPackClear};
 })();
 /* ===== section: fk-pack-import.mjs ===== */
 const {createPackImport}=(()=>{
-/* Pack import: validates archive entries, then commits through the shared writer.
+/* Pack import: validates archive entries (PNG and TGA), then commits through the shared writer.
    commitData must publish live state only after a successful write. */
 function texturePath(name,prefix){
- const path=name.slice((prefix+'textures/').length).replace(/\.png$/i,'');
+ const path=name.slice((prefix+'textures/').length).replace(/\.(?:png|tga)$/i,'');
  if(!path||path.split('/').some(part=>!part||part==='.'||part==='..')||/[\\\u0000-\u001f]/.test(path))throw new Error('Unsafe texture path: '+name);
  return path;
 }
@@ -162,6 +163,19 @@ async function toPngBase64(encoded){
   if(!context){if(typeof bitmap.close==='function')bitmap.close();return null;}
   context.drawImage(bitmap,0,0);
   if(typeof bitmap.close==='function')bitmap.close();
+  const url=canvas.toDataURL('image/png');
+  return url.startsWith('data:image/png;base64,')?url.slice('data:image/png;base64,'.length):null;
+ }catch(error){return null;}
+}
+/* A .tga entry is decoded by the strict reader in shared/tga.mjs and stored as PNG under the same extension-less path (the game finds a texture by path, whatever its extension). A file the reader rejects, or a missing canvas, gives null and the caller reports the file. */
+async function tgaToPngBase64(encoded){
+ if(typeof document==='undefined'||typeof ImageData!=='function')return null;
+ try{
+  const bytes=Uint8Array.from(atob(encoded),char=>char.charCodeAt(0));
+  const decoded=decodeTga(bytes.buffer);if(!decoded)return null;
+  const canvas=document.createElement('canvas');canvas.width=decoded.width;canvas.height=decoded.height;
+  const context=canvas.getContext('2d');if(!context)return null;
+  context.putImageData(new ImageData(decoded.data,decoded.width,decoded.height),0,0);
   const url=canvas.toDataURL('image/png');
   return url.startsWith('data:image/png;base64,')?url.slice('data:image/png;base64,'.length):null;
  }catch(error){return null;}
@@ -188,14 +202,18 @@ function createPackImport(options){
    let document;
    try{document=JSON.parse(text.replace(/^\uFEFF/,''));}catch(error){options.say('msg.bad_manifest');return false;}
    const header=document.header||{},modules=document.modules||[];
-   const names=Object.keys(archive.files).filter(name=>name.indexOf(prefix+'textures/')===0&&/\.png$/i.test(name)&&!archive.files[name].dir);
-   const textures=[],seen=new Set(),bad=[];let total=0;
+   const names=Object.keys(archive.files).filter(name=>name.indexOf(prefix+'textures/')===0&&/\.(?:png|tga)$/i.test(name)&&!archive.files[name].dir);
+   const textures=[],seen=new Set(),bad=[],badTga=[];let total=0;
    for(const name of names){
     const path=texturePath(name,prefix),key=path.toLowerCase();
     if(seen.has(key))throw new Error('Duplicate texture path: '+name);
     seen.add(key);
     let encoded=await archive.file(name).async('base64');if(!current(operation))return false;
-    if(!encoded.startsWith('iVBORw0KGgo')){
+    if(/\.tga$/i.test(name)){
+     const converted=await tgaToPngBase64(encoded);if(!current(operation))return false;
+     if(!converted){badTga.push(name+' ['+describeBytes(encoded)+']');continue;}
+     encoded=converted;
+    }else if(!encoded.startsWith('iVBORw0KGgo')){
      const converted=await toPngBase64(encoded);if(!current(operation))return false;
      if(!converted){bad.push(name+' ['+describeBytes(encoded)+']');continue;}
      encoded=converted;
@@ -204,6 +222,7 @@ function createPackImport(options){
     textures.push({path,data:'data:image/png;base64,'+encoded});
    }
    if(bad.length)throw new Error('Not a PNG file: '+bad.slice(0,3).join('; ')+(bad.length>3?'; ...':'')+' ('+bad.length+' of '+names.length+' textures)');
+   if(badTga.length)throw new Error('Unreadable TGA file: '+badTga.slice(0,3).join('; ')+(badTga.length>3?'; ...':'')+' ('+badTga.length+' of '+names.length+' textures)');
    const iconFile=archive.file(prefix+'pack_icon.png');
    let icon=iconFile?await iconFile.async('base64'):'';if(!current(operation))return false;
    if(icon&&!icon.startsWith('iVBORw0KGgo')){
