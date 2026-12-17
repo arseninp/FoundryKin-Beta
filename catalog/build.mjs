@@ -3,6 +3,7 @@ import {own, dictionary} from '../shared/guards.mjs';
 import {resourceSignature, resourceVariants, normalizeBlock, powerRules, compileStateGroups} from './lookup.mjs';
 import {bedSourcePlan, normalizeBedSource, attachSignSource, attachChestSource, attachShulkerSource, attachBannerSource, attachCopperGolemSource, attachSkullSource, attachDecoratedPotSource, attachConduitSource, attachBellSource} from './rules-sources.mjs';
 import {blockIconLinks, duplicateRules, familyRules, familyDefault, attachDependencies} from './rules-identity.mjs';
+import {KINDS} from './kinds.mjs';
 
 /* ── identity (was catalog/identity.mjs) ── */
 /* Compile approved duplicate relationships; never merge by one shared PNG. */
@@ -153,7 +154,7 @@ function compileCatalog(input) {
     represented.add(id);
   }
   if (represented.size !== Object.keys(records).length) throw new Error('Unreachable catalog record');
-  return {schema: 1, records, items, cards, families, familyDefaults, aliases: identity.aliases, decisions: identity.decisions, stateGroups: states.groups, stateRoutes: states.routes, resources: Object.fromEntries([...resources].sort(([a], [b]) => a.localeCompare(b)))};
+  return {schema: 1, records, items, cards, category: Object.fromEntries(cards.map(id => [id, KINDS.block.category])), families, familyDefaults, aliases: identity.aliases, decisions: identity.decisions, stateGroups: states.groups, stateRoutes: states.routes, resources: Object.fromEntries([...resources].sort(([a], [b]) => a.localeCompare(b)))};
 }
 
 /* ── load (was catalog/load.mjs) ── */
