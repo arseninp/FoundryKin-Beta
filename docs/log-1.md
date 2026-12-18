@@ -83,3 +83,11 @@
 2026-12-18 | done | the labels theme.auto, theme.light, theme.dark, lang.auto, lang.en and lang.ru restored in shared/i18n.js (the settings pickers showed bare keys); code in 5fc2741a; version 0.9.213; not run by the agent
 2026-12-18 | verified | owner reports that the category sheet and the settings sheets work and open fine on the phone (0.9.211 to 0.9.213); Validate not reported
 2026-12-18 | done | docs/index.md and docs/open.md updated for the sheets, the drawing settings sheet and the i18n keys; commit 13bfe149; no code change
+2026-12-19 | decision | owner: Find filter sections are named as the folders under textures and are not translated (blocks, colormap, entity, environment, gui, items, map, misc, models, painting, particle, particles, persona_thumbnails, trims, ui); the Other section is removed; the filter button is burgundy while a section is chosen (data-kind danger, rule in shared/styles.css); code in 1cecd4f, d988543 and ed78a47; version 0.9.214; not run by the agent
+2026-12-19 | verified | owner: the filter sections and the burgundy filter button work (0.9.214)
+2026-12-19 | decision | owner: docs are updated on the owner's request about every 20 to 25 commits, not in every commit; AGENTS.md changed in 90b45f7
+2026-12-19 | done | Find searches by file name: compiledSearchIds matches the name of every file a card owns, without folder and extension, or the path under textures when the query holds a slash; test in tests/catalog/item-session.test.mjs; code in 15de539; version 0.9.215
+2026-12-19 | verified | owner: Validate is green on 0.9.215 and the query dye finds cocoa beans, bone meal, shulker boxes and ink
+2026-12-19 | rejected | a mark of the matched file on the search card: it does not fit the card style, too small to read or too large
+2026-12-19 | rejected | a note for an empty Find section: the data is still being loaded
+2026-12-19 | rejected | separate preview states (loading, empty, error, transparent): the catalog either loads fully or fails, an edited texture is shown in blue and a transparent texture shows as transparent
