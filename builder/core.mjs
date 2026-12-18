@@ -312,6 +312,12 @@ function createModelMaterials(Three,descriptor,bindings,textures) {
 
 /* ── textures (was models/textures.mjs) ── */
 /* Pixel-exact canvas uploads. This batch owns GPU textures, never the input canvases. */
+/* A canvas stores premultiplied colour, so the colour under a pixel with a small alpha is lost when a TGA is drawn into it (under alpha 1 every channel comes back as 0 or 255). The vanilla TGA loader hands the decoded pixels to rememberRawColors by texture path, and readSources puts the true colour back under every pixel whose alpha is partial and equal to the remembered alpha. A pixel whose alpha was edited keeps the canvas colour. Pixels with alpha 0 are not restored. */
+const rawColors=new Map();
+function rememberRawColors(path,decoded) {
+ if(typeof path!=='string'||!path.startsWith('textures/')||!decoded||!decoded.data||!Number.isSafeInteger(decoded.width)||!Number.isSafeInteger(decoded.height)||decoded.width<1||decoded.height<1||decoded.data.length!==decoded.width*decoded.height*4)return;
+ rawColors.set(path,decoded);
+}
 function readSources(paths,canvases) {
  if(!dictionary(canvases))throw new Error('Invalid model texture input');
  return paths.map(path=>{
@@ -321,10 +327,19 @@ function readSources(paths,canvases) {
   if(!context||typeof context.getImageData!=='function')throw new Error('Missing canvas pixels: '+path);
   const pixels=context.getImageData(0,0,w,h)?.data;
   if(!['[object Uint8Array]','[object Uint8ClampedArray]'].includes(Object.prototype.toString.call(pixels))||pixels.length!==w*h*4)throw new Error('Invalid canvas pixel data: '+path);
-  const data=new Uint8Array(pixels.length),stride=w*4;let semi=false;
+  const data=new Uint8Array(pixels.length),stride=w*4,raw=rawColors.get(path),restore=raw&&raw.width===w&&raw.height===h;let semi=false;
   for(let y=0;y<h;y++) {
-   const row=pixels.subarray(y*stride,(y+1)*stride);data.set(row,(h-1-y)*stride);
-   for(let x=3;x<stride;x+=4)if(row[x]>0&&row[x]<255)semi=true;
+   const row=pixels.subarray(y*stride,(y+1)*stride),base=(h-1-y)*stride;data.set(row,base);
+   for(let x=3;x<stride;x+=4) {
+    const alpha=row[x];
+    if(alpha>0&&alpha<255) {
+     semi=true;
+     if(restore) {
+      const at=(y*w+(x>>2))*4;
+      if(raw.data[at+3]===alpha){data[base+x-3]=raw.data[at];data[base+x-2]=raw.data[at+1];data[base+x-1]=raw.data[at+2];}
+     }
+    }
+   }
   }
   return {path,w,h,data,semi};
  });
@@ -367,4 +382,4 @@ function createModelTextures(Three,paths,canvases) {
  });
 }
 
-export {FULL, Q, requireShapeThree, readState, sheetRects, crossedPlanes, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures};
+export {FULL, Q, requireShapeThree, readState, sheetRects, crossedPlanes, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures, rememberRawColors};

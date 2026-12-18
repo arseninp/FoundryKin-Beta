@@ -1,6 +1,6 @@
 /* preview/runtime.mjs — prepared preview, preview and vanilla images. Sources: prepared-preview, preview-images, vanilla-images. Map: docs/index.md */
 import {own, dictionary} from '../shared/guards.mjs';
-import {createModelMaterials, createModelTextures} from '../builder/core.mjs';
+import {createModelMaterials, createModelTextures, rememberRawColors} from '../builder/core.mjs';
 import {prepareBannerPlan, composeBannerCanvases} from './banner.mjs';
 import {decodeTga} from '../shared/tga.mjs';
 
@@ -172,9 +172,11 @@ const CDN='https://cdn.jsdelivr.net/gh/Mojang/bedrock-samples@'+PIN+'/resource_p
 function loadImage(url){
  return new Promise(resolve=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=url;});
 }
-function loadTga(url){
+/* The decoded pixels are also given to rememberRawColors under the texture path: the canvas below loses the colour under a small alpha (leather armor keeps its undyed parts at alpha 1), and the model textures put it back. */
+function loadTga(url,path){
  return fetch(url).then(response=>{if(!response.ok)throw new Error('TGA request failed');return response.arrayBuffer();}).then(buffer=>{
   const decoded=decodeTga(buffer);if(!decoded)return null;
+  rememberRawColors(path,decoded);
   const canvas=document.createElement('canvas');canvas.width=decoded.width;canvas.height=decoded.height;
   canvas.getContext('2d').putImageData(new ImageData(decoded.data,decoded.width,decoded.height),0,0);
   return new Promise(resolve=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=canvas.toDataURL('image/png');});
@@ -191,7 +193,7 @@ function probeSource(url){
  }).catch(error=>'no response ('+(error&&error.message||error)+')');
 }
 function loadVanillaImage(path){
- return loadImage(RAW+path+'.png').then(image=>image||loadImage(CDN+path+'.png')).then(image=>image||loadTga(RAW+path+'.tga')).then(image=>image||loadTga(CDN+path+'.tga')).then(image=>{
+ return loadImage(RAW+path+'.png').then(image=>image||loadImage(CDN+path+'.png')).then(image=>image||loadTga(RAW+path+'.tga',path)).then(image=>image||loadTga(CDN+path+'.tga',path)).then(image=>{
   if(image)return image;
   return Promise.all([probeSource(RAW+path+'.png'),probeSource(CDN+path+'.png')]).then(([raw,cdn])=>{throw new Error('Missing texture: '+path+' (raw.githubusercontent: '+raw+'; jsDelivr: '+cdn+')');});
  });
