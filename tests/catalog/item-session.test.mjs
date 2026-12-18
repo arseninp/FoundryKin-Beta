@@ -32,6 +32,16 @@ test('search finds an item card by its id and by an item alias', () => {
   assert.deepEqual(compiledSearchIds(live, 'eaten'), ['apple']);
   assert.deepEqual(compiledSearchIds(live, 'stone_item'), ['stone']);
 });
+test('search finds a card by the name of a file it owns', () => {
+  const live = runtime();
+  live.catalog.resources['textures/items/dye_powder_black.png'] = [{kind: 'item', id: 'apple'}];
+  assert.deepEqual(compiledSearchIds(live, 'dye_powder'), ['apple']);
+  assert.deepEqual(compiledSearchIds(live, 'Dye Powder'), ['apple']);
+  assert.deepEqual(compiledSearchIds(live, 'items/dye_powder'), ['apple']);
+  assert.deepEqual(compiledSearchIds(live, 'blocks/sto'), ['stone']);
+  assert.deepEqual(compiledSearchIds(live, 'dye_powder_white'), []);
+  assert.deepEqual(compiledSearchIds(live, 'textures'), []);
+});
 test('a saved item file reopens its item card; a file nobody owns stays missing', () => {
   const live = runtime();
   assert.equal(compiledReopen(live, 'textures/items/apple').object.id, 'apple');

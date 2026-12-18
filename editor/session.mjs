@@ -106,6 +106,12 @@ export function compiledReopen(runtime,path,preferredId){
  const item=runtime.access.locate(path,supplied?{kind:'item',preferredId}:{kind:'item'});
  return item.status==='missing'?found:item;
 }
+/* The name of a file as the search sees it: lower case, without the extension, and without the folders (dye_powder_black); a query with a slash is matched against the path under textures (items/dye_powder_black). */
+function fileKey(path,slash){
+ const name=String(path).toLowerCase().replace(/\.(png|tga)$/,'');
+ return slash?name.slice(name.indexOf('/')+1):name.slice(name.lastIndexOf('/')+1);
+}
+/* A query finds a card by its id, by the id of a source, alias or family, and by the name of any file the card owns (catalog.resources). */
 export function compiledSearchIds(runtime,query){
  const {catalog}=runtime,q=String(query??'').trim().toLowerCase().replace(/\s+/g,'_');
  if(!q)return [...catalog.cards];
@@ -113,6 +119,11 @@ export function compiledSearchIds(runtime,query){
  for(const id of new Set([...Object.keys(catalog.records),...Object.keys(catalog.aliases),...Object.keys(catalog.families),...Object.keys(catalog.itemAliases??{})])){
   if(!id.includes(q))continue;
   const object=runtime.access.describe(id);if(object)matches.add(object.card);
+ }
+ const slash=q.includes('/');
+ for(const [path,owners] of Object.entries(catalog.resources)){
+  if(!fileKey(path,slash).includes(q))continue;
+  for(const owner of owners){const object=runtime.access.describe(owner.id);if(object)matches.add(object.card);}
  }
  return catalog.cards.filter(card=>matches.has(card));
 }
