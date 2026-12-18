@@ -190,14 +190,14 @@ function markBrush(){UI.brushBtns.forEach(function(b){b.classList.toggle('on',+b
 function markRes(n){UI.resBtns.forEach(function(b){b.classList.toggle('on',+b.dataset.r===n)})}
 
 function build(root){
-  var undo=btn('btn','undo',T('ui.undo')),redo=btn('btn','redo',T('ui.redo')),gear=btn('btn fkGap','gear',T('set.title')),top=mk('div',''),rotations=[];top.id='fkTop';
+  var undo=btn('btn','undo',T('ui.undo')),redo=btn('btn','redo',T('ui.redo')),gear=btn('btn fkGap','gear',T('set.title')),top=mk('div',''),rotations=[],rst=null;top.id='fkTop';
   top.appendChild(undo);top.appendChild(redo);
   [['l','rotl','xform.rotl'],['r','rotr','xform.rotr'],['v','flipv','xform.flipv'],['h','fliph','xform.fliph']].forEach(function(d,i){
     var b=btn(i===0?'btn fkGap':'btn',d[1],T(d[2]));b.addEventListener('click',function(){transform(d[0])});if(d[0]==='l'||d[0]==='r')rotations.push(b);top.appendChild(b);
   });
   top.appendChild(gear);
   undo.addEventListener('click',C.undo);redo.addEventListener('click',C.redo);
-  C.onHistory=function(u,r){undo.disabled=!u;redo.disabled=!r;var square=C.ready()&&C.g().canvas.width===C.g().canvas.height;rotations.forEach(function(b){b.disabled=!square})};
+  C.onHistory=function(u,r){undo.disabled=!u;redo.disabled=!r;var square=C.ready()&&C.g().canvas.width===C.g().canvas.height;rotations.forEach(function(b){b.disabled=!square});if(rst)rst.disabled=!C.ready()};
 
   var colors=mk('div','');colors.id='fkColors';
   var pb=btn('btn','palette',T('pal.title'));pb.id='fkPalBtn';
@@ -219,9 +219,12 @@ function build(root){
   var dl=mk('button','btn',T('ui.download'));dl.type='button';
   var clr=mk('button','btn',T('ui.clear'));clr.type='button';
   [rep,dl,clr].forEach(function(e){svc.appendChild(e)});svc.appendChild(file);
+  /* The second file row holds Restore original, which puts the vanilla texture of the open file back into the drawing field. */
+  var svc2=mk('div','');svc2.id='fkSvc2';
+  rst=mk('button','btn',FK.lang()==='ru'?'Восстановить оригинал':'Restore original');rst.type='button';rst.disabled=true;svc2.appendChild(rst);
   /* The drawing bubble (#fkPngPanel, made by canvas.js) holds the window and the three tool rows; the file row stays below it. */
   var drawing=document.getElementById('fkPngPanel')||root;
-  [top,colors,tools].forEach(function(e){drawing.appendChild(e)});root.appendChild(svc);
+  [top,colors,tools].forEach(function(e){drawing.appendChild(e)});root.appendChild(svc);root.appendChild(svc2);
 
   /* settings sheet: brush size, texture resolution and optional pixel grid */
   var sg=sheet(T('set.title')),bs=mk('div','seg');UI.brushBtns=[];UI.resBtns=[];
@@ -349,6 +352,7 @@ function build(root){
     fr.readAsDataURL(f);
   });
   clr.addEventListener('click',function(){if(!C.ready())return;var g=C.g();C.pushUndo();g.clearRect(0,0,g.canvas.width,g.canvas.height);C.touched()});
+  rst.addEventListener('click',function(){if(C.ready()){importGen++;up();C.restoreOriginal()}});
   dl.addEventListener('click',function(){
     var fs=C.files();
     fs.forEach(function(x,i){setTimeout(function(){

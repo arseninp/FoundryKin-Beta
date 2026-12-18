@@ -116,6 +116,22 @@ function updHist(){if(ctx.onHistory)ctx.onHistory(editable()&&!!(undoS[slot]&&un
 function resetHist(){slots.forEach(function(s){undoS[s.id]=[];redoS[s.id]=[];hs[s.id]=[]});updHist()}
 function drawEd(){var c=shownCanvases()[slot],w=c?c.width:16,h=c?c.height:16;res=w;ed.width=w;ed.height=h;ed.style.aspectRatio=w+' / '+h;ed.style.backgroundSize=(200/w)+'% '+(200/h)+'%';ectx.clearRect(0,0,w,h);if(c)ectx.drawImage(c,0,0);if(ctx.onRes)ctx.onRes(res);updHist()}
 function touched(){dirty[slot]=true;delete ph[slot];delete encoded[slot];API.edits++;refreshTex(slot);drawEd()}
+async function restoreOriginal(){
+ if(!editable()||!selection||!reader)return;
+ stopPlayback();
+ const id=slot,list=fr[id],selected=choice,edits=API.edits;
+ try{
+  const image=await reader(id,{});
+  if(!editable()||slot!==id||choice!==selected||API.edits!==edits)return;
+  const meta=selection.imageMeta(id,image.naturalWidth||image.width,image.naturalHeight||image.height);
+  if(meta.frames!==list.length){say('msg.file_unreadable');return}
+  const height=Math.max(1,Math.round(meta.res*meta.aspect)),same=list.every(function(frame){return frame.width===meta.res&&frame.height===height});
+  if(same)pushUndo();
+  list.forEach(function(frame,index){selection.drawFrame(frame,image,index,id)});
+  if(!same)resetHist();
+  touched();
+ }catch(error){diagnostic('error','editor','Restore original failed',{id:cur,slot:id,stage:'restore'},error);say('msg.file_unreadable')}
+}
 function setRes(n){if(!editable()||n===res||[16,32,64].indexOf(n)<0)return;stopPlayback();var old={};slots.forEach(function(s){old[s.id]=fr[s.id].map(function(f){var c=document.createElement('canvas');c.width=f.width;c.height=f.height;c.getContext('2d').drawImage(f,0,0);return c})});res=n;slots.forEach(function(s){fr[s.id].forEach(function(f,k){var src=old[s.id][k];f.width=n;f.height=Math.max(1,Math.round(src.height*n/src.width));var g=f.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,f.width,f.height)})});resetHist();refreshTex();drawEd();slots.forEach(function(s){dirty[s.id]=true;delete ph[s.id];delete encoded[s.id]});API.edits++}
 function packCur(onlyDirty){slots.forEach(function(s){if(ph[s.id]||!cv[s.id]||(onlyDirty&&!dirty[s.id])||(encoded[s.id]&&files[s.id]))return;var fs=fr[s.id],n=fs.length,w=fs[0].width,h=fs[0].height,d;if(n>1){var c=document.createElement('canvas');c.width=w;c.height=h*n;var g=c.getContext('2d');fs.forEach(function(f,k){g.drawImage(f,0,k*h)});d=c.toDataURL('image/png')}else d=fs[0].toDataURL('image/png');files[s.id]={res:w,data:d,frames:n,aspect:h/w};encoded[s.id]=true})}
 function familyPaths(id){return selection.compiledFamilyPaths(unified,id)}
@@ -250,6 +266,6 @@ var API={
 };
 ctx.resource = () => slot;
 ctx.el={ed:ed};ctx.res=function(){return res};ctx.setRes=setRes;ctx.viewReady=function(){return !API.busy&&!!cv[slot]};ctx.ready=editable;ctx.g=function(){return ctxOf(slot)};
-ctx.pushUndo=pushUndo;ctx.undo=doUndo;ctx.redo=doRedo;ctx.touched=touched;ctx.syncHist=updHist;ctx.files=curFiles;ctx.say=say;
+ctx.pushUndo=pushUndo;ctx.undo=doUndo;ctx.redo=doRedo;ctx.touched=touched;ctx.syncHist=updHist;ctx.files=curFiles;ctx.say=say;ctx.restoreOriginal=restoreOriginal;
 window.FKAPI=API;FK.apply(document);loadCatalog();
 })();
