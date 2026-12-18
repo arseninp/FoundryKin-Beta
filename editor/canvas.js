@@ -6,6 +6,24 @@
 var KEY='fk_pixel_grid.v1',NS='http://www.w3.org/2000/svg';
 function validStep(value){var n=Number(value);return isFinite(n)&&n>=1&&Math.floor(n)===n?n:1}
 function segments(width,height,step){var d='';for(var x=step;x<width;x+=step)d+='M'+x+' 0V'+height;for(var y=step;y<height;y+=step)d+='M0 '+y+'H'+width;return d}
+/* Two more switches of the drawing field, both on by default, added to the settings sheet with the grid: the checkered backdrop (off: the image of #ed is cleared and the plain tone of the window behind it shows) and stopping the stroke when the pointer leaves the field (off: data-stroke-edge=keep on the canvas, read by canvasMove in the PNG viewport below). */
+function extraOptions(doc,settings,canvas){
+  var ru=!!(root.FK&&root.FK.lang&&root.FK.lang()==='ru');
+  var list=[
+    {key:'fk_checker.v1',title:ru?'Фон поля':'Field background',label:ru?'Шахматный фон':'Checkered background',apply:function(on){canvas.style.backgroundImage=on?'':'none'}},
+    {key:'fk_stroke_edge.v1',title:ru?'Рисование':'Drawing',label:ru?'Прерывать рисование при выходе за поле':'Stop drawing when leaving the field',apply:function(on){if(on)delete canvas.dataset.strokeEdge;else canvas.dataset.strokeEdge='keep'}}
+  ];
+  return list.map(function(o){
+    var on=true,block=doc.createElement('div'),head=doc.createElement('p'),line=doc.createElement('div'),label=doc.createElement('label'),box=doc.createElement('input');
+    try{var saved=JSON.parse(root.localStorage.getItem(o.key));if(typeof saved==='boolean')on=saved}catch(e){}
+    head.className='lbl';head.textContent=o.title;line.className='row row--center';label.className='fkGridOpt';
+    box.type='checkbox';box.checked=on;label.appendChild(box);label.appendChild(doc.createTextNode(o.label));
+    line.appendChild(label);block.appendChild(head);block.appendChild(line);settings.appendChild(block);
+    o.apply(on);
+    box.addEventListener('change',function(){o.apply(box.checked);try{root.localStorage.setItem(o.key,JSON.stringify(box.checked))}catch(e){}});
+    return block;
+  });
+}
 function create(options){
   var canvas=options.canvas,settings=options.settings,getResolution=options.getResolution,labels=options.labels;
   if(!canvas||!canvas.parentNode||!settings||typeof getResolution!=='function'||!labels)throw new Error('Pixel grid needs canvas, settings, resolution and labels');
@@ -23,6 +41,7 @@ function create(options){
   enabledLabel.className='fkGridOpt';toggle.type='checkbox';enabledLabel.appendChild(toggle);enabledLabel.appendChild(doc.createTextNode(labels.enabled));
   stepLabel.className='fkGridOpt';stepLabel.appendChild(doc.createTextNode(labels.step));input.type='number';input.min='1';input.step='1';input.inputMode='numeric';input.className='fkGridStep';stepLabel.appendChild(input);
   row.appendChild(enabledLabel);row.appendChild(stepLabel);panel.appendChild(title);panel.appendChild(row);settings.appendChild(panel);
+  var extra=extraOptions(doc,settings,canvas);
   function save(){try{root.localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
   function refresh(){
     if(destroyed)return;
@@ -38,7 +57,7 @@ function create(options){
   toggle.addEventListener('change',onToggle);input.addEventListener('change',onStep);
   if(root.MutationObserver){observer=new root.MutationObserver(refresh);observer.observe(canvas,{attributes:true,attributeFilter:['width','height','style','hidden']})}
   refresh();
-  return {refresh:refresh,destroy:function(){if(destroyed)return;destroyed=true;if(observer)observer.disconnect();toggle.removeEventListener('change',onToggle);input.removeEventListener('change',onStep);panel.parentNode.removeChild(panel);host.parentNode.insertBefore(canvas,host);host.parentNode.removeChild(host)}};
+  return {refresh:refresh,destroy:function(){if(destroyed)return;destroyed=true;if(observer)observer.disconnect();toggle.removeEventListener('change',onToggle);input.removeEventListener('change',onStep);panel.parentNode.removeChild(panel);extra.forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)});host.parentNode.insertBefore(canvas,host);host.parentNode.removeChild(host)}};
 }
 root.FKPixelGrid={create:create};
 })(window);
@@ -99,7 +118,7 @@ function create(canvas,api){
  function canvasDown(e){if(free){begin(e);e.preventDefault();e.stopImmediatePropagation()}else paintingPointer=e.pointerId}
  function canvasMove(e){
   if(free){move(e);e.preventDefault();e.stopImmediatePropagation();return}
-  if(paintingPointer===e.pointerId){var r=view.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>=r.right||e.clientY>=r.bottom){releasePaint();e.stopImmediatePropagation()}}
+  if(paintingPointer===e.pointerId&&canvas.dataset.strokeEdge!=='keep'){var r=view.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>=r.right||e.clientY>=r.bottom){releasePaint();e.stopImmediatePropagation()}}
  }
  freeButton.addEventListener('click',function(){if(usable())setFree(!free)});
  resetButton.addEventListener('click',function(){if(usable())reset()});
