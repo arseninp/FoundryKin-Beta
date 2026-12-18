@@ -76,13 +76,22 @@ test('every mesh gets its own render order in draw order, so the overlapping leg
   assert.ok(right.position.x < 0 && left.position.x > 0);
   assert.ok(right.renderOrder < left.renderOrder);
 });
-test('the materials of the drawn layers are double-sided, the others are untouched', () => {
-  const full = build('armor');
+test('the armor is one-sided by default, as in the game, and two-sided when back faces are switched on', () => {
+  const plain = build('armor');
+  assert.equal(plain.mats[OUTER].side, undefined);
+  assert.equal(plain.mats[INNER].side, undefined);
+  assert.equal(build('armor', {backfaces: false}).mats[OUTER].side, undefined);
+  const full = build('armor', {backfaces: true});
   assert.equal(full.mats[OUTER].side, full.Three.DoubleSide);
   assert.equal(full.mats[INNER].side, full.Three.DoubleSide);
-  const helmet = build('armor', ONLY('helmet'));
+  const helmet = build('armor', {...ONLY('helmet'), backfaces: true});
   assert.equal(helmet.mats[OUTER].side, helmet.Three.DoubleSide);
   assert.equal(helmet.mats[INNER].side, undefined);
+});
+test('a back faces value that is not a boolean is an error and leaves no mesh behind', () => {
+  const Three = createThreeMock(), [set] = createArmorModels(Three), group = new Three.Group();
+  for (const backfaces of ['yes', 1, null, {}]) assert.throws(() => set.build({cur: 'armor', bindings: {outer: OUTER, inner: INNER}, state: {backfaces}, mats: {[OUTER]: {}, [INNER]: {}}, group}), /Invalid armor back faces/);
+  assert.equal(group.children.length, 0);
 });
 test('standing turns no bone, running turns the arms and legs about their pivots in opposite senses', () => {
   assert.equal(turned(build('armor').group).length, 0);
