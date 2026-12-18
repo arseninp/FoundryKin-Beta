@@ -56,7 +56,6 @@ window.FKLog={add:add,info:function(area,message,data){add('info',area,message,d
 (function(root){
 'use strict';
 var FKM={cur:null,pushed:0,skip:false,opener:null,sheet:null};
-FKM.mark=function(m,on){(m.triggers||[]).forEach(function(t){t.classList.toggle('fkTrigOn',on)});root.document.body.classList.toggle('fkMenuOpen',on)};
 /* Dialog semantics for the visible sheet; roles and labels set by a menu itself are kept. The sheet takes focus when nothing inside it has it (its outline is hidden by .fkSheet[tabindex="-1"] in shared/styles.css). */
 function enter(m){
   var d=root.document,s=d.querySelector?d.querySelector('.fkBack.on .fkSheet'):null;
@@ -76,19 +75,19 @@ function leave(){
 FKM.open=function(m){
   if(FKM.cur===m)return;
   if(!FKM.opener)FKM.opener=root.document.activeElement||null;
-  if(FKM.cur){FKM.cur.hide();FKM.mark(FKM.cur,false)}
-  m.show();FKM.cur=m;FKM.mark(m,true);enter(m);
+  if(FKM.cur)FKM.cur.hide();
+  m.show();FKM.cur=m;enter(m);
   if(!FKM.pushed){try{root.history.pushState({fk:1},'');FKM.pushed=1}catch(e){}}
 };
 FKM.close=function(){
   var m=FKM.cur;if(!m)return;
-  FKM.cur=null;m.hide();FKM.mark(m,false);leave();
+  FKM.cur=null;m.hide();leave();
   if(FKM.pushed){FKM.pushed=0;FKM.skip=true;try{root.history.back()}catch(e){FKM.skip=false}}
 };
 FKM.toggle=function(m){if(FKM.cur===m)FKM.close();else FKM.open(m)};
 root.addEventListener('popstate',function(){
   if(FKM.skip){FKM.skip=false;return}
-  var m=FKM.cur;if(m){FKM.cur=null;FKM.pushed=0;m.hide();FKM.mark(m,false);leave()}
+  var m=FKM.cur;if(m){FKM.cur=null;FKM.pushed=0;m.hide();leave()}
 });
 root.addEventListener('keydown',function(e){
   var m=FKM.cur,s=FKM.sheet;if(!m||e.defaultPrevented)return;
