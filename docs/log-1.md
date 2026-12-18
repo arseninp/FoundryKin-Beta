@@ -66,3 +66,5 @@
 2026-12-18 | rejected | one-sided armor with a Back faces switch in the menu (0.9.202, commit 11efe7e8): the owner did not accept the look; rolled back, both sides stay; not run by the agent
 2026-12-18 | decision | owner: leather armor preview is postponed; a full display is not possible while the sheet is a TGA read through a canvas (colour under alpha 1 lost on edit and save, dye not shown); version 0.9.203; not run by the agent
 2026-12-18 | decision | owner asked for a button that returns the vanilla texture and a switch that hides the checkered backdrop of the drawing field; not built, listed in open.md
+2026-12-18 | decision | owner: Restore original only puts the vanilla texture into the drawing field (the pack's copy is not removed)
+2026-12-18 | done | Restore original button in a second file row #fkSvc2: ctx.restoreOriginal in editor/core.js redraws the vanilla sheet (reader with no pack data, drawFrame) into the open file, undoable when the size is equal, and a save writes it as an edit; row built in editor/tools.js, styled in editor/editor.css; code in a8e18f23; version 0.9.204; not run by the agent
