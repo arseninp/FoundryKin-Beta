@@ -8,7 +8,8 @@ function $(s){return document.querySelector(s)}
 var PAGE=60,box=$('#fkGrid'),more=$('#fkMore'),qi=$('#q');
 var pv={},generation=0,lastPack=null,lastCat=null,lastSig='',prevMode='search',savedY=0,clicked=false;
 var ids=[],shown=0,tmr=null,category='all',M=window.FKM;
-var categories=[['all','All','Всё'],['blocks','Blocks','Блоки'],['items','Items','Предметы'],['entities','Entities','Сущности'],['particles','Particles','Частицы'],['ui','UI','Интерфейс'],['environment','Environment','Окружение'],['colormap','Colormap','Карты цветов'],['paintings','Paintings','Картины'],['maps','Maps','Карты'],['models','Models','Модели'],['other','Other','Прочее']];
+/* The sections are the folders under textures in the game files, named as they are and the same in both languages; only All is translated. */
+var categories=[['all','All','Всё'],['blocks','blocks','blocks'],['colormap','colormap','colormap'],['entity','entity','entity'],['environment','environment','environment'],['gui','gui','gui'],['items','items','items'],['map','map','map'],['misc','misc','misc'],['models','models','models'],['painting','painting','painting'],['particle','particle','particle'],['particles','particles','particles'],['persona_thumbnails','persona_thumbnails','persona_thumbnails'],['trims','trims','trims'],['ui','ui','ui']];
 function categoryLabel(row){return row[FK.lang()==='ru'?2:1]}
 /* A card is listed under its own category and under the ones in catalog.alsoCategories (a block that an item name opens is also an item). */
 function ownCategory(cat,id){return cat.category&&cat.category[id]||'blocks'}
@@ -21,7 +22,8 @@ var helpSlot=$('#fkHelpSlot');helpSlot.parentNode.insertBefore(filterHost,helpSl
 /* The category filter is a sheet made by FKM.createSheet: the categories are buttons, two in a row (.fkCategoryList in editor/editor.css). A tap chooses the category at once and closes the sheet; the backdrop tap and Escape close it through FKM. */
 var filterUi=M.createSheet({id:'fkCategoryDialog'}),filterList=document.createElement('div');
 filterList.className='fkCategoryList';filterList.setAttribute('role','radiogroup');filterUi.body.appendChild(filterList);
-function updateFilter(){var row=categories.filter(function(x){return x[0]===category})[0],label=(FK.lang()==='ru'?'Категория: ':'Category: ')+categoryLabel(row);filterButton.title=label;filterButton.setAttribute('aria-label',label);filterButton.classList.toggle('on',category!=='all')}
+/* A chosen section turns the filter button burgundy (data-kind danger, rule in shared/styles.css). */
+function updateFilter(){var row=categories.filter(function(x){return x[0]===category})[0],label=(FK.lang()==='ru'?'Категория: ':'Category: ')+categoryLabel(row);filterButton.title=label;filterButton.setAttribute('aria-label',label);if(category==='all')filterButton.removeAttribute('data-kind');else filterButton.setAttribute('data-kind','danger')}
 var filterMenu={triggers:[filterButton],show:function(){
   var title=FK.lang()==='ru'?'Категория':'Category',selected=null;
   filterUi.title.textContent=title;filterList.setAttribute('aria-label',title);filterList.textContent='';
