@@ -1,4 +1,4 @@
-/* tests/preview/armor-preview.test.mjs - an armor card has a Model view with a switch per piece, a pose and back faces, and an Icon view; the resolver keeps the Icon as the item default. Map: docs/index.md */
+/* tests/preview/armor-preview.test.mjs - an armor card has a Model view with a switch per piece and a pose, and an Icon view; the resolver keeps the Icon as the item default. Map: docs/index.md */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compileCatalog} from '../../catalog/build.mjs';
@@ -62,11 +62,11 @@ test('a plain item card offers no display menu', () => {
   assert.equal(plan.slot, 'textures/items/apple');
   assert.equal(controls.previewMenuSpec(catalog, plan).schema, null);
 });
-test('an armor card offers Display, one switch per piece, a pose and back faces', () => {
+test('an armor card offers Display, one switch per piece and a pose', () => {
   const {resolve, controls, catalog} = setup();
   const model = controls.previewMenuSpec(catalog, resolve(MODEL));
-  assert.deepEqual(model.schema.map(field => field.key), ['view', 'helmet', 'chestplate', 'leggings', 'boots', 'pose', 'backfaces']);
-  assert.deepEqual(model.state, {helmet: true, chestplate: true, leggings: true, boots: true, pose: 'standing', backfaces: false, view: 'model'});
+  assert.deepEqual(model.schema.map(field => field.key), ['view', 'helmet', 'chestplate', 'leggings', 'boots', 'pose']);
+  assert.deepEqual(model.state, {helmet: true, chestplate: true, leggings: true, boots: true, pose: 'standing', view: 'model'});
   const head = model.schema.find(field => field.key === 'helmet');
   assert.deepEqual(head.label, ['Head', 'Голова']);
   assert.deepEqual(head.values, [{value: false, label: ['None', 'Нет']}, {value: true, label: ['Helmet', 'Шлем']}]);
@@ -74,9 +74,6 @@ test('an armor card offers Display, one switch per piece, a pose and back faces'
   const pose = model.schema.find(field => field.key === 'pose');
   assert.deepEqual(pose.label, ['Pose', 'Поза']);
   assert.deepEqual(pose.values, [{value: 'standing', label: ['Standing', 'Стоя']}, {value: 'running', label: ['Running', 'Бег']}]);
-  const back = model.schema.find(field => field.key === 'backfaces');
-  assert.deepEqual(back.label, ['Back faces', 'Обратные грани']);
-  assert.deepEqual(back.values, [{value: false, label: ['Hidden', 'Скрыты']}, {value: true, label: ['Shown', 'Видны']}]);
   const icon = controls.previewMenuSpec(catalog, resolve({id: 'iron_armor', kind: 'item', view: 'sprite'}));
   assert.deepEqual(icon.schema.map(field => field.key), ['view']);
   assert.deepEqual(icon.state, {view: 'sprite'});
@@ -100,18 +97,6 @@ test('choosing the running pose in the menu turns the limbs and keeps every cube
   assert.equal(meshesOf(group).length, 10);
   assert.equal(group.children.filter(child => Array.isArray(child.children) && child.children.length && child.rotation.x !== 0).length, 6);
   assert.throws(() => resolve({id: 'iron_armor', kind: 'item', view: 'model', slot: OUTER, state: {pose: 'walking'}}).build({group: new Three.Group(), mats: mats()}), /Invalid armor pose/);
-});
-test('choosing back faces in the menu draws both sides of the sheets', () => {
-  const {resolve, controls, Three} = setup(), plan = resolve(MODEL);
-  const selection = controls.previewControlSelection(plan, {backfaces: true, texture: OUTER, view: 'model'});
-  const next = resolve({id: 'iron_armor', kind: 'item', ...selection});
-  assert.equal(next.state.backfaces, true);
-  const sheets = mats();
-  next.build({group: new Three.Group(), mats: sheets});
-  assert.equal(sheets[OUTER].side, Three.DoubleSide);
-  const plain = mats();
-  plan.build({group: new Three.Group(), mats: plain});
-  assert.equal(plain[OUTER].side, undefined);
 });
 test('a block card keeps its Block label', () => {
   const {resolve, controls, catalog} = setup(), plan = resolve({id: 'stone'});
