@@ -220,16 +220,17 @@ function build(root){
   tools.appendChild(pick);tools.appendChild(seg);
   UI.toolBtns.forEach(function(b){b.addEventListener('click',function(){setTool(b.dataset.t)})});
 
+  /* The file buttons sit in two rows by logic. The row above (#fkSvc) changes the open drawing: Clear, and Restore original, which puts the vanilla texture of the open file back into the drawing field. The lowest row (#fkSvc2) brings a file in and out: Replace with its file input, and Download. */
   var svc=mk('div','');svc.id='fkSvc';
+  var svc2=mk('div','');svc2.id='fkSvc2';
   var rep=mk('label','btn',T('ui.replace'));rep.setAttribute('for','file');
   var file=mk('input','');file.type='file';file.id='file';file.accept='image/png,image/*';
   var dl=mk('button','btn',T('ui.download'));dl.type='button';
   var clr=mk('button','btn',T('ui.clear'));clr.type='button';
-  [rep,dl,clr].forEach(function(e){svc.appendChild(e)});svc.appendChild(file);
-  /* The second file row holds Restore original, which puts the vanilla texture of the open file back into the drawing field. */
-  var svc2=mk('div','');svc2.id='fkSvc2';
-  rst=mk('button','btn',FK.lang()==='ru'?'Восстановить оригинал':'Restore original');rst.type='button';rst.disabled=true;svc2.appendChild(rst);
-  /* The drawing bubble (#fkPngPanel, made by canvas.js) holds the window and the three tool rows; the file row stays below it. */
+  rst=mk('button','btn',FK.lang()==='ru'?'Восстановить оригинал':'Restore original');rst.type='button';rst.disabled=true;
+  svc.appendChild(clr);svc.appendChild(rst);
+  svc2.appendChild(rep);svc2.appendChild(dl);svc2.appendChild(file);
+  /* The drawing bubble (#fkPngPanel, made by canvas.js) holds the window and the three tool rows; the two file rows stay below it. */
   var drawing=document.getElementById('fkPngPanel')||root;
   [top,colors,tools].forEach(function(e){drawing.appendChild(e)});root.appendChild(svc);root.appendChild(svc2);
 
