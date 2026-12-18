@@ -177,6 +177,16 @@ async function previewCompiled(id,valid){
  }catch(error){diagnostic('error','preview','Preview failed',{id,model:next&&next.plan.model,slot:next&&next.plan.slot,stage:phase,duration:Date.now()-begin},error);throw error}
 }
 function cancelCompiled(){stopPlayback();if(comparison)comparison.reset();selTok++;choice=null;clearResourceInfo();API.busy=false;API.quiet=false;API.pending='';loadingUi(false);frameUi()}
+/* After a selection is shown, the files of the other view (the icon for the Model view, the model sheets for the Icon view) are read in the background through the same image source, so the Display menu switch finds them in its cache instead of waiting for the network. A failure here is only logged: the switch itself loads whatever is missing. */
+function warmOtherView(next){
+ try{
+  const spec=controlTools.previewMenuSpec(catalog,next.plan);
+  if(!spec.schema||!spec.schema.some(function(field){return field.key==='view'}))return;
+  const value=stateUi.value();delete value.preview_count;
+  const other=selection.compiledSelection(unified,{id:next.sourceId,...controlTools.previewControlSelection(next.plan,{...value,view:next.plan.mode==='sprite'?'model':'sprite',texture:next.plan.slot})});
+  other.required.filter(function(path){return !fr[path]}).forEach(function(path){readCompiled(path).catch(function(){diagnostic('warn','selection','Warm-up read failed',{id:next.sourceId,path:path,stage:'warm'})})});
+ }catch(error){diagnostic('warn','selection','Warm-up skipped',{id:next.sourceId,stage:'warm'})}
+}
 async function selectCompiled(request,reopened){
  stopPlayback();
  const token=++selTok,begin=Date.now();var phase='resolve',context={id:request.id,slot:request.slot};
@@ -203,6 +213,7 @@ async function selectCompiled(request,reopened){
   $('#shapes').innerHTML='';$('#shapesRow').style.display='none';
   const spec=controlTools.previewMenuSpec(catalog,next.plan);stateUi.select('compiled:'+next.plan.object.card,spec.schema,spec.state);
   phase='build';buildSlotUi();drawEd();build();S.info=selection.compiledInfo(unified,cur);API.loaded(cur);
+  warmOtherView(next);
   diagnostic('info','selection','Selection completed',{...context,stage:'ready',duration:Date.now()-begin});
  }catch(error){
   if(token!==selTok){diagnostic('info','selection','Selection superseded',{...context,stage:phase,duration:Date.now()-begin});return}
