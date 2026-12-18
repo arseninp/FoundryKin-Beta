@@ -135,6 +135,13 @@ function pickAt(g,p){
   var d=g.getImageData(p.x,p.y,1,1).data;if(!d[3])return;
   alpha=d[3];setColor(hex6(d[0],d[1],d[2]));queueFront();
 }
+/* The exact RGBA colours of the open sheet as hex8, most used first, fully transparent pixels left out, at most 64. The palette sheet offers them as a new palette. */
+function textureColors(){
+  if(!C.ready())return [];
+  var g=C.g(),c=g.canvas,d=g.getImageData(0,0,c.width,c.height).data,count={},i,key;
+  for(i=0;i<d.length;i+=4){if(!d[i+3])continue;key='#'+h2(d[i])+h2(d[i+1])+h2(d[i+2])+h2(d[i+3]);count[key]=(count[key]||0)+1}
+  return Object.keys(count).sort(function(a,b){return count[b]-count[a]||(a<b?-1:1)}).slice(0,64);
+}
 function transform(kind){
   if(!C.ready())return;
   var g=C.g(),w=g.canvas.width,h=g.canvas.height;
@@ -300,7 +307,7 @@ function build(root){
     var v=parseHex(b.dataset.c);alpha=v[3];setColor(b.dataset.c.slice(0,7));
   });
   import('../editor/palettes.mjs?v=0.9.21').then(function(module){
-    paletteMenus=module.createEditorPalettes({button:pb,swatches:UI.sw,pick:openPicker,
+    paletteMenus=module.createEditorPalettes({button:pb,swatches:UI.sw,pick:openPicker,textureColors:textureColors,
       recent:function(){return queue.slice()},setRecent:function(next){queue=next},
       ready:function(){return window.FKAPI.state.mode==='edit'&&!window.FKAPI.busy},
       changed:function(){renderQueue();UI.sw.scrollLeft=0},saved:function(){C.say('msg.saved')},
