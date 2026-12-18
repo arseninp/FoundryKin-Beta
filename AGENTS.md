@@ -10,7 +10,7 @@ Read order: this file, docs/index.md (structure), docs/open.md (todo). The journ
 - Local script and style lists live only in shared/boot.js. The html pages hold no versions and no local file lists.
 - Never rename fk* identifiers, storage keys, or FKAPI/FKE names. Old class names (.ghost, .fkBtn) are cleaned up only while touching the same code, never in their own commit.
 - No test runner is available to the agent. Never claim tests or Validate passed unless the owner says so. The owner runs node scripts/validate.mjs (syntax check of every js/mjs, all tests/**/*.test.mjs, size limit).
-- When a system changes (tokens, text variants, templates, counts), update the matching tests in tests/repo and docs/index.md in the same commit.
+- When a system changes (tokens, text variants, templates, counts), update the matching tests in tests/repo in the same commit. The docs follow later (see Docs rules, Timing).
 - Ask before: mass edits, renames or deletes outside the code being changed, changing the pinned catalog commit, hand-editing data/catalog-candidate, adding or changing a dependency or external script.
 - Owner checks behaviour by hand: after a change say what to open and what to look at, and what stays unverified.
 
@@ -29,10 +29,12 @@ Read order: this file, docs/index.md (structure), docs/open.md (todo). The journ
 
 ## Docs rules
 Four live kinds of file. Each fact lives in exactly one of them. Nothing else is written down.
+- Timing: code commits do not touch docs/index.md, docs/open.md or docs/log-N.md. The owner asks for a docs update about every 20 to 25 commits; then one docs commit brings all three up to date from the code and from the commit messages since the last docs commit. Until then the docs may lag behind the code. One exception: a commit that deletes or renames a tracked file also fixes the name of that file in docs/index.md and docs/open.md, because tests/repo/docs.test.mjs fails on a name that is not tracked.
+- Commit messages of code commits say what was decided, what was removed and what the owner reported as checked (verified only for what the owner reported), because the docs update and the log are written from them.
 - Live files hold only the current truth. Never leave a decision and then its reversal: rewrite the line. Only the log keeps history.
 - AGENTS.md: rules. Changes rarely.
-- docs/index.md: structure only, the current skeleton: folders, how parts connect, invariants, known limits. Per-file purpose lives in file headers, not here. No dates, versions, status or history. When a file, link or invariant is added, changed or removed, edit this file in place in the same commit and delete what no longer exists.
-- docs/open.md: only what is not done or not verified, one line each. When an item is finished, delete the line and add one line to the log.
+- docs/index.md: structure only, the current skeleton: folders, how parts connect, invariants, known limits. Per-file purpose lives in file headers, not here. No dates, versions, status or history. At a docs update, edit this file in place for every file, link or invariant that was added, changed or removed, and delete what no longer exists.
+- docs/open.md: only what is not done or not verified, one line each. At a docs update, delete the finished items and add one line for each to the log.
 - docs/log-N.md: journal of owner decisions, owner checks, closed tasks and rejected ideas. Append only: never edit, reorder or delete old lines. Line format: YYYY-MM-DD | tag | text, tags decision, verified, done, rejected. Write verified only for what the owner reported. When the current file passes about 20000 bytes, start log-(N+1).md and keep writing there.
 - tests/repo/docs.test.mjs fails when docs/index.md or docs/open.md names a file that is not tracked. Name files by full path from the repo root; name symbols by plain name, never by line number.
 - Do not record suspicions, unreproduced incidents, test results the owner did not report, or anything derivable from the code.
