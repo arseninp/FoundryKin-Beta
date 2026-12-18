@@ -16,18 +16,25 @@ function inCategory(cat,id,name){var also=cat.alsoCategories&&cat.alsoCategories
 var filterHost=document.createElement('span'),filterButton=document.createElement('button');
 filterHost.className='fk-header-help';filterButton.type='button';filterButton.className='btn fkHelpBtn';
 filterButton.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h9m4 0h3"/><path d="M13 3v6M7 9v6m6 0v6"/></svg>';
-filterButton.setAttribute('aria-haspopup','menu');filterButton.setAttribute('aria-expanded','false');filterButton.setAttribute('aria-controls','fkCategoryMenu');filterHost.appendChild(filterButton);
+filterButton.setAttribute('aria-haspopup','dialog');filterButton.setAttribute('aria-expanded','false');filterButton.setAttribute('aria-controls','fkCategoryDialog');filterHost.appendChild(filterButton);
 var helpSlot=$('#fkHelpSlot');helpSlot.parentNode.insertBefore(filterHost,helpSlot);
-var filterPanel=document.createElement('div');filterPanel.id='fkCategoryMenu';filterPanel.className='fkMenu';filterPanel.setAttribute('role','menu');document.body.appendChild(filterPanel);
+/* The category filter is a sheet made by FKM.createSheet: the categories are buttons, two in a row (.fkCategoryList in editor/editor.css). A tap chooses the category at once and closes the sheet; the backdrop tap and Escape close it through FKM. */
+var filterUi=M.createSheet({id:'fkCategoryDialog'}),filterList=document.createElement('div');
+filterList.className='fkCategoryList';filterList.setAttribute('role','radiogroup');filterUi.body.appendChild(filterList);
 function updateFilter(){var row=categories.filter(function(x){return x[0]===category})[0],label=(FK.lang()==='ru'?'Категория: ':'Category: ')+categoryLabel(row);filterButton.title=label;filterButton.setAttribute('aria-label',label);filterButton.classList.toggle('on',category!=='all')}
-/* The menu is shown first and its width is measured, so the width is set only in editor/editor.css; the menu is right-aligned to its button, 8px from the screen edges. */
 var filterMenu={triggers:[filterButton],show:function(){
-  filterPanel.innerHTML='';categories.forEach(function(row){var button=document.createElement('button');button.type='button';button.textContent=categoryLabel(row);button.setAttribute('role','menuitemradio');button.setAttribute('aria-checked',String(category===row[0]));button.classList.toggle('on',category===row[0]);button.addEventListener('click',function(){var changed=category!==row[0];category=row[0];updateFilter();M.close();if(changed){clearTimeout(tmr);savedY=0;render();window.scrollTo(0,0)}filterButton.focus({preventScroll:true})});filterPanel.appendChild(button)});
-  filterPanel.style.display='block';
-  var rect=filterButton.getBoundingClientRect(),width=filterPanel.offsetWidth;filterPanel.style.left=Math.max(8,Math.min(innerWidth-width-8,rect.right-width))+'px';filterPanel.style.top=(rect.bottom+6)+'px';filterButton.setAttribute('aria-expanded','true');
-},hide:function(){filterPanel.style.display='none';filterButton.setAttribute('aria-expanded','false')}};
+  var title=FK.lang()==='ru'?'Категория':'Category',selected=null;
+  filterUi.title.textContent=title;filterList.setAttribute('aria-label',title);filterList.textContent='';
+  categories.forEach(function(row){
+    var button=document.createElement('button'),active=category===row[0];
+    button.type='button';button.className='btn'+(active?' on':'');button.textContent=categoryLabel(row);button.setAttribute('role','radio');button.setAttribute('aria-checked',String(active));
+    button.addEventListener('click',function(){var changed=category!==row[0];category=row[0];updateFilter();M.close();if(changed){clearTimeout(tmr);savedY=0;render();window.scrollTo(0,0)}});
+    filterList.appendChild(button);if(active)selected=button;
+  });
+  filterUi.show();filterButton.setAttribute('aria-expanded','true');if(selected)selected.focus();
+},hide:function(){filterUi.hide();filterButton.setAttribute('aria-expanded','false')}};
 filterButton.addEventListener('click',function(){M.toggle(filterMenu)});
-document.addEventListener('pointerdown',function(e){if(M.cur===filterMenu&&!filterPanel.contains(e.target)&&!filterButton.contains(e.target))M.close()},true);updateFilter();
+updateFilter();
 function invalidatePreviews(){generation++}
 function valid(gen){return gen===generation&&A.state.mode==='search'&&!document.hidden}
 function packData(){try{var d=JSON.parse(localStorage.getItem('fk070_packs'));return (d&&d.packs&&d.packs.filter(function(x){return x.id===d.active})[0])||null}catch(e){return null}}
