@@ -65,12 +65,14 @@ stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercance
 document.addEventListener('visibilitychange',function(){if(document.hidden){releaseFramePointer();stopPlayback();endDrag();cancelRender()}else resizeStage()});addEventListener('resize',resizeStage);
 function clearResourceInfo(){resourceInfo.innerHTML='';resourceInfo.hidden=true}
 function resetImages(){stopPlayback();if(comparison)comparison.reset();framePlay.hidden=true;clearModel();cv={};undoS={};redoS={};ph={};fr={};fi={};hs={};encoded={};slots=[];slot=null;resetView=true;$('#slots').innerHTML='';$('#slots').style.display='none';clearResourceInfo()}
+/* The owners of the shown files that belong to this card: block records, and the item cards of catalog.items (worn armor, the elytra), whose declared icons are the piece sprites. */
 function slotIconLabels(paths){
  var records=new Map();
  for(const path of paths)for(const owner of catalog.resources[path]??[]){
-  if(owner.kind!=='block')continue;
   const object=unified.access.describe(owner.id);
-  if(object&&object.card===choice.plan.object.card)records.set(owner.id,catalog.records[owner.id]);
+  if(!object||object.card!==choice.plan.object.card)continue;
+  if(owner.kind==='block')records.set(owner.id,catalog.records[owner.id]);
+  else if(owner.kind==='item'&&catalog.items?.[owner.id])records.set(owner.id,catalog.items[owner.id]);
  }
  return iconTools.iconLabelsForSet([...records.values()],paths);
 }
