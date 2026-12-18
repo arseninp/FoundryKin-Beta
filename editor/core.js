@@ -176,7 +176,7 @@ async function previewCompiled(id,valid){
   return V.capture({plan:next.plan,canvases:Object.fromEntries(Object.entries(images).map(([path,value])=>[path,value.frames[0]]))},256);
  }catch(error){diagnostic('error','preview','Preview failed',{id,model:next&&next.plan.model,slot:next&&next.plan.slot,stage:phase,duration:Date.now()-begin},error);throw error}
 }
-function cancelCompiled(){stopPlayback();if(comparison)comparison.reset();selTok++;choice=null;clearResourceInfo();API.busy=false;API.pending='';loadingUi(false);frameUi()}
+function cancelCompiled(){stopPlayback();if(comparison)comparison.reset();selTok++;choice=null;clearResourceInfo();API.busy=false;API.quiet=false;API.pending='';loadingUi(false);frameUi()}
 async function selectCompiled(request,reopened){
  stopPlayback();
  const token=++selTok,begin=Date.now();var phase='resolve',context={id:request.id,slot:request.slot};
@@ -244,13 +244,14 @@ async function loadCatalog(){
   catalog=runtime.catalog;S.status='ready';S.source='compiled';S.count=catalog.cards.length;S.error=null;diagnostic('info','catalog','Catalog ready',{stage:'ready',count:S.count,duration:Date.now()-begin});emit();
  }catch(error){diagnostic('error','catalog','Catalog failed',{stage:'load',duration:Date.now()-begin},error);S.status='failed';S.error={code:'catalog_fetch',detail:error.message};emit()}
 }
+/* busy is set while a selection loads; quiet is set with it when the selection stays inside the same card (another view or state), so panels that would hide on busy stay in place. */
 var API={
- edits:0,busy:false,want:null,block:'',pending:'',state:S,ctx:ctx,
+ edits:0,busy:false,quiet:false,want:null,block:'',pending:'',state:S,ctx:ctx,
  version:(function(){try{return H.version()||'?'}catch(e){return '?'}})(),subscribe:function(f){listeners.push(f)},
  setMode:function(m){S.mode=m;document.body.classList.toggle('fk-search',m==='search');document.body.classList.toggle('fk-edit',m==='edit');try{scrollTo(0,0)}catch(e){}if(m==='edit')resizeStage();else{stopPlayback();endDrag();cancelRender()}emit()},
  cur:function(){return cur},files:function(){return cur?familyFiles():[]},
- loading:function(quiet){API.busy=true;stopPlayback();loadingUi(true,quiet);emit()},
- loaded:function(m){API.busy=false;API.pending='';API.block=m;loadingUi(false);var w=API.want;API.want=null;if(w&&cv[w])setSlot(w);frameUi();updHist();emit()},
+ loading:function(quiet){API.busy=true;API.quiet=!!quiet;stopPlayback();loadingUi(true,quiet);emit()},
+ loaded:function(m){API.busy=false;API.quiet=false;API.pending='';API.block=m;loadingUi(false);var w=API.want;API.want=null;if(w&&cv[w])setSlot(w);frameUi();updHist();emit()},
  openTexture:function(path,data,preferredId){
   if(!catalog)return null;if(typeof path!=='string')return false;
   var key='textures/'+path,found=selection.compiledReopen(unified,key,preferredId);

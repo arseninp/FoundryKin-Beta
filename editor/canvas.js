@@ -73,8 +73,9 @@ function create(canvas,api){
  function cancel(){var ids=Array.from(points.keys());points.clear();last=null;ids.forEach(function(id){try{if(view.hasPointerCapture(id))view.releasePointerCapture(id)}catch(error){}});releasePaint()}
  function setFree(value){cancel();free=value;panel.classList.toggle('fkPngFree',free);freeButton.setAttribute('aria-pressed',String(free));freeButton.textContent=free?lockLabel:setLabel}
  function reset(){cancel();s=initial(b,vw,vh);draw()}
+ /* The bubble is hidden while the editor is busy, except for a switch inside one card (api.quiet, set by FKAPI.loading in editor/core.js): there it stays in place and only takes no input. */
  function sync(){
-  var ready=usable();freeButton.disabled=resetButton.disabled=!ready;panel.inert=!!api.busy;panel.style.visibility=api.busy?'hidden':'';
+  var ready=usable();freeButton.disabled=resetButton.disabled=!ready;panel.inert=!!api.busy;panel.style.visibility=api.busy&&!api.quiet?'hidden':'';
   if(!ready){cancel();if(api.state.mode!=='edit')setFree(false);return}
   var w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;
   var selected=C.resource(),changed=source!==api.cur()||resource!==selected||iw!==canvas.width||ih!==canvas.height,old=b;
