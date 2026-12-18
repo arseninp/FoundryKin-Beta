@@ -162,8 +162,9 @@ window.FKAPI.closeMenu=C.closeMenu;
 
 /* panel */
 var UI={};
-function sheet(title){
-  var ok=btn('fkOk','check',T('ui.done')),ui=FKM.createSheet({ok:ok});
+/* A sheet made by FKM.createSheet. withOk adds the check button to the head; only the colour picker asks, because there the check applies the colour. The settings sheet applies at once and has a Close button at the bottom instead. */
+function sheet(title,withOk){
+  var ok=withOk?btn('fkOk','check',T('ui.done')):null,ui=FKM.createSheet(ok?{ok:ok}:{});
   ui.title.textContent=title;
   return {body:ui.body,ok:ok,show:ui.show,hide:ui.hide};
 }
@@ -234,7 +235,7 @@ function build(root){
   var drawing=document.getElementById('fkPngPanel')||root;
   [top,colors,tools].forEach(function(e){drawing.appendChild(e)});root.appendChild(svc);root.appendChild(svc2);
 
-  /* settings sheet: brush size, texture resolution and optional pixel grid */
+  /* settings sheet: brush size, texture resolution, optional pixel grid and the switches of the drawing field; a Close button ends the sheet, as in the help sheet */
   var sg=sheet(T('set.title')),bs=mk('div','seg');UI.brushBtns=[];UI.resBtns=[];
   for(var n=1;n<=8;n++){var bb=mk('button','',String(n));bb.dataset.n=String(n);bs.appendChild(bb);UI.brushBtns.push(bb)}
   bs.addEventListener('click',function(e){var b=e.target.closest('button');if(b)setBrush(+b.dataset.n)});
@@ -246,13 +247,15 @@ function build(root){
     var gridLabels=FK.lang()==='ru'?{title:'Сетка пикселей',enabled:'Показывать сетку',step:'Шаг (px)'}:{title:'Pixel grid',enabled:'Show grid',step:'Step (px)'};
     window.FKPixelGrid.create({canvas:C.el.ed,settings:sg.body,getResolution:C.res,labels:gridLabels});
   }
-  sg.ok.addEventListener('click',function(){FKM.close()});
+  var closeRow=mk('div','row'),closeBtn=mk('button','btn',T('ui.close'));
+  closeBtn.type='button';closeBtn.addEventListener('click',function(){FKM.close()});
+  closeRow.appendChild(closeBtn);sg.body.appendChild(closeRow);
   var setM={triggers:[gear],show:sg.show,hide:sg.hide};
   gear.addEventListener('click',function(){FKM.toggle(setM)});
   C.onRes=markRes;
 
   /* palette sheet: HSV square, hue, opacity, RGBA fields, hex */
-  var ps=sheet(T('pal.title')),svw=mk('div','fkSvW'),svCanvas=mk('canvas',''),mark=mk('div','fkMark');
+  var ps=sheet(T('pal.title'),true),svw=mk('div','fkSvW'),svCanvas=mk('canvas',''),mark=mk('div','fkMark');
   svCanvas.id='fkSV';svCanvas.width=240;svCanvas.height=170;svw.appendChild(svCanvas);svw.appendChild(mark);
   var r1=mk('div','fkRow'),prev=mk('div','fkPrev'),sl=mk('div','fkSl');
   var prevSample=colorCanvas(44,44);prev.appendChild(prevSample);
