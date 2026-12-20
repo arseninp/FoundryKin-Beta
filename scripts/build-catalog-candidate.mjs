@@ -18,6 +18,24 @@ const ALIASES = {
   trip_wire: { from: 'tripWire', rationale: 'canonicalize legacy resource id casing' }
 };
 const AUXILIARY = ['end_gateway', 'lava_cauldron'];
+/* Registry ids that have no catalog entry on purpose: no textures in blocks.json or no resource definition at all. An id that no rule names stops the build. A rule marked pending is work that waits for the owner: the id stays listed in report.gaps until it gets a declaration and a model. */
+const GAP_RULES = [
+  {reason: 'education-edition', pattern: /^(?:element_(?:\d+|constructor)|hard_(?:[a-z_]+_stained_)?glass(?:_pane)?|colored_torch_(?:blue|green|purple|red)|chemical_heat|compound_creator|lab_table|material_reducer|underwater_tnt|underwater_torch)$/},
+  {reason: 'engine-internal', pattern: /^(?:air|unknown|light_block_\d+|piston_arm_collision|sticky_piston_arm_collision)$/},
+  {reason: 'pending', pattern: /^(?:red_shrub|shelf_mushroom|straw_bed)$/, pending: true}
+];
+function explainGaps(report) {
+  const ids = [...report.withoutTextures, ...report.withoutResourceDefinition, ...report.invalidResourceDefinition].sort();
+  const unexplained = [], groups = new Map();
+  for (const id of ids) {
+    const rule = GAP_RULES.find(row => row.pattern.test(id));
+    if (!rule) { unexplained.push(id); continue; }
+    if (!groups.has(rule.reason)) groups.set(rule.reason, []);
+    groups.get(rule.reason).push(id);
+  }
+  if (unexplained.length) throw new Error('Registry ids without a catalog entry and without a rule in GAP_RULES: ' + unexplained.join(', '));
+  return GAP_RULES.map(rule => ({reason: rule.reason, count: (groups.get(rule.reason) ?? []).length, ...(rule.pending ? {ids: groups.get(rule.reason) ?? []} : {})}));
+}
 function textureKeys(value, result) {
   if (typeof value === 'string') result.add(value);
   else if (Array.isArray(value)) value.forEach(v => textureKeys(v, result));
@@ -41,6 +59,7 @@ export function snapshot(definitions, registry, terrain, paths, commit, items, i
   if (!terrain || !terrain.texture_data) throw new Error('Missing terrain texture data');
   const aliases = normalizeLegacyAliases(definitions, registry);
   const admitted = admitBlocks(aliases.definitions, registry, POLICY, { commit });
+  const gaps = explainGaps(admitted.report);
   const auxiliary = Object.fromEntries(AUXILIARY.filter(id => definitions[id]).map(id => [id, structuredClone(definitions[id])]));
   const keys = new Set();
   for (const entry of [...Object.values(admitted.blocks), ...Object.values(auxiliary)]) {
@@ -79,7 +98,7 @@ export function snapshot(definitions, registry, terrain, paths, commit, items, i
     ...(inventory === undefined ? {} : {inventory}),
     existing,
     auxiliary,
-    report: { ...admitted.report, legacyAliases: aliases.applied, missingTerrainKeys, auxiliaryResources: Object.keys(auxiliary), excludedByPolicy: POLICY.exclude }
+    report: { ...admitted.report, gaps, legacyAliases: aliases.applied, missingTerrainKeys, auxiliaryResources: Object.keys(auxiliary), excludedByPolicy: POLICY.exclude }
   };
 }
 export function chunks(object, limit = LIMIT) {
