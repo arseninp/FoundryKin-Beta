@@ -13,6 +13,13 @@ function bytesToBase64(bytes){
  for(let index=0;index<bytes.length;index+=8192)text+=String.fromCharCode.apply(null,bytes.subarray(index,index+8192));
  return btoa(text);
 }
+/* Every other file of a pack (texture_set.json, other json, lang files, a TGA outside textures/) is kept as pack.files [{name, bytes}]: the path inside the archive and the original bytes in base64. The export writes them back unchanged. The manifest, the icon and the PNG and TGA files of textures/ are not files in this sense. */
+function unsafeFile(name){
+ return typeof name!=='string'||!name||/[\\\u0000-\u001f]/.test(name)||name.split('/').some(part=>!part||part==='.'||part==='..');
+}
+function reservedFile(name){
+ return /^(?:manifest\.json|pack_icon\.png)$/i.test(name)||/^textures\/.*\.(?:png|tga)$/i.test(name);
+}
 /* The browser decodes the saved PNG; the colour under fully transparent pixels is not kept by the canvas. */
 function pngToRgba(url){
  return new Promise((resolve,reject)=>{
@@ -30,7 +37,7 @@ function pngToRgba(url){
   image.src=url;
  });
 }
-/* Files of a pack's textures folder as {name, base64}, in the order of the pack. */
+/* Files of a pack as {name, base64}: the textures folder in the order of the pack, then the other files. */
 async function exportEntries(pack,toRgba=pngToRgba){
  const entries=[];
  for(const texture of pack.textures){
@@ -40,6 +47,7 @@ async function exportEntries(pack,toRgba=pngToRgba){
   const image=await toRgba(texture.data);
   entries.push({name:base+'.tga',base64:bytesToBase64(encodeTga(image.width,image.height,image.data))});
  }
+ for(const file of pack.files||[])entries.push({name:file.name,base64:file.bytes});
  return entries;
 }
 /* ===== section: fk-pack-data.mjs ===== */
@@ -60,6 +68,10 @@ function normalizePackData(value){
    if(texture.obj!=null&&typeof texture.obj!=='string')invalid();
    if(texture.all!=null&&(!Array.isArray(texture.all)||texture.all.some(path=>typeof path!=='string')))invalid();
    if(texture.src!=null&&(!dictionary(texture.src)||texture.src.ext!=='tga'||typeof texture.src.bytes!=='string'||typeof texture.src.fp!=='string'))invalid();
+  }
+  if(pack.files!==undefined){
+   if(!Array.isArray(pack.files))invalid();
+   for(const file of pack.files)if(!dictionary(file)||unsafeFile(file.name)||reservedFile(file.name)||typeof file.bytes!=='string')invalid();
   }
   delete pack.fresh;
   pack.author=pack.author||'';pack.game=pack.game||'1.21.0';pack.icon=pack.icon||'';
@@ -181,8 +193,10 @@ return {createPackClear};
 })();
 /* ===== section: fk-pack-import.mjs ===== */
 const {createPackImport}=(()=>{
-/* Pack import: validates archive entries (PNG and TGA), then commits through the shared writer.
+/* Pack import: validates archive entries (PNG and TGA), keeps every other file of the pack as it is, then commits through the shared writer.
    commitData must publish live state only after a successful write. */
+/* Not kept: archive junk (__MACOSX, .DS_Store, Thumbs.db, ._ files) and sounds (the sounds folder, sounds.json, audio files); sound support is not built. */
+const NOT_KEPT=/(?:^|\/)(?:__MACOSX|\.DS_Store|Thumbs\.db|\._[^/]*)(?:\/|$)|^sounds(?:\/|\.json$)|\.(?:ogg|fsb|wav|mp3|flac)$/i;
 function texturePath(name,prefix){
  const path=name.slice((prefix+'textures/').length).replace(/\.(?:png|tga)$/i,'');
  if(!path||path.split('/').some(part=>!part||part==='.'||part==='..')||/[\\\u0000-\u001f]/.test(path))throw new Error('Unsafe texture path: '+name);
@@ -276,10 +290,20 @@ function createPackImport(options){
    }
    if(options.getData()!==root||JSON.stringify(root)!==before)throw new Error('Packs changed during import; retry the import');
    total+=icon.length;if(total>4000000){options.say('msg.too_big');return false;}
+   const files=[];
+   for(const name of Object.keys(archive.files)){
+    if(name.indexOf(prefix)!==0||archive.files[name].dir)continue;
+    const relative=name.slice(prefix.length);
+    if(!relative||reservedFile(relative)||NOT_KEPT.test(relative))continue;
+    if(unsafeFile(relative))throw new Error('Unsafe file path: '+name);
+    const bytes=await archive.file(name).async('base64');if(!current(operation))return false;
+    total+=bytes.length;if(total>4000000){options.say('msg.too_big');return false;}
+    files.push({name:relative,bytes});
+   }
    if(before.length+total*1.4>5000000){options.say('msg.no_space',{mb:Math.round(total/1e5)/10});return false;}
    const name=String(header.name||file.name.replace(/\.[^.]+$/,'')).replace(/[^A-Za-z0-9_\- ]/g,'').trim()||'imported_pack';
    const keep=typeof header.uuid==='string'&&/^[0-9a-f-]{36}$/i.test(header.uuid)&&!root.packs.some(pack=>pack.id===header.uuid);
-   const pack={id:keep?header.uuid:options.uuid(),keep,mod:modules[0]&&typeof modules[0].uuid==='string'?modules[0].uuid:'',name,desc:String(header.description||''),version:Array.isArray(header.version)?header.version.join('.'):'1.0.0',game:Array.isArray(header.min_engine_version)?header.min_engine_version.join('.'):'1.21.0',author:document.metadata&&document.metadata.authors&&document.metadata.authors[0]||'',icon:icon?'data:image/png;base64,'+icon:'',textures};
+   const pack={id:keep?header.uuid:options.uuid(),keep,mod:modules[0]&&typeof modules[0].uuid==='string'?modules[0].uuid:'',name,desc:String(header.description||''),version:Array.isArray(header.version)?header.version.join('.'):'1.0.0',game:Array.isArray(header.min_engine_version)?header.min_engine_version.join('.'):'1.21.0',author:document.metadata&&document.metadata.authors&&document.metadata.authors[0]||'',icon:icon?'data:image/png;base64,'+icon:'',textures,...(files.length?{files}:{})};
    const candidate={...root,active:pack.id,packs:[...root.packs,pack]};
    writing=true;
    const result=await options.commitData(candidate,{signal:operation.controller.signal});
