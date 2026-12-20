@@ -91,3 +91,9 @@
 2026-12-19 | rejected | a mark of the matched file on the search card: it does not fit the card style, too small to read or too large
 2026-12-19 | rejected | a note for an empty Find section: the data is still being loaded
 2026-12-19 | rejected | separate preview states (loading, empty, error, transparent): the catalog either loads fully or fails, an edited texture is shown in blue and a transparent texture shows as transparent
+2026-12-21 | done | state menu order Form, Display, Count and bronze colouring; commit bd88f06; version 0.9.217; not run by the agent
+2026-12-21 | rejected | leather sheets drawn solid (0.9.218, commit 400834a): alpha 0 holds both the dye mask and empty sheet, so the head swelled and white areas appeared; rolled back in 0.9.219 (commit 34bf5f8)
+2026-12-21 | decision | owner: leather armor stays incomplete and its card shows a note (burgundy since 0.9.220, commit a3278bf); the leather horse armor has none; a dye trial was cancelled before it was written
+2026-12-21 | done | every card that shows a vanilla TGA gets a bronze note first in the resource info: isTgaSheet in builder/core.mjs, appendResourceUsage in editor/session.mjs, test tests/catalog/tga-note.test.mjs; commit 9a8d360; version 0.9.221; not run by the agent
+2026-12-21 | decision | colour like the game from game data is not started: bedrock-samples holds textures/colormap and the tint_method names, but the tint of vanilla blocks lives in the engine, so the app would need its own table; listed in open.md
+2026-12-21 | done | Download saves only the open texture (editor/tools.js): it started one download per file of the card and the browser let only the first through; commit a4aa0d7; version 0.9.222; not run by the agent
