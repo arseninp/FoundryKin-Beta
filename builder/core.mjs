@@ -312,11 +312,15 @@ function createModelMaterials(Three,descriptor,bindings,textures) {
 
 /* ── textures (was models/textures.mjs) ── */
 /* Pixel-exact canvas uploads. This batch owns GPU textures, never the input canvases. */
-/* A canvas stores premultiplied colour, so the colour under a pixel with a small alpha is lost when a TGA is drawn into it (under alpha 1 every channel comes back as 0 or 255). The vanilla TGA loader hands the decoded pixels to rememberRawColors by texture path, and readSources puts the true colour back under every pixel whose alpha is partial and equal to the remembered alpha. A pixel whose alpha was edited keeps the canvas colour. Pixels with alpha 0 are not restored. */
+/* A canvas stores premultiplied colour, so the colour under a pixel with a small alpha is lost when a TGA is drawn into it (under alpha 1 every channel comes back as 0 or 255). The vanilla TGA loader hands the decoded pixels to rememberRawColors by texture path, and readSources puts the true colour back under every pixel whose alpha is partial and equal to the remembered alpha. A pixel whose alpha was edited keeps the canvas colour. Pixels with alpha 0 are not restored. Only the TGA loader calls rememberRawColors, so isTgaSheet(path) also tells that the vanilla file of that path was read as TGA. */
 const rawColors=new Map();
 function rememberRawColors(path,decoded) {
  if(typeof path!=='string'||!path.startsWith('textures/')||!decoded||!decoded.data||!Number.isSafeInteger(decoded.width)||!Number.isSafeInteger(decoded.height)||decoded.width<1||decoded.height<1||decoded.data.length!==decoded.width*decoded.height*4)return;
  rawColors.set(path,decoded);
+}
+/* True when the vanilla file of this texture path was read as a TGA in this session. */
+function isTgaSheet(path) {
+ return typeof path==='string'&&rawColors.has(path);
 }
 function readSources(paths,canvases) {
  if(!dictionary(canvases))throw new Error('Invalid model texture input');
@@ -382,4 +386,4 @@ function createModelTextures(Three,paths,canvases) {
  });
 }
 
-export {FULL, Q, requireShapeThree, readState, sheetRects, crossedPlanes, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures, rememberRawColors};
+export {FULL, Q, requireShapeThree, readState, sheetRects, crossedPlanes, composeShape, requireRoles, createPrimitiveModels, createPlanarModels, createModelMaterials, createModelTextures, rememberRawColors, isTgaSheet};

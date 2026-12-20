@@ -1,4 +1,5 @@
 /* editor/session.mjs — editor selection, resource usage and before/after comparison. Map: docs/index.md */
+import {isTgaSheet} from '../builder/core.mjs';
 /* ===== section: catalog/editor-selection.mjs ===== */
 /* Stateless editor selection and image preparation. No storage, renderer or owned catalog state. */
 function compiledObject(runtime,id){
@@ -212,13 +213,18 @@ function resourceUsageInfo(runtime,selection){
 export function appendResourceUsage(host,runtime,selection,language){
  const ru=language==='ru',doc=host.ownerDocument;
  function node(tag,text){const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;return el;}
- const plan=selection.plan,record=runtime.catalog.records[plan.object.id];
+ const plan=selection.plan,record=runtime.catalog.records[plan.object.id],leatherNote=plan.object.id==='leather_armor'&&plan.model==='armor'&&plan.mode!=='sprite';
+ /* A TGA file of the card is shown: a bronze note first. The game colours these files itself (foliage, grass and leather are tinted by biome or dye), so a grey look in the editor is normal. isTgaSheet knows the vanilla files that were read as TGA in this session; the files the editor shows are loaded before this note is built. The leather armor card keeps only its own note below, which says the same and more. */
+ if(!leatherNote&&(selection.required??[]).some(isTgaSheet)){
+  const note=node('p',ru?'В этой карточке есть TGA-файл. Цвет таких файлов в игре задаёт сама игра: листву, траву, кожу и другое она красит по биому или красителю. Серый или бледный вид здесь нормален: редактор показывает файл без окраски.':'This card shows a TGA file. The game sets the colour of such files itself: it tints foliage, grass, leather and more by biome or dye. A grey or pale look here is normal: the editor shows the file untinted.');
+  note.className='lbl fkNote';note.dataset.status='warning';note.dataset.tgaNote='';host.appendChild(note);
+ }
  if(['bubble_column','end_portal','end_gateway'].includes(plan.object.id)&&record?.model==='sprite'&&plan.mode==='sprite'&&!record.icons?.includes(plan.slot)){
   const note=node('p',ru?'В игре этот эффект создаёт Minecraft. Здесь показана исходная текстура для редактирования, а не симуляция игрового эффекта.':'Minecraft generates this effect in-game. This editor shows the source texture for editing, not a simulation of the effect.');
   note.className='lbl';note.dataset.engineEffectNote='';host.appendChild(note);
  }
  /* Leather armor cannot be previewed in full: a note, in the Model view of its card only. The leather TGA sheets (leather_1: helmet, chestplate, boots; leather_2: leggings) keep a dye mask in the alpha channel, the game paints it with the leather colour and the preview does not; the TGA is read through a canvas that loses the colour under transparent pixels; the cloth_1 and cloth_2 sheets of the pinned samples are not drawn. */
- if(plan.object.id==='leather_armor'&&plan.model==='armor'&&plan.mode!=='sprite'){
+ if(leatherNote){
   const note=node('p',ru?'Кожаную броню здесь нельзя показать полностью: превью неполное и может выглядеть с пробелами. Броня состоит из двух листов: leather_1 (шлем, нагрудник, сапоги) и leather_2 (поножи); рядом в файлах лежат ещё cloth_1 и cloth_2, их превью не рисует. Альфа-канал этих TGA — маска красителя, а не прозрачность: игра красит её цветом кожи, а редактор не красит и читает TGA через canvas, где цвет под прозрачными пикселями теряется. Поэтому пробелы и серый вид здесь ожидаемы.':'Leather armor cannot be shown in full here: the preview is incomplete and may show gaps. The armor is worn from two sheets, leather_1 (helmet, chestplate, boots) and leather_2 (leggings); the files also hold cloth_1 and cloth_2 next to them, which this preview does not draw. The alpha channel of these TGA files is a dye mask, not transparency: the game paints it with the leather colour, while this editor does not, and it reads TGA through a canvas, which loses the colour under transparent pixels. So gaps and a grey, undyed look are expected.');
   note.className='lbl fkNote';note.dataset.status='danger';note.dataset.leatherNote='';host.appendChild(note);
  }
