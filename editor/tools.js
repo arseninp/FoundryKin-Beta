@@ -364,13 +364,13 @@ function build(root){
   });
   clr.addEventListener('click',function(){if(!C.ready())return;var g=C.g();C.pushUndo();g.clearRect(0,0,g.canvas.width,g.canvas.height);C.touched()});
   rst.addEventListener('click',function(){if(C.ready()){importGen++;up();C.restoreOriginal()}});
+  /* Download saves the file that is open in the drawing field (C.resource()), with all its frames: one download per click. C.files() lists every file of the card, and starting several downloads at once lets the browser through only the first, so each texture used to give the same file. */
   dl.addEventListener('click',function(){
-    var fs=C.files();
-    fs.forEach(function(x,i){setTimeout(function(){
-      var bin=atob(x.data.split(',')[1]),u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
-      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'image/png'}));a.download=x.path.split('/').pop();document.body.appendChild(a);a.click();
-      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
-    },i*300)});
+    var open=C.resource(),x=C.files().filter(function(f){return f.path===open+'.png'})[0];
+    if(!x)return;
+    var bin=atob(x.data.split(',')[1]),u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'image/png'}));a.download=x.path.split('/').pop();document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
   });
 
   renderQueue();markBrush();markRes(C.res());C.syncHist();
