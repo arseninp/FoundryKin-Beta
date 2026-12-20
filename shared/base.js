@@ -129,6 +129,13 @@ root.FKM=FKM;
 (function(root){
 'use strict';
 var serial=0,own=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};
+/* The rows that always come first, in this order: the form of the object, the display (model or icon) and the preview count. The other rows keep the order of the schema. shared/styles.css paints these three rows in bronze by data-field. */
+var PINNED=['form','view','preview_count'];
+function pinFirst(items){
+ if(!items)return items;
+ var rank=function(item){var n=PINNED.indexOf(item.key);return n<0?PINNED.length:n};
+ return items.map(function(item,index){return {item:item,index:index}}).sort(function(a,b){return rank(a.item)-rank(b.item)||a.index-b.index}).map(function(row){return row.item});
+}
 function validate(spec){
  if(!spec)return null;
  if(!Array.isArray(spec)||!spec.length)throw new Error('Invalid preview schema');
@@ -219,6 +226,7 @@ function create(anchor,changed,options){
   if(typeof id!=='string')throw new Error('Invalid preview object ID');
   var next=validate(spec);
   if(options.copies&&id&&!(initial&&initial.view==='sprite'))next=validate((next||[]).concat([{key:'preview_count',label:['Count','Количество'],values:[{value:1,label:['1','1']},{value:3,label:['3 (3×1)','3 (3×1)']},{value:9,label:['9 (3×3)','9 (3×3)']}]}]));
+  next=pinFirst(next);
   if(initial!==undefined&&(!initial||typeof initial!=='object'||Array.isArray(initial)))throw new Error('Invalid initial preview state');
   var state=Object.assign(Object.create(null),values[id]);
   (next||[]).forEach(function(item){

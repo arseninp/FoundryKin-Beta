@@ -107,8 +107,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;overflow:hidde
 .fkStatePanel .fkStateRow{background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}
 .fkStatePanel .fkStateValue{color:inherit}
 .fkStatePanel .fkStateRow{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);width:100%;padding:var(--fk-gap-m);min-height:var(--fk-header-height);font:inherit;text-align:left;box-sizing:border-box}
-/* The Display row (data-field=view, set in shared/base.js): the choice between the model or block and the icon is in bronze, the status colour of a note, so it stands out among the other state rows. */
-.fkStatePanel .fkStateRow[data-field=view]{background:var(--warn);border-color:var(--fk-warn-line);color:var(--warnink)}
+/* The first three rows (data-field=form, view and preview_count, set in shared/base.js, always in this order, see PINNED there): the form of the object, the choice between the model or block and the icon (Display) and the preview count are in bronze, the status colour of a note, so they stand out among the other state rows. */
+.fkStatePanel .fkStateRow[data-field=form],.fkStatePanel .fkStateRow[data-field=view],.fkStatePanel .fkStateRow[data-field=preview_count]{background:var(--warn);border-color:var(--fk-warn-line);color:var(--warnink)}
 .fkStateValue{color:var(--mute);text-align:right;overflow-wrap:anywhere}
 .fkStateOptions{display:flex;flex-direction:column;gap:var(--fk-gap-s)}
 .fkStateOptions .fkStateOption{display:flex;align-items:center;justify-content:space-between;gap:var(--fk-gap-m);width:100%;min-height:var(--fk-header-height);padding:var(--fk-gap-m);font:inherit;text-align:left;background:var(--fk-tone-3);border:var(--fk-border) solid var(--line);border-radius:var(--fk-radius);color:var(--ink)}

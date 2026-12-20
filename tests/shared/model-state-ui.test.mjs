@@ -7,7 +7,7 @@ const manager=await readFile(new URL('../../shared/base.js',import.meta.url),'ut
 const tools=await readFile(new URL('../../editor/tools.js',import.meta.url),'utf8');
 assert.ok(tools.includes('var FKM=window.FKM;'));
 assert.ok(!tools.includes('FKM.open=function'));
-function setup(){
+function setup(options){
  const events={};let changes=0,pushed=0;
  const doc={activeElement:null,createElement:tag=>new Element(tag),body:null,querySelector:()=>{const open=doc.body.children.find(c=>c.className.split(' ').includes('fkBack')&&c.className.split(' ').includes('on'));return open?open.children[0]:null;}};
  class Element{
@@ -29,7 +29,7 @@ function setup(){
  doc.body=new Element('body');const parent=doc.body.appendChild(new Element('main')),anchor=parent.appendChild(new Element('div'));
  const ctx={document:doc,FK:{lang:()=> 'en',t:()=> 'Done'},addEventListener:(k,fn)=>(events[k]??=[]).push(fn),history:{pushState(){pushed++;},back(){for(const fn of events.popstate??[])fn();}}};ctx.window=ctx;
  vm.createContext(ctx);vm.runInContext(manager,ctx);vm.runInContext(source,ctx);
- const api=ctx.FKModelState.create(anchor,()=>changes++);
+ const api=ctx.FKModelState.create(anchor,()=>changes++,options);
  return {api,ctx,doc,host:parent.children[1],panel:doc.body.children[1],changes:()=>changes,pushed:()=>pushed,pop:()=>{for(const fn of events.popstate??[])fn();},key:event=>{for(const fn of events.keydown??[])fn({preventDefault(){},...event});}};
 }
 const schema=[{key:'enabled',label:['Power','Питание'],values:[{value:false,label:['Off','Выкл.']},{value:true,label:['On','Вкл.']}]}];
@@ -62,4 +62,15 @@ test('Tab stays in the sheet while it is open (menu manager handler)',()=>{
  const s=setup();s.api.select('device',schema);s.host.querySelectorAll('button')[0].fire('click');
  const buttons=s.panel.querySelectorAll('button');buttons[buttons.length-1].focus();s.key({key:'Tab'});assert.equal(s.doc.activeElement,buttons[0]);
  s.key({key:'Tab',shiftKey:true});assert.equal(s.doc.activeElement,buttons[buttons.length-1]);
+});
+test('Form, Display and Count are always the first three rows in this order',()=>{
+ const field=key=>({key,label:[key,key],values:[{value:'a',label:['A','A']},{value:'b',label:['B','B']}]});
+ const rows=s=>s.host.querySelectorAll('button').map(button=>button.getAttribute('data-field'));
+ const s=setup({copies:true});
+ s.api.select('block',[field('stage'),field('view'),field('form'),field('honey')]);
+ assert.deepEqual(rows(s),['form','view','preview_count','stage','honey']);
+ s.api.select('block',[field('stage')]);
+ assert.deepEqual(rows(s),['preview_count','stage']);
+ const plain=setup();plain.api.select('block',[field('stage'),field('view')]);
+ assert.deepEqual(rows(plain),['view','stage']);
 });
