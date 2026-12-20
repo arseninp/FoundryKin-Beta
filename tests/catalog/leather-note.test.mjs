@@ -14,12 +14,12 @@ const notes = (id, model, mode, language) => {
   appendResourceUsage(host, runtime, select(id, model, mode), language);
   return host.children;
 };
-test('the leather armor card shows one bronze note in the Model view, in both languages', () => {
+test('the leather armor card shows one burgundy note in the Model view, in both languages', () => {
   for (const language of ['en', 'ru']) {
     const rows = notes('leather_armor', 'armor', 'volume', language);
     assert.equal(rows.length, 1);
     assert.equal(rows[0].dataset.leatherNote, '');
-    assert.equal(rows[0].dataset.status, 'warning');
+    assert.equal(rows[0].dataset.status, 'danger');
     assert.ok(rows[0].className.split(' ').includes('fkNote'));
     assert.ok(rows[0].textContent.includes('leather_1') && rows[0].textContent.includes('leather_2') && rows[0].textContent.includes('cloth_1'));
   }
