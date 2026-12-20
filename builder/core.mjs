@@ -312,8 +312,10 @@ function createModelMaterials(Three,descriptor,bindings,textures) {
 
 /* ── textures (was models/textures.mjs) ── */
 /* Pixel-exact canvas uploads. This batch owns GPU textures, never the input canvases. */
-/* A canvas stores premultiplied colour, so the colour under a pixel with a small alpha is lost when a TGA is drawn into it (under alpha 1 every channel comes back as 0 or 255). The vanilla TGA loader hands the decoded pixels to rememberRawColors by texture path, and readSources puts the true colour back under every pixel whose alpha is partial and equal to the remembered alpha. A pixel whose alpha was edited keeps the canvas colour. Pixels with alpha 0 are not restored. */
+/* A canvas stores premultiplied colour, so the colour under a pixel with a small alpha is lost when a TGA is drawn into it (under alpha 1 every channel comes back as 0 or 255). The vanilla TGA loader hands the decoded pixels to rememberRawColors by texture path, and readSources puts the true colour back under every pixel whose alpha is partial and equal to the remembered alpha. A pixel whose alpha was edited keeps the canvas colour. Pixels with alpha 0 are not restored, except in a solid sheet (SOLID_SHEETS below). */
 const rawColors=new Map();
+/* Trial (0.9.218): the alpha of a leather sheet is a dye mask (1371 of the 2048 pixels of leather_1 are alpha 0), yet the game draws the armor solid. These sheets are uploaded solid: every pixel gets alpha 255, and the remembered TGA colour is put back under alpha 0 and 1 as well. A sheet without a remembered colour (a copy edited in the editor) shows the canvas colour, which is black under alpha 0. */
+const SOLID_SHEETS=/^textures\/models\/armor\/leather_\d+(\.[a-z]+)?$/;
 function rememberRawColors(path,decoded) {
  if(typeof path!=='string'||!path.startsWith('textures/')||!decoded||!decoded.data||!Number.isSafeInteger(decoded.width)||!Number.isSafeInteger(decoded.height)||decoded.width<1||decoded.height<1||decoded.data.length!==decoded.width*decoded.height*4)return;
  rawColors.set(path,decoded);
@@ -327,11 +329,19 @@ function readSources(paths,canvases) {
   if(!context||typeof context.getImageData!=='function')throw new Error('Missing canvas pixels: '+path);
   const pixels=context.getImageData(0,0,w,h)?.data;
   if(!['[object Uint8Array]','[object Uint8ClampedArray]'].includes(Object.prototype.toString.call(pixels))||pixels.length!==w*h*4)throw new Error('Invalid canvas pixel data: '+path);
-  const data=new Uint8Array(pixels.length),stride=w*4,raw=rawColors.get(path),restore=raw&&raw.width===w&&raw.height===h;let semi=false;
+  const data=new Uint8Array(pixels.length),stride=w*4,raw=rawColors.get(path),restore=raw&&raw.width===w&&raw.height===h,solid=SOLID_SHEETS.test(path);let semi=false;
   for(let y=0;y<h;y++) {
    const row=pixels.subarray(y*stride,(y+1)*stride),base=(h-1-y)*stride;data.set(row,base);
    for(let x=3;x<stride;x+=4) {
     const alpha=row[x];
+    if(solid) {
+     if(restore&&alpha<255) {
+      const at=(y*w+(x>>2))*4;
+      if(raw.data[at+3]===alpha){data[base+x-3]=raw.data[at];data[base+x-2]=raw.data[at+1];data[base+x-1]=raw.data[at+2];}
+     }
+     data[base+x]=255;
+     continue;
+    }
     if(alpha>0&&alpha<255) {
      semi=true;
      if(restore) {

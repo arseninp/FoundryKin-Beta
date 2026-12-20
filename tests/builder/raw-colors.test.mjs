@@ -39,3 +39,18 @@ test('malformed remembered pixels are ignored', () => {
   rememberRawColors('not-a-path', decoded(1, 1, [1, 2, 3, 1]));
   assert.deepEqual([...upload(path, 1, 1, [0, 255, 0, 1]).image.data], [0, 255, 0, 1]);
 });
+test('a leather sheet is uploaded solid: alpha 255 everywhere, the TGA colour under alpha 0 and 1', () => {
+  const path = 'textures/models/armor/leather_7';
+  rememberRawColors(path, decoded(3, 1, [50, 60, 70, 0, 120, 80, 40, 1, 9, 9, 9, 255]));
+  const texture = upload(path, 3, 1, [0, 0, 0, 0, 0, 255, 0, 1, 10, 20, 30, 255]);
+  assert.deepEqual([...texture.image.data], [50, 60, 70, 255, 120, 80, 40, 255, 10, 20, 30, 255]);
+  assert.equal(texture.userData.semi, false);
+});
+test('a leather sheet without a remembered colour shows the canvas colour, solid', () => {
+  assert.deepEqual([...upload('textures/models/armor/leather_8', 1, 1, [0, 0, 0, 0]).image.data], [0, 0, 0, 255]);
+});
+test('another armor sheet keeps its alpha 0', () => {
+  const path = 'textures/models/armor/iron_1';
+  rememberRawColors(path, decoded(1, 1, [50, 60, 70, 0]));
+  assert.deepEqual([...upload(path, 1, 1, [0, 0, 0, 0]).image.data], [0, 0, 0, 0]);
+});
