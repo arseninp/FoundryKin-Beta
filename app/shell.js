@@ -17,7 +17,7 @@ function save(k,v){try{if(k!==SKEY)throw new Error('Pack writes must use commitD
 var data={active:null,packs:[]};
 var settings=load(SKEY,{theme:'auto',url:DEF_URL});
 if(!settings.url)settings.url=DEF_URL;if(!settings.theme)settings.theme='auto';
-var backupHost=null,backups=null,packList=null,packTextures=null,editorSave=null,packImport=null,packClear=null,packCommitter=null,packRecovery=null,packFiles=null;
+var backupHost=null,backups=null,packList=null,packTextures=null,editorSave=null,packImport=null,packClear=null,packCommitter=null,packRecovery=null,packFiles=null,packManifest=null;
 var stack=['home'],mt=null,editDirty=false,editNew=false,lastTitle='';
 /* Toast kinds: the toast takes the status template by its message key. Burgundy: errors and failures. Blue: done and saved. Bronze: hints, limits and things to do first, and every key that is not listed, so a toast never looks like the page. */
 var MSG_KIND={
@@ -36,7 +36,6 @@ function uuid(){
   if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)});
 }
-function ver(s){var v=String(s||'').split('.').map(function(n){return parseInt(n,10)||0});while(v.length<3)v.push(0);return v.slice(0,3)}
 var ICON='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><rect width="56" height="56" fill="#8a8f98"/><rect x="14" y="14" width="28" height="28" fill="#3f7d4e"/></svg>');
 var LENS='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 function top(){return stack[stack.length-1]}
@@ -182,12 +181,8 @@ import('./packs-screens.mjs?v='+MODULE_V).then(function(module){
 /* import / export */
 function dataBlob(u){var a=u.split(','),bin=atob(a[1]),n=bin.length,u8=new Uint8Array(n);while(n--)u8[n]=bin.charCodeAt(n);return new Blob([u8],{type:'image/png'})}
 function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
-function manifest(p,u1,u2){
-  var v=ver(p.version),h={name:p.name,description:p.desc,uuid:u1||p.id,version:v,min_engine_version:ver(p.game)};
-  var m={format_version:2,header:h,modules:[{type:'resources',uuid:u2||p.mod||p.id.split('').reverse().join(''),version:v}]};
-  if(p.author)m.metadata={authors:[p.author]};
-  return m;
-}
+/* The manifest is built by buildManifest in app/packs-storage.mjs (it keeps what an imported manifest held); until that module has loaded the preview in the pack form is empty. */
+function manifest(p,u1,u2){return packManifest?packManifest(p,u1,u2):{}}
 function exportPack(p){
   if(typeof JSZip==='undefined'){say('msg.no_jszip');return}
   if(!packFiles){say('msg.save_failed',{detail:'Pack export is not ready'});return}
@@ -207,7 +202,7 @@ $('#impF').onchange=function(){
 };
 syncImport();
 import('./packs-storage.mjs?v='+MODULE_V).then(function(module){
-  packFiles=module.exportEntries;
+  packFiles=module.exportEntries;packManifest=module.buildManifest;
   packImport=module.createPackImport({getData:function(){return data},getZip:function(){return typeof JSZip==='undefined'?null:JSZip},uuid:uuid,commitData:commitData,say:say,
     current:function(){return top()==='create'},changed:syncImport,saved:function(){renderPacks()}});
   syncImport();

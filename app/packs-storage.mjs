@@ -50,6 +50,24 @@ async function exportEntries(pack,toRgba=pngToRgba){
  for(const file of pack.files||[])entries.push({name:file.name,base64:file.bytes});
  return entries;
 }
+/* The manifest of a pack, for the export and the preview in the pack form. A pack read from an archive keeps its manifest as pack.manifest; the form fields (name, description, version, game version, the first author) and the two ids are laid over it, and every other field (capabilities, dependencies, subpacks, other header fields, other modules, other metadata) is written back as it was. A pack with no stored manifest gets a plain one. */
+function versionParts(text){
+ const parts=String(text||'').split('.').map(part=>parseInt(part,10)||0);
+ while(parts.length<3)parts.push(0);
+ return parts.slice(0,3);
+}
+function buildManifest(pack,headerId,moduleId){
+ const base=dictionary(pack.manifest)?pack.manifest:{},version=versionParts(pack.version);
+ const header={...(dictionary(base.header)?base.header:{}),name:pack.name,description:pack.desc,uuid:headerId||pack.id,version,min_engine_version:versionParts(pack.game)};
+ const modules=Array.isArray(base.modules)?base.modules.slice():[];
+ modules[0]={type:'resources',...(dictionary(modules[0])?modules[0]:{}),uuid:moduleId||pack.mod||pack.id.split('').reverse().join(''),version};
+ const manifest={...base,format_version:base.format_version===undefined?2:base.format_version,header,modules};
+ const metadata=dictionary(base.metadata)?{...base.metadata}:{};
+ const others=Array.isArray(metadata.authors)?metadata.authors.slice(1):[],authors=pack.author?[pack.author,...others]:others;
+ if(authors.length)metadata.authors=authors;else delete metadata.authors;
+ if(Object.keys(metadata).length)manifest.metadata=metadata;else delete manifest.metadata;
+ return manifest;
+}
 /* ===== section: fk-pack-data.mjs ===== */
 const {normalizePackData}=(()=>{
 /* Validate and normalize the shell's saved record without writing storage. */
@@ -73,6 +91,7 @@ function normalizePackData(value){
    if(!Array.isArray(pack.files))invalid();
    for(const file of pack.files)if(!dictionary(file)||unsafeFile(file.name)||reservedFile(file.name)||typeof file.bytes!=='string')invalid();
   }
+  if(pack.manifest!==undefined&&!dictionary(pack.manifest))invalid();
   delete pack.fresh;
   pack.author=pack.author||'';pack.game=pack.game||'1.21.0';pack.icon=pack.icon||'';
   pack.desc=pack.desc||'';pack.version=pack.version||'1.0.0';
@@ -300,10 +319,12 @@ function createPackImport(options){
     total+=bytes.length;if(total>4000000){options.say('msg.too_big');return false;}
     files.push({name:relative,bytes});
    }
+   const kept=dictionary(document);
+   if(kept)total+=text.length;
    if(before.length+total*1.4>5000000){options.say('msg.no_space',{mb:Math.round(total/1e5)/10});return false;}
    const name=String(header.name||file.name.replace(/\.[^.]+$/,'')).replace(/[^A-Za-z0-9_\- ]/g,'').trim()||'imported_pack';
    const keep=typeof header.uuid==='string'&&/^[0-9a-f-]{36}$/i.test(header.uuid)&&!root.packs.some(pack=>pack.id===header.uuid);
-   const pack={id:keep?header.uuid:options.uuid(),keep,mod:modules[0]&&typeof modules[0].uuid==='string'?modules[0].uuid:'',name,desc:String(header.description||''),version:Array.isArray(header.version)?header.version.join('.'):'1.0.0',game:Array.isArray(header.min_engine_version)?header.min_engine_version.join('.'):'1.21.0',author:document.metadata&&document.metadata.authors&&document.metadata.authors[0]||'',icon:icon?'data:image/png;base64,'+icon:'',textures,...(files.length?{files}:{})};
+   const pack={id:keep?header.uuid:options.uuid(),keep,mod:modules[0]&&typeof modules[0].uuid==='string'?modules[0].uuid:'',name,desc:String(header.description||''),version:Array.isArray(header.version)?header.version.join('.'):'1.0.0',game:Array.isArray(header.min_engine_version)?header.min_engine_version.join('.'):'1.21.0',author:document.metadata&&document.metadata.authors&&document.metadata.authors[0]||'',icon:icon?'data:image/png;base64,'+icon:'',textures,...(files.length?{files}:{}),...(kept?{manifest:document}:{})};
    const candidate={...root,active:pack.id,packs:[...root.packs,pack]};
    writing=true;
    const result=await options.commitData(candidate,{signal:operation.controller.signal});
@@ -378,4 +399,4 @@ function createEditorSave(options){
 }
 return {createEditorSave};
 })();
-export {normalizePackData, createPackCommitter, createPackWriter, createPackClear, createPackImport, createEditorSave, exportEntries, fingerprint};
+export {normalizePackData, createPackCommitter, createPackWriter, createPackClear, createPackImport, createEditorSave, exportEntries, buildManifest, fingerprint};
